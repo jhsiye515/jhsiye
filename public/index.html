@@ -4079,8 +4079,8 @@ f.addEventListener('pointermove',function(e){if(drag)at(e)});
 f.addEventListener('pointerup',function(){drag=false});f.addEventListener('pointercancel',function(){drag=false});
 if(R){set(f,50);return}
 var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting||f.dataset.played)return;f.dataset.played=1;io.disconnect();
-var t0=null;function step(t){if(f.dataset.touched)return;t0=t0||t;var k=(t-t0)/2200;var v;
-if(k<.15)v=100;else if(k<.6){var q=(k-.15)/.45;v=100-100*(q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2)}else if(k<.75)v=0;else if(k<1){var q2=(k-.75)/.25;v=50*(q2<.5?2*q2*q2:1-Math.pow(-2*q2+2,2)/2)}else{set(f,50);return}
+var t0=null;function step(t){if(f.dataset.touched)return;t0=t0||t;var k=(t-t0)/700;var v;
+if(k<1){v=100-50*(1-Math.pow(1-k,3))}else{set(f,50);return}
 set(f,v);requestAnimationFrame(step)}requestAnimationFrame(step)})},{threshold:.55});io.observe(f)})})();</script><style id="kdwhy">html body details.kd-why{margin:10px 0 0;border-top:1px solid #eef0f3;padding-top:8px}
 html body details.kd-why>summary,html body details.kd-more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c,#2f55a4);padding:4px 0}
 html body details.kd-why>summary::-webkit-details-marker,html body details.kd-more>summary::-webkit-details-marker{display:none}
