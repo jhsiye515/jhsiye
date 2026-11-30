@@ -4514,5 +4514,21 @@ section.case .cs-part[id$="-res"].clip>*:not(.cs-k):not(.cs-live):not(.clip-prev
 section.case .cs-part[id$="-res"]:not(.clip) .clip-prev{display:none}
 </style>
 <script id="resprev">(function(){document.querySelectorAll('section.case .cs-hd .cs-facts').forEach(function(f){var m=[].filter.call(f.children,function(c){return !c.classList.contains('cs-prod')&&!c.classList.contains('cf-r')});if(m.length%2)m[m.length-1].style.setProperty('grid-column','1/-1','important')});function go(){document.querySelectorAll('section.case .cs-part[id$="-res"].clip').forEach(function(p){if(p.querySelector('.clip-prev'))return;var sec=p.closest('section.case'),im=sec&&sec.querySelector('.cs-cover img');if(!im)return;var d=document.createElement('div');d.className='clip-prev';d.innerHTML='<img alt="" src="'+im.getAttribute('src')+'"/>';var k=p.querySelector('.cs-live')||p.querySelector('.cs-k');k.after(d)})}
-document.addEventListener('DOMContentLoaded',function(){setTimeout(go,60)});addEventListener('hashchange',function(){setTimeout(go,120)});addEventListener('load',go);})();</script></body>
+document.addEventListener('DOMContentLoaded',function(){setTimeout(go,60)});addEventListener('hashchange',function(){setTimeout(go,120)});addEventListener('load',go);})();</script><style id="knob2">
+@media (min-width:761px){
+html:not(.mob) body .vxs-bar{width:4px!important;margin-left:-2px!important;background:#fff!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--c,#2f55a4) 35%,transparent),0 0 18px 2px color-mix(in srgb,var(--c,#2f55a4) 30%,transparent)!important}
+html:not(.mob) body .vxs-knob{width:34px!important;height:76px!important;margin:-38px 0 0 -17px!important;border-radius:999px!important;background:var(--c,#2f55a4)!important;border:3px solid #fff!important;box-shadow:0 10px 24px -8px color-mix(in srgb,var(--c,#2f55a4) 75%,#000)!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:1px!important;transition:transform .2s}
+html:not(.mob) body .vxs-knob::after{content:none!important}
+html:not(.mob) body .vxs-knob i{display:block!important;font-style:normal!important;color:#fff!important;font-size:24px!important;font-weight:500!important;line-height:1!important;margin-top:-3px!important;margin:0!important}
+
+
+html:not(.mob) body .vxs-knob::before{content:none;position:absolute;width:12px;height:2px;border-radius:2px;background:rgba(255,255,255,.55);box-shadow:0 5px 0 rgba(255,255,255,.55),0 -5px 0 rgba(255,255,255,.55)}
+html:not(.mob) body .vxs-knob{position:absolute}
+html:not(.mob) body .vxs-knob i{position:relative;z-index:1}
+html:not(.mob) body .vxs-f:not([data-touched]) .vxs-knob{animation:knobhint 1.6s 1.4s 3}
+@keyframes knobhint{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+html:not(.mob) body .vxs-knob:hover{transform:scale(1.08)}
+}
+@media (prefers-reduced-motion:reduce){html body .vxs-knob{animation:none!important}}
+</style></body>
 </html>
