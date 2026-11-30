@@ -4280,6 +4280,10 @@ section.case .cs-part.clip .clip-btn{display:inline-flex}
 section.case .clip-btn.up{display:inline-flex;position:static;transform:none;margin:28px auto 0;background:#fff;color:var(--c);border:1.5px solid color-mix(in srgb,var(--c) 45%,#fff);box-shadow:none}
 section.case .cs-part:not(.clip):has(>.clip-btn.up){text-align:initial}section.case .cs-part>.clip-btn.up{display:flex;width:max-content}
 @media (max-width:760px){section.case article.kd:not(.open){padding:18px 54px 18px 18px!important}section.case article.kd h3{font-size:17px!important}section.case article.kd:not(.open) .kd-a{font-size:15px!important}section.case article.kd::after{right:14px;top:18px}section.case .cs-part.clip{max-height:460px}}
+section.case article.kd.open details.kd-why>summary,section.case article.kd.open details.kd-more>summary{display:none!important}
+section.case article.kd.open details.kd-why{border-top:0!important;padding-top:0!important;margin-top:14px!important}
+section.case article.kd details.kd-more .kd-s p,section.case article.kd.open .kd-s p{color:#2c333e!important}
+section.case article.kd details.kd-more .kd-s span{color:var(--c)!important}
 section.case .tlx>div:not(.bad):not(.ax) b{color:#59616e!important}
 section.case article.kd.open{padding-top:58px!important}section.case article.kd.open::after{top:16px}
 </style>
@@ -4301,7 +4305,7 @@ section.case article.kd.open{padding-top:58px!important}section.case article.kd.
    p.appendChild(b);
   });
  }
- function tog(a,force){var o=force!==undefined?force:!a.classList.contains('open');a.classList.toggle('open',o);var h=a.querySelector('h3');if(h)h.setAttribute('aria-expanded',o)}
+ function tog(a,force){var o=force!==undefined?force:!a.classList.contains('open');a.classList.toggle('open',o);if(o)a.querySelectorAll('details.kd-why,details.kd-more').forEach(function(d){d.open=true});var h=a.querySelector('h3');if(h)h.setAttribute('aria-expanded',o)}
  document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('section.case article.kd'); if(!a)return;
   if(!a.classList.contains('open')){tog(a,true);return}
