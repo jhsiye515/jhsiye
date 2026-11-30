@@ -4277,6 +4277,8 @@ section.case .cs-part[id$="-proc"].clip{max-height:480px}
 section.case .cs-part.clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:220px;background:linear-gradient(rgba(255,255,255,0),#fff 78%);pointer-events:none;z-index:4}
 section.case .clip-btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;border:0;background:var(--c);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px -10px color-mix(in srgb,var(--c) 70%,#000)}
 section.case .cs-part.clip .clip-btn{display:inline-flex}
+section.case .clip-btn.up{display:inline-flex;position:static;transform:none;margin:28px auto 0;background:#fff;color:var(--c);border:1.5px solid color-mix(in srgb,var(--c) 45%,#fff);box-shadow:none}
+section.case .cs-part:not(.clip):has(>.clip-btn.up){text-align:initial}section.case .cs-part>.clip-btn.up{display:flex;width:max-content}
 @media (max-width:760px){section.case article.kd:not(.open){padding:18px 54px 18px 18px!important}section.case article.kd h3{font-size:17px!important}section.case article.kd:not(.open) .kd-a{font-size:15px!important}section.case article.kd::after{right:14px;top:18px}section.case .cs-part.clip{max-height:460px}}
 section.case .tlx>div:not(.bad):not(.ax) b{color:#59616e!important}
 section.case article.kd.open{padding-top:58px!important}section.case article.kd.open::after{top:16px}
@@ -4295,7 +4297,7 @@ section.case article.kd.open{padding-top:58px!important}section.case article.kd.
    p.classList.add('clip');
    var b=document.createElement('button');b.type='button';b.className='clip-btn';
    b.textContent=/-res$/.test(p.id)?'프로토타입 전체 보기 ↓':'작업한 내용 모두 보기 ↓';
-   b.addEventListener('click',function(e){e.stopPropagation();p.classList.remove('clip');b.remove()});
+   var lab=b.textContent;b.addEventListener('click',function(e){e.stopPropagation();if(p.classList.contains('clip')){p.classList.remove('clip');b.textContent='접기 ↑';b.classList.add('up')}else{p.classList.add('clip');b.textContent=lab;b.classList.remove('up');p.scrollIntoView({block:'start'})}});
    p.appendChild(b);
   });
  }
@@ -4303,9 +4305,9 @@ section.case article.kd.open{padding-top:58px!important}section.case article.kd.
  document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('section.case article.kd'); if(!a)return;
   if(!a.classList.contains('open')){tog(a,true);return}
-  if(e.target.closest('h3,.kd-a'))tog(a,false);
+  if(e.target.closest('a,button,summary,details>*:not(summary) a,input,select,textarea,.shot,.zm,[data-zoom]'))return;if(e.target.closest('details.kd-why,details.kd-more')&&!e.target.closest('summary')&&!e.target.closest('h3,.kd-a'))return;tog(a,false);
  });
- function hash(){var id=location.hash.slice(1);if(!id)return;var el=document.getElementById(id);if(el&&el.matches('article.kd'))tog(el,true);if(el&&el.classList.contains('clip')){el.classList.remove('clip');var b=el.querySelector('.clip-btn');if(b)b.remove()}}
+ function hash(){var id=location.hash.slice(1);if(!id)return;var el=document.getElementById(id);if(el&&el.matches('article.kd'))tog(el,true);if(el&&el.classList.contains('clip')){el.classList.remove('clip');var b=el.querySelector('.clip-btn');if(b){b.textContent='접기 ↑';b.classList.add('up')}}}
  if(document.readyState!=='loading'){setup();hash()}else document.addEventListener('DOMContentLoaded',function(){setup();hash()});
  addEventListener('hashchange',function(){setTimeout(function(){setup();hash()},50)});
  addEventListener('load',setup);
