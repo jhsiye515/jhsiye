@@ -4503,7 +4503,9 @@ html body section.case .cs-hd .cs-ai{margin-top:16px!important;padding:12px 16px
 html.mob body section.case .cs-hd .cs-facts{grid-template-columns:1fr 1fr!important}
 section.case .clip-prev{display:block;margin:18px 0 0;border-radius:14px;overflow:hidden;border:1px solid #e3e7ee;box-shadow:0 18px 40px -24px rgba(18,24,34,.35);height:420px;background:#fff}
 section.case .clip-prev img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
-section.case .cs-part[id$="-res"].clip>*:not(.cs-k):not(.cs-live):not(.clip-prev):not(.clip-btn){display:none!important}
+section.case .clip-prev{display:none!important}
+section.case .cs-part[id$="-res"].clip .cs-note,section.case .cs-part[id$="-res"].clip .p-hd,section.case .cs-part[id$="-res"].clip .dv-try,section.case .cs-part[id$="-res"].clip .mp-tip,section.case .cs-part[id$="-res"].clip .why{display:none!important}
+section.case .cs-part[id$="-res"].clip{max-height:660px!important}
 section.case .cs-part[id$="-res"]:not(.clip) .clip-prev{display:none}
 </style>
 <script id="resprev">(function(){document.querySelectorAll('section.case .cs-hd .cs-facts').forEach(function(f){var m=[].filter.call(f.children,function(c){return !c.classList.contains('cs-prod')&&!c.classList.contains('cf-r')});if(m.length%2)m[m.length-1].style.setProperty('grid-column','1/-1','important')});function go(){document.querySelectorAll('section.case .cs-part[id$="-res"].clip').forEach(function(p){if(p.querySelector('.clip-prev'))return;var sec=p.closest('section.case'),im=sec&&sec.querySelector('.cs-cover img');if(!im)return;var d=document.createElement('div');d.className='clip-prev';d.innerHTML='<img alt="" src="'+im.getAttribute('src')+'"/>';var k=p.querySelector('.cs-live')||p.querySelector('.cs-k');k.after(d)})}
