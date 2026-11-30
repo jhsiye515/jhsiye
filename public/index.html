@@ -2565,7 +2565,23 @@ html body .rsx li,html body .rsx-n div{background:none!important;border:0!import
 </style><style id="nostrike">html body .m3h .mf .x li{text-decoration:none}</style><style id="mpad">@media (max-width:720px){html body section.case{padding-left:6px!important;padding-right:6px!important;box-sizing:border-box}}</style><style id="g3icss">html body .g3i{margin:22px 0 0;padding:18px 20px;border-radius:12px;background:color-mix(in srgb,var(--c,#3a5bd9) 7%,#fff);display:grid;grid-template-columns:120px 1fr;gap:6px 16px;align-items:start}
 html body .g3i span{font-size:13px;font-weight:700;color:var(--c,#3a5bd9);padding-top:3px}
 html body .g3i p{margin:0;font-size:16px;line-height:1.75;color:#1d2533;font-weight:500}
-@media (max-width:720px){html body .g3i{grid-template-columns:1fr;padding:16px}}</style></head>
+@media (max-width:720px){html body .g3i{grid-template-columns:1fr;padding:16px}}</style><style id="rsx3">
+html body .rsx ul{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+html body .rsx ul:has(> li:only-child),html body .rsx ul:has(> li:nth-child(3):last-child){grid-template-columns:minmax(0,1fr)!important}
+html body .rsx li{display:grid!important;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)!important;align-items:stretch!important;gap:8px 6px!important;padding:14px!important;background:#fff!important;border:1px solid color-mix(in srgb,var(--c,#2f55a4) 16%,#fff)!important;border-radius:12px!important}
+html body .rsx li em{grid-column:1/-1!important;grid-row:1;order:-1;font-size:14px!important;font-weight:700;color:#1d2533!important;line-height:1.45!important;margin:0 0 2px}
+html body .rsx li .a,html body .rsx li b{grid-row:2;display:block;padding:10px 12px;border-radius:9px;font-size:15px!important;line-height:1.45!important}
+html body .rsx li .a{grid-column:1;background:#f3f4f6;color:#5c6573!important;font-weight:500}
+html body .rsx li i{grid-column:2;grid-row:2;display:flex!important;align-items:center;justify-content:center;font-style:normal;font-size:16px;color:#9aa3b1}
+html body .rsx li b{grid-column:3;background:color-mix(in srgb,var(--c,#2f55a4) 10%,#fff);color:#1d2533!important;font-weight:700}
+html body .rsx li small{display:block!important;margin:0 0 3px!important;font-size:11px!important;font-weight:700!important;letter-spacing:.02em}
+html body .rsx li .a small{color:#8a93a3!important}
+html body .rsx li b small{color:var(--c,#2f55a4)!important}
+html body .case.ai .rsx li b{background:#f3efff}
+@media (max-width:720px){html body .rsx ul{grid-template-columns:minmax(0,1fr)!important}
+html body .rsx li{grid-template-columns:minmax(0,1fr)!important}
+html body .rsx li .a{grid-column:1;grid-row:2}html body .rsx li i{grid-column:1;grid-row:3;transform:rotate(90deg);height:16px}html body .rsx li b{grid-column:1;grid-row:4}}
+</style></head>
 <body id="top">
 <div class="bar" id="bar">
 <a class="brand" href="#top">송지혜<span>서비스 기획자</span></a><button aria-label="사례 검색" class="sxtop" data-sxopen="" type="button"><svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><circle cx="11" cy="11" fill="none" r="6.5" stroke="currentColor" stroke-width="2"></circle><path d="M16 16l4 4" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg></button><p class="sb-intro">복잡한 B2B 운영 제품에서 정해지지 않은 규칙을 먼저 정의하는 서비스 기획자입니다.</p>
