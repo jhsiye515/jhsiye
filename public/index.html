@@ -4488,5 +4488,23 @@ html body .vxs-knob i{display:none!important}
 html body .vxs-knob::after{content:"→";color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 html body .vxs-bar{background:#fff!important;width:3px!important}
 @media (max-width:760px){html body .vxs-knob{display:none!important}}
-</style></body>
+</style><style id="hdfacts">
+html body section.case .cs-hd .cs-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;margin-top:40px!important;border-top:0!important;background:rgba(255,255,255,.78)!important;border:1px solid color-mix(in srgb,var(--c) 18%,#e6e9ee);border-radius:16px;overflow:hidden}
+html body section.case .cs-hd .cs-facts>div{grid-column:auto!important;padding:16px 20px!important;border-right:1px solid #eceff3;border-bottom:1px solid #eceff3;min-width:0}
+html body section.case .cs-hd .cs-facts>div.cs-prod{grid-column:1/-1!important}
+html body section.case .cs-hd .cs-facts>div.cf-r{grid-column:1/-1!important;order:9;background:color-mix(in srgb,var(--c) 7%,#fff);border-bottom:0}
+html body section.case .cs-hd .cs-facts>div.cf-r span{color:var(--c)!important}
+html body section.case .cs-hd .cs-facts>div.cf-r p{font-size:16px!important;font-weight:650!important}
+html body section.case .cs-hd .cs-facts span{font-size:12px!important;margin-bottom:4px!important}
+html body section.case .cs-hd .cs-facts p{font-size:15px!important;line-height:1.55!important}
+html body section.case .cs-hd .cs-ai{margin-top:16px!important;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.7);border:1px dashed color-mix(in srgb,var(--c) 30%,#dfe3ea)}
+@media (max-width:860px){html body section.case .cs-hd .cs-facts{grid-template-columns:1fr 1fr!important}}
+html.mob body section.case .cs-hd .cs-facts{grid-template-columns:1fr 1fr!important}
+section.case .clip-prev{display:block;margin:18px 0 0;border-radius:14px;overflow:hidden;border:1px solid #e3e7ee;box-shadow:0 18px 40px -24px rgba(18,24,34,.35);height:420px;background:#fff}
+section.case .clip-prev img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+section.case .cs-part[id$="-res"].clip>*:not(.cs-k):not(.cs-live):not(.clip-prev):not(.clip-btn){display:none!important}
+section.case .cs-part[id$="-res"]:not(.clip) .clip-prev{display:none}
+</style>
+<script id="resprev">(function(){document.querySelectorAll('section.case .cs-hd .cs-facts').forEach(function(f){var m=[].filter.call(f.children,function(c){return !c.classList.contains('cs-prod')&&!c.classList.contains('cf-r')});if(m.length%2)m[m.length-1].style.setProperty('grid-column','1/-1','important')});function go(){document.querySelectorAll('section.case .cs-part[id$="-res"].clip').forEach(function(p){if(p.querySelector('.clip-prev'))return;var sec=p.closest('section.case'),im=sec&&sec.querySelector('.cs-cover img');if(!im)return;var d=document.createElement('div');d.className='clip-prev';d.innerHTML='<img alt="" src="'+im.getAttribute('src')+'"/>';var k=p.querySelector('.cs-live')||p.querySelector('.cs-k');k.after(d)})}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(go,60)});addEventListener('hashchange',function(){setTimeout(go,120)});addEventListener('load',go);})();</script></body>
 </html>
