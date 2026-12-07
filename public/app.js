@@ -1038,7 +1038,9 @@ function mount(p){var b=p.querySelector('.app-body');if(!b||b.firstChild)return;
   else if(g==='qa'){window.QaApp(r,k)}else if(g==='cmp'){window.CmpApp(r,k==='account'?'link':k)}else{r.onview=function(v){};window.ExemApp(r,k)}}
 document.querySelectorAll('.frame').forEach(function(f){
   var ts=[].slice.call(f.querySelectorAll('.ft')),ps=[].slice.call(f.querySelectorAll('.panel'));
-  function show(k){ts.forEach(function(t){t.classList.toggle('on',t.dataset.t===k)});ps.forEach(function(p){p.hidden=p.dataset.p!==k;if(!p.hidden){try{mount(p)}catch(e){console.error(e)}}})}
+  var pm=f.parentNode&&f.parentNode.querySelector('.pm'),px=pm?[].slice.call(pm.querySelectorAll('.pm-x')):[];
+  function miss(k){if(!px.length)return;var on=null;px.forEach(function(x){if(x.dataset.t===k)on=x});if(!on)on=px[0];px.forEach(function(x){x.hidden=x!==on})}
+  function show(k){ts.forEach(function(t){t.classList.toggle('on',t.dataset.t===k)});ps.forEach(function(p){p.hidden=p.dataset.p!==k;if(!p.hidden){try{mount(p)}catch(e){console.error(e)}}});miss(k)}
   ts.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.t)})});
   f.__show=function(i){if(ts[i])show(ts[i].dataset.t)};
   show(ts[0].dataset.t)});
