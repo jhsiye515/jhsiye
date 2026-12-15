@@ -1404,3 +1404,7 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(go,60)});addE
 (function(){document.querySelectorAll('.why').forEach(function(w){var t=w.querySelector('.why-t');if(!t||w.querySelector('.why-tg'))return;w.classList.add('fold');
  var b=document.createElement('button');b.type='button';b.className='why-tg';b.textContent='왜 이렇게 정했나 펼치기';
  b.addEventListener('click',function(){var f=w.classList.toggle('fold');b.textContent=f?'왜 이렇게 정했나 펼치기':'접기'});t.appendChild(b)})})();
+/* 「직접 해 보기」 목록은 규칙 칸과 겹치므로 접어 둠 */
+(function(){document.querySelectorAll('.dv-try.sm').forEach(function(u){if(u.previousElementSibling&&u.previousElementSibling.classList.contains('dv-tg'))return;u.classList.add('fold');
+ var b=document.createElement('button');b.type='button';b.className='dv-tg';b.textContent='더 눌러 볼 것 '+u.children.length+'가지 펼치기';
+ b.addEventListener('click',function(){var f=u.classList.toggle('fold');b.textContent=f?'더 눌러 볼 것 '+u.children.length+'가지 펼치기':'접기'});u.parentNode.insertBefore(b,u)})})();
