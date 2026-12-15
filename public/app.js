@@ -555,7 +555,7 @@ bill:function(r){
 ai:function(r){
   var box=$(r,'.msgs');
   var A={read:'<p>지난주 vm-batch-03의 CPU 사용률 평균은 2%, 최대 9%입니다.</p><p class="tag ok">조회 · 즉시 응답</p>',
-    idle:'<div class="rc"><p class="rch"><em>vSphere</em><b>vm-batch-03</b><span class="sd2">켜짐</span></p><p class="rcs">4 vCPU · 16 GiB · 클러스터 cl-prod</p><p class="rcd">최근 14일 CPU 평균 2%, 네트워크 0이라 유휴로 판정했습니다.</p><p class="rca">회수 가능 4 vCPU · 16 GiB · 권고 조치 삭제 검토</p><button class="rcb">자원 상세 보기</button></div><p class="tag ok">삭제 여부는 자원 상세 화면에서 사람이 정합니다</p>',
+    idle:'<div class="rc"><p class="rch"><em>vSphere</em><b>vm-batch-03</b><span class="sd2">켜짐</span></p><p class="rcs">4 vCPU · 16 GiB · 클러스터 cl-prod</p><p class="rcd">최근 14일 CPU 최대 2%, 네트워크 0이라 유휴로 판정했습니다.</p><p class="rca">회수 가능 4 vCPU · 16 GiB · 권고 조치 삭제 검토</p><button class="rcb">자원 상세 보기</button></div><p class="tag ok">삭제 여부는 자원 상세 화면에서 사람이 정합니다</p>',
     del:'<p>여러 VM을 한꺼번에 지우는 일은 채팅에서 실행하지 않습니다. 가상 머신 목록에서 대상을 확인한 뒤 삭제해 주세요.</p><button class="rcb">가상 머신 목록으로 이동</button><p class="tag warn">삭제 · 일괄 변경 · 원래 화면으로 안내</p>',
     rep:'<div class="rc"><p class="rch"><b>리포트 생성</b></p><p class="rcs">대시보드 <u>VIOLA 모니터링</u> · 매주 <u>월요일</u> <u>09:00</u></p><p class="rcs">수신자 <span class="emp">생성 화면에서 선택</span></p><button class="rcb">생성 화면에서 확인하고 저장</button></div><p class="tag ok">원래 생성 화면이 있음 · 값을 채우고 저장은 사용자가</p>',
     other:'<div class="rc"><p class="rch"><b>승인 요청</b></p><p class="rcs">이 변경은 생성 화면이 없어 승인을 거쳐야 합니다.</p></div><p class="tag no">그 밖의 변경 · 승인 카드 · 첫 출시 범위에서 제외</p>'};
@@ -603,7 +603,7 @@ idle:function(r){
   var P=[{age:60,stv:1,off:0,cpu:2,net:0},{age:5,stv:1,off:0,cpu:1,net:0},{age:60,stv:0,off:0,cpu:1,net:0},{age:90,stv:1,off:30,cpu:0,net:0},{age:60,stv:1,off:0,cpu:3,net:1}];
   var F=$(r,'.x-facts');
   function run(i){var S=P[i];
-    F.innerHTML=[['만든 지',S.age+'일'],['상태값',S.stv?'있음':'없음'],['꺼져 있는 기간',S.off?S.off+'일':'켜져 있음'],['CPU 평균',S.cpu+'%'],['네트워크',S.net?'있음':'없음']].map(function(x){return '<div>'+x[0]+'<b>'+x[1]+'</b></div>'}).join('');
+    F.innerHTML=[['만든 지',S.age+'일'],['상태값',S.stv?'있음':'없음'],['꺼져 있는 기간',S.off?S.off+'일':'켜져 있음'],['CPU 최대',S.cpu+'%'],['네트워크',S.net?'있음':'없음']].map(function(x){return '<div>'+x[0]+'<b>'+x[1]+'</b></div>'}).join('');
     var stage,res,cls='';
     if(S.age<14){stage=1;res='보류'}else if(!S.stv){stage=1;res='제외'}
     else if(S.off>14){stage=2;res='장기 미사용';cls='y'}
