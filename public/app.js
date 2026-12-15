@@ -61,7 +61,7 @@ draw();requestAnimationFrame(tick)})();
 /* ===== [4] block-4 ===== */
 ;
 (function(){var r=document.getElementById('e2');if(!r)return;
-var S={env:'web',view:'path',cur:null,tab:0};
+var S={env:'web',view:'path',cur:'a1',tab:0};
 function N(){return [
  S.env==='web'?{id:'u',lane:0,kind:'브라우저 · RUM',src:'own',title:'/order/checkout',rows:[['Page Loading','1.49 s'],['Browser','Chrome'],['Device · OS','Desktop · Windows']],el:1.49,
    tabs:[['정보','<dl><dt>Page URL</dt><dd>/order/checkout</dd><dt>접속 시간</dt><dd>13:00:00</dd><dt>로딩 시간</dt><dd>1.49 s</dd><dt>브라우저 · 기기 · OS</dt><dd>Chrome · Desktop · Windows</dd></dl>']]}
