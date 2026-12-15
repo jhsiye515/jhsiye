@@ -1400,3 +1400,7 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(go,60)});addE
 /* ===== [42] vxlab ===== */
 ;
 (function(){document.querySelectorAll('figure.vxs').forEach(function(f){var a=f.querySelector('.vxs-h p.a'),b=f.querySelector('.vxs-h p.b');function t(p){if(!p)return'';var c=p.cloneNode(true);var s=c.querySelector('small');var k=s?s.textContent:'';if(s)s.remove();return k+' · '+c.textContent.trim()}var pa=f.querySelector('.vxs-a'),pb=f.querySelector('.vxs-b');if(pa)pa.setAttribute('data-lab',t(a)||'AS-IS');if(pb)pb.setAttribute('data-lab',t(b)||'TO-BE')})})();
+/* 기획 의도 카드는 접어 두고, 필요할 때 펼침 */
+(function(){document.querySelectorAll('.why').forEach(function(w){var t=w.querySelector('.why-t');if(!t||w.querySelector('.why-tg'))return;w.classList.add('fold');
+ var b=document.createElement('button');b.type='button';b.className='why-tg';b.textContent='왜 이렇게 정했나 펼치기';
+ b.addEventListener('click',function(){var f=w.classList.toggle('fold');b.textContent=f?'왜 이렇게 정했나 펼치기':'접기'});t.appendChild(b)})})();
