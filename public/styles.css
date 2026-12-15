@@ -3501,3 +3501,5 @@ body .mh-cv{font-size:15px;line-height:1.7;color:var(--soft);max-width:760px;mar
 
 /* 결과 비교 줄의 보조 글씨를 12px로 */
 .case li.rv>span.a>small,.case li.rv>b>small{font-size:12px}
+.sb-pdf small{margin-left:6px;font-size:12px;font-weight:400;color:#8a919c}
+.foot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
