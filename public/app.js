@@ -224,7 +224,7 @@ var NSR={'billing-api':[['워크로드','Deployment','billing-api','정상'],['�
  'default':[['워크로드','Pod','debug-shell','측정 불가']],'tmp-test':[['워크로드','Deployment','tmp-nginx','정상']]};
 function stDot(s){return '<i class="sd" style="background:'+(STC[s]||'#aaa')+'"></i>'+s}
 function Inventory(root,S){
-  if(!S.lb)S.lb='workspace=billing';var L=LB[S.lb];
+  if(!S.lb)S.lb='workspace=billing';var L=LB[S.lb];if(S.ns===undefined)S.ns='0:'+L.cl[0][2][0];
   var lbs='<div class="cm-lbs">'+Object.keys(LB).map(function(k){return '<button data-lb="'+k+'" class="'+(k===S.lb?'on':'')+'">'+(k==='미분류'?'미분류 <small>라벨 없음</small>':k)+'</button>'}).join('')+'</div>';
   var map='<div class="cm-map"><div class="cm-node lbl">업무 라벨 <b>'+S.lb+'</b></div><div class="cm-cls">'+L.cl.map(function(c,ci){return '<div class="cm-cl"><p>'+c[0]+' <span>'+c[1]+'</span></p>'+c[2].map(function(n){var key=ci+':'+n;return '<button class="cm-ns'+(S.ns===key?' on':'')+'" data-ns="'+key+'">'+n+'<small>'+(NSR[n]||[]).length+'</small></button>'}).join('')+'</div>'}).join('')+'</div>'+
     (L.cl.length>1&&L.cl[0][2].some(function(n){return L.cl[1][2].indexOf(n)>=0})?'<p class="cm-dup">같은 이름이 두 클러스터에 있어도 합치지 않고 따로 그립니다</p>':'')+'</div>';
@@ -241,7 +241,7 @@ function Inventory(root,S){
     all.map(function(a){var on=S.ns===(L.cl.map(function(c){return c[0]}).indexOf(a[0])+':'+a[1])&&S.hl===a[3];return '<tr class="'+(on?'cm-on':'')+'"><td>'+a[2][1]+'</td><td>'+a[2][2]+'</td><td>'+a[1]+'</td><td>'+a[0]+'</td><td>'+stDot(a[2][3])+'</td></tr>'}).join('')+'</tbody></table></div>';
   return shell('Inventory','Inventory / 쿠버네티스',lbs+'<div class="cm-inv">'+map+panel+'</div>'+list)}
 function bindInventory(root,S,re){
-  root.querySelectorAll('[data-lb]').forEach(function(b){b.onclick=function(){S.lb=b.dataset.lb;S.ns=null;S.hl=null;re()}});
+  root.querySelectorAll('[data-lb]').forEach(function(b){b.onclick=function(){S.lb=b.dataset.lb;S.ns='0:'+LB[S.lb].cl[0][2][0];S.tab='rel';S.hl=null;re()}});
   root.querySelectorAll('[data-ns]').forEach(function(b){b.onclick=function(){S.ns=b.dataset.ns;S.tab='rel';S.hl=null;re()}});
   root.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;re()}});
   root.querySelectorAll('[data-ri]').forEach(function(b){b.onclick=function(){S.hl=+b.dataset.ri;re();var t=root.querySelector('tr.cm-on');if(t)t.scrollIntoView({block:'nearest',behavior:'smooth'})}});
@@ -554,13 +554,15 @@ bill:function(r){
 },
 ai:function(r){
   var box=$(r,'.msgs');
-  var A={read:'<p>지난주 vm-batch-03의 CPU 사용률 평균은 2%, 최대 9%입니다.</p><p class="tag ok">조회 · 즉시 응답</p>',
+  var A={read:'<p>지난주 vm-batch-03의 CPU 사용률은 평균 1%, 최대 2%입니다.</p><p class="tag ok">조회 · 즉시 응답</p>',
     idle:'<div class="rc"><p class="rch"><em>vSphere</em><b>vm-batch-03</b><span class="sd2">켜짐</span></p><p class="rcs">4 vCPU · 16 GiB · 클러스터 cl-prod</p><p class="rcd">최근 14일 CPU 최대 2%, 네트워크 0이라 유휴로 판정했습니다.</p><p class="rca">회수 가능 4 vCPU · 16 GiB · 권고 조치 삭제 검토</p><button class="rcb">자원 상세 보기</button></div><p class="tag ok">삭제 여부는 자원 상세 화면에서 사람이 정합니다</p>',
     del:'<p>여러 VM을 한꺼번에 지우는 일은 채팅에서 실행하지 않습니다. 가상 머신 목록에서 대상을 확인한 뒤 삭제해 주세요.</p><button class="rcb">가상 머신 목록으로 이동</button><p class="tag warn">삭제 · 일괄 변경 · 원래 화면으로 안내</p>',
     rep:'<div class="rc"><p class="rch"><b>리포트 생성</b></p><p class="rcs">대시보드 <u>VIOLA 모니터링</u> · 매주 <u>월요일</u> <u>09:00</u></p><p class="rcs">수신자 <span class="emp">생성 화면에서 선택</span></p><button class="rcb">생성 화면에서 확인하고 저장</button></div><p class="tag ok">원래 생성 화면이 있음 · 값을 채우고 저장은 사용자가</p>',
     other:'<div class="rc"><p class="rch"><b>승인 요청</b></p><p class="rcs">이 변경은 생성 화면이 없어 승인을 거쳐야 합니다.</p></div><p class="tag no">그 밖의 변경 · 승인 카드 · 첫 출시 범위에서 제외</p>'};
-  $$(r,'.chips button').forEach(function(b){b.addEventListener('click',function(){
-    box.insertAdjacentHTML('beforeend','<div class="msg me">'+b.textContent+'</div><div class="msg bot">'+A[b.dataset.q]+'</div>');box.scrollTop=box.scrollHeight})});
+  function say(b){box.insertAdjacentHTML('beforeend','<div class="msg me">'+b.textContent+'</div><div class="msg bot">'+A[b.dataset.q]+'</div>');box.scrollTop=box.scrollHeight;
+    $$(r,'.ai-r').forEach(function(x){var on=x.dataset.k.split(' ').indexOf(b.dataset.q)>=0;x.classList.toggle('on',on);if(on)flash(x)})}
+  $$(r,'.chips button').forEach(function(b){b.addEventListener('click',function(){say(b)})});
+  var f=$(r,'.chips button[data-q=read]');if(f)say(f);
 },
 inc:function(r){
   var I=[{id:'#12',sev:'Critical',o:120,g:540,lim:120,owner:true,rec:false},{id:'#13',sev:'Major',o:510,g:520,lim:240,owner:false,rec:false},
@@ -597,7 +599,9 @@ ask:function(r){
   var o=$(r,'.x-ans');
   $$(r,'[data-a]').forEach(function(b){b.addEventListener('click',function(){var a=A[b.dataset.a];
     $$(r,'[data-a]').forEach(function(x){x.style.borderColor=x===b?'var(--c)':''});
-    o.innerHTML='<div class="row"><span><b style="color:var(--ink)">AI</b> · '+a[0]+'</span><span class="x-sc'+(a[2]?' bad':'')+'">'+a[1]+'</span></div>'+(a[2]?'<p style="margin:8px 0 0;font-size:12.5px">짧게 되물으면 「왜」를 질문으로 읽어 다시 「정보 없음」이 나왔습니다.</p>':'');flash(o)})});
+    o.innerHTML='<div class="row"><span><b style="color:var(--ink)">AI</b> · '+a[0]+'</span><span class="x-sc'+(a[2]?' bad':'')+'">'+a[1]+'</span></div>'+(a[2]?'<p style="margin:8px 0 0;font-size:12.5px">짧게 되물으면 「왜」를 질문으로 읽어 다시 「정보 없음」이 나왔습니다.</p>':'');flash(o);
+    var tr=$(r,'.x-log tr[data-l="'+b.dataset.a+'"]');if(tr){tr.classList.add('done');var c=$(tr,'.x-lr');c.innerHTML='<span class="x-sc'+(a[2]?' bad':'')+'">'+a[1]+'</span>'}
+    if($$(r,'.x-log tr.done').length===3)$(r,'.x-sum').hidden=false})});
 },
 idle:function(r){
   var P=[{age:60,stv:1,off:0,cpu:2,net:0},{age:5,stv:1,off:0,cpu:1,net:0},{age:60,stv:0,off:0,cpu:1,net:0},{age:90,stv:1,off:30,cpu:0,net:0},{age:60,stv:1,off:0,cpu:3,net:1}];
