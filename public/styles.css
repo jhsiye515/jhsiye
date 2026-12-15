@@ -3592,3 +3592,9 @@ html body .dv-try.sm.fold{display:none!important}
 html body .dv-tg{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;border:1px solid color-mix(in srgb,var(--c) 28%,#e3e7ec);background:#fff;color:var(--c);font:inherit;font-size:12.5px;font-weight:650;border-radius:999px;padding:5px 13px;cursor:pointer}
 html body .dv-tg::before{content:"+";font-weight:800}
 section.case .cs-part[id$="-res"].clip .dv-tg{display:none!important}
+/* 사례 머리말: 기간 · 제품 / 맡은 일 / 함께 일한 방식 */
+html body section.case .cs-hd .cs-facts.cf2>div.cf-w{grid-column:1/-1!important;order:10;border-bottom:0;border-top:1px solid #eceff3}
+html body section.case .cs-hd .cs-facts.cf2>div.cf-w p{font-size:15px!important;font-weight:500!important;color:#3c4350}
+html body section.case .cs-hd .cs-facts.cf2>div:nth-child(2){border-right:0}
+/* 대표 사례 번호: PDF 01–04와 같게 */
+html body .h3no{font-style:normal;display:inline-block;min-width:24px;margin-right:8px;padding:1px 6px;border-radius:6px;background:var(--c,#2f55a4);color:#fff;font-size:11px;font-weight:750;line-height:1.6;text-align:center;vertical-align:1px}
