@@ -3212,8 +3212,8 @@ html.mob #home .nh-all .h3grid{grid-template-columns:1fr}
 html body .vxs .vm-sum{display:flex!important;flex-wrap:wrap;align-items:flex-start!important;gap:6px}html body .vxs .vm-sum span{height:auto!important;min-height:0!important;max-height:none!important;width:auto!important;flex:none!important;align-self:flex-start!important;display:inline-block!important;line-height:1.5!important}
 
 /* ===== [80] semcolor ===== */
-:root{--prob:#b45309;--prob-bg:#fdf5ea;--done:#0f7b5f;--done-bg:#ebf7f2}
-.g3.st3>div:first-child{background:var(--prob-bg)!important;border-color:#f1dfc6!important}
+:root{--prob:#b45309;--prob-bg:#f6f7fa;--done:#0f7b5f;--done-bg:#ebf7f2}
+.g3.st3>div:first-child{background:var(--prob-bg)!important;border-color:#e3e7ee!important}
 .g3.st3>div:first-child span{color:var(--prob)!important}
 .g3.st3>div:first-child .st-h{color:#3a2a14!important}
 .g3.st3>div:first-child mark.st-hl{color:var(--prob)!important;background:linear-gradient(transparent 60%,#f8dcb4 60%)!important}
