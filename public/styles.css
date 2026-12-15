@@ -3547,3 +3547,12 @@ html body .frame .panel.has-why:not([hidden])>.p-hd{order:-2!important}
 html body .frame .panel.has-why:not([hidden])>.rk{order:-1!important}
 html body .frame .panel.app-p.has-why:not([hidden])>.rk{order:-3!important}
 html body .frame .panel .why.fold .why-t small,html body .why-r.fold .why-t small{display:none!important}
+/* 첫 화면: 숫자 대신 한 일 */
+html body .nh-proof.nh-txt{grid-template-columns:minmax(0,1fr);gap:0;margin-top:10px}
+html body .nh-proof.nh-txt li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:baseline;padding:11px 2px;background:none;border-radius:0;border-top:1px solid #e6e9ee}
+html body .nh-proof.nh-txt li:last-child{border-bottom:1px solid #e6e9ee}
+html body .nh-proof.nh-txt b{font-size:14.5px;margin:0;color:#1d2533;line-height:1.5}
+html body .nh-proof.nh-txt span{font-size:14px;line-height:1.6;color:#4f5866}
+html body .np-row+.np-row{margin-top:22px}
+@media (max-width:620px){html:where(:not(.pcf)) body .nh-proof.nh-txt li{grid-template-columns:minmax(0,1fr);gap:2px}}
+html:where(.mob) body .nh-proof.nh-txt li{grid-template-columns:minmax(0,1fr);gap:2px}
