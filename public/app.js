@@ -174,7 +174,7 @@ draw()})();
 /* CMP 멀티클라우드 재현 · PDF 캡처와 정책서 기준, 값은 예시 */
 (function(){
 var MENU=['Inventory','Monitoring','Cloud Log','Alert','Incident','Cost Explorer','Integration','Cloud Platform','Governance','System Activity'];
-function shell(on,crumb,inner){return '<div class="cs"><aside class="cs-side"><div class="cs-brand"><span>CMP</span>OKESTRO</div>'+
+function shell(on,crumb,inner){return '<div class="cs"><aside class="cs-side"><div class="cs-brand"><span>CMP</span>Cloud Console</div>'+
   MENU.map(function(m){return '<a class="'+(m===on?'on':'')+'">'+m+'</a>'}).join('')+'</aside><main class="cs-main"><div class="cs-crumb">Admin Console / '+crumb+'</div>'+inner+'</main></div>'}
 function won(n){return Math.round(n).toLocaleString('ko-KR')+'원'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -703,7 +703,7 @@ var BK=[['over','기한 초과','#d24b4b'],['soon','기한 임박','#e0932e'],['
 var SEVC={Critical:'#d24b4b',Major:'#d9862b',Minor:'#9aa0a8'};
 var STC={'조치 준비':'prep','조치 중':'doing','처리 완료':'done','완료':'fin'};
 var MENU=['Inventory','Monitoring','Cloud Log','Alert','Incident','Cost Explorer','Integration','Cloud Platform','Governance','System Activity','|','Service Catalog','Service Desk','Notifications','My Page'];
-function shell(crumb,inner){return '<div class="cs"><aside class="cs-side"><div class="cs-brand"><span>CMP</span>OKESTRO</div>'+
+function shell(crumb,inner){return '<div class="cs"><aside class="cs-side"><div class="cs-brand"><span>CMP</span>Cloud Console</div>'+
   MENU.map(function(m){return m==='|'?'<hr>':'<a class="'+(m==='Incident'?'on':'')+(m==='Inventory'||m==='Cost Explorer'||m==='Integration'||m==='Cloud Platform'||m==='Governance'||m==='Service Catalog'||m==='Service Desk'||m==='My Page'?' dim':'')+'">'+m+'</a>'}).join('')+
   '</aside><main class="cs-main"><div class="cs-crumb">Admin Console / '+crumb+'</div>'+inner+'</main></div>'}
 
