@@ -3546,3 +3546,4 @@ html body .frame .panel.has-why:not([hidden])>.why.fold ol,html:where(:not(.pcf)
 html body .frame .panel.has-why:not([hidden])>.p-hd{order:-2!important}
 html body .frame .panel.has-why:not([hidden])>.rk{order:-1!important}
 html body .frame .panel.app-p.has-why:not([hidden])>.rk{order:-3!important}
+html body .frame .panel .why.fold .why-t small,html body .why-r.fold .why-t small{display:none!important}
