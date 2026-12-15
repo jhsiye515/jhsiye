@@ -3556,3 +3556,35 @@ html body .nh-proof.nh-txt span{font-size:14px;line-height:1.6;color:#4f5866}
 html body .np-row+.np-row{margin-top:22px}
 @media (max-width:620px){html:where(:not(.pcf)) body .nh-proof.nh-txt li{grid-template-columns:minmax(0,1fr);gap:2px}}
 html:where(.mob) body .nh-proof.nh-txt li{grid-template-columns:minmax(0,1fr);gap:2px}
+/* 디자인 보강 12-15: 규칙 칸 */
+html body .rk{counter-reset:rk;border:0;background:none;gap:10px;grid-template-columns:1.3fr 1fr 1fr;overflow:visible}
+html body .rk-c{counter-increment:rk;border:1px solid color-mix(in srgb,var(--c) 22%,#e6e8ec)!important;border-radius:12px;background:#fff;padding:14px 16px 15px;position:relative;box-shadow:0 1px 2px rgba(20,24,32,.04)}
+html body .rk-c span{display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:0}
+html body .rk-c span::before{content:counter(rk);display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);font-size:11px;font-weight:800}
+html body .rk-a{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,#fff),#fff 85%)!important;border-color:color-mix(in srgb,var(--c) 40%,#fff)!important}
+html body .rk-a::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+html body .rk-a span::before{background:var(--c);color:#fff}
+html body .rk-a p{font-size:14px}
+html body .rk-d{border-color:#cfe6d8!important;background:linear-gradient(180deg,#f3faf6,#fff 85%)!important}
+html body .rk-d span{color:#2c7a4b}
+html body .rk-d span::before{background:#dff1e6;color:#2c7a4b;content:"✓"}
+html body .rk-c:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:8px;border-top:2px solid color-mix(in srgb,var(--c) 45%,#fff);border-right:2px solid color-mix(in srgb,var(--c) 45%,#fff);transform:translateY(-50%) rotate(45deg);z-index:2}
+html body .rk-c+.rk-c{border-left:1px solid color-mix(in srgb,var(--c) 22%,#e6e8ec)}
+@media (max-width:760px){html:where(:not(.pcf)) body .rk{grid-template-columns:1fr;gap:12px}html:where(:not(.pcf)) body .rk-c:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-8px;transform:translateX(-50%) rotate(135deg)}}
+html:where(.mob) body .rk{grid-template-columns:1fr;gap:12px}html:where(.mob) body .rk-c:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-8px;transform:translateX(-50%) rotate(135deg)}
+/* 첫 화면 한 일 */
+html body .np{position:relative}
+html body .np-row{--hc:#2f6df0;border-radius:14px;padding:16px 18px 6px;background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 5%,#fff),#fff 70%);border:1px solid color-mix(in srgb,var(--hc) 14%,#eceef2)}
+html body .np-row.np-now{--hc:#7b4fe0}
+html body .np-row .nh-cap{display:inline-flex;align-items:center;gap:7px;margin:0 0 4px;padding:4px 10px 4px 8px;border-radius:999px;background:color-mix(in srgb,var(--hc) 10%,#fff);color:color-mix(in srgb,var(--hc) 80%,#000);font-size:12.5px;font-weight:700}
+html body .np-row .nh-cap::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hc)}
+html body .nh-proof.nh-txt li{border-top:1px solid color-mix(in srgb,var(--hc) 10%,#eceef2)}
+html body .nh-proof.nh-txt li:first-child{border-top:0}
+html body .nh-proof.nh-txt li:last-child{border-bottom:0}
+html body .nh-proof.nh-txt b{position:relative;padding-left:14px}
+html body .nh-proof.nh-txt b::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:2px;background:var(--hc);opacity:.75}
+html body .np-row+.np-row{margin-top:14px}
+html body .np-row+.np-row{margin-top:14px!important}
+html body .nh-proof.nh-txt li{grid-template-columns:200px minmax(0,1fr)}
+html body .frame .panel.has-why:not([hidden])>.why.fold{padding:8px 16px!important;min-height:0!important;margin-top:0}
+html body .why.fold .why-t{font-size:13px!important}
