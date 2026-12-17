@@ -294,7 +294,7 @@ function screen(k,f){var m={login:'<div class="cm-lg"><p class="cm-lt">로그인
   req:'<div class="cm-lg"><p class="cm-lt">시작하기</p><p>쓸 조직이 아직 없습니다.</p><button class="cs-btn">접근 신청</button> <button class="cs-btn">조직 할당 신청</button></div>',
   done:'<div class="cm-lg"><p class="cm-lt">✓ 로그인됨</p><p>두 제품을 오갈 때 다시 로그인하지 않습니다. 10분 동안 아무것도 안 하면 둘 다 로그아웃됩니다.</p></div>'};return m[k]}
 function Link(root,S){
-  if(!S.fk)S.fk='both';if(S.st==null)S.st=0;var f=FLOW[S.fk],s=f.s[S.st];
+  if(!S.fk)S.fk='linked';if(S.st==null)S.st=0;var f=FLOW[S.fk],s=f.s[S.st];
   return '<div class="cm-link"><aside class="cm-lsel"><p class="cm-g">어떤 사용자인가요</p>'+Object.keys(FLOW).map(function(k){return '<button data-fk="'+k+'" class="'+(k===S.fk?'on':'')+'"><b>'+FLOW[k].t+'</b><span>'+FLOW[k].d+'</span></button>'}).join('')+
     '<p class="cm-g">공통 규칙</p><ul class="cm-rules"><li><b>연결</b>처음 한 번만 본인 확인</li><li><b>동기화</b>ID, 비밀번호, 이메일, 이름만 · 조직, 상태, 권한은 제품마다</li><li><b>세션</b>한쪽에서 인증하면 다른 쪽도 유지 · 10분 무활동이면 둘 다 로그아웃</li><li><b>수정과 삭제</b>계정을 만든 제품에서만 · CMP는 조직 정보만</li></ul></aside>'+
     '<div class="cm-lflow"><ol class="cm-steps">'+f.s.map(function(x,i){return '<li class="'+(i<S.st?'pass':i===S.st?'cur':'')+'" data-go="'+i+'"><i>'+(i<S.st?'✓':i+1)+'</i>'+x[0]+'</li>'}).join('')+'</ol>'+
@@ -374,7 +374,7 @@ var STEPS=[
  ['8','유지','배포나 주기마다 문구를 다시 모으고 자동 회귀를 돌립니다.','품질 에이전트','직전과 비교 · 자동 회귀 결과','주기마다 실행했다']];
 var GATE=[['중요도 「상」 실행률','100%'],['중요도 「상」 판정','모두 통과'],['심각 결함','남은 것 0건'],['차단','전체 케이스의 10% 이하']];
 function QN(i){return String(i)} function Flow(root,S){
-  if(S.has==null)S.has=false;if(S.st==null)S.st=0;
+  if(S.has==null)S.has=true;if(S.st==null)S.st=0;
   var path=S.has?[0,1,3,4,5,6,7,8]:[0,1,2,3,4,5,6,7,8];
   var seq=path.map(function(i,n){var s=STEPS[i];return '<button class="qa-st'+(S.st===i?' on':'')+(i===2&&!S.has?' new':'')+'" data-qs="'+i+'"><span>'+QN(i)+'</span>'+s[1]+'</button>'+(n<path.length-1?'<i class="qa-ar">›</i>':'')}).join('');
   var s=STEPS[S.st];
@@ -1310,7 +1310,7 @@ set(f,v);requestAnimationFrame(step)}requestAnimationFrame(step)})},{threshold:.
    h.setAttribute('tabindex','0');h.setAttribute('role','button');h.setAttribute('aria-expanded','false');
    h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(a)}});
   });
-  document.querySelectorAll('section.case .cs-part[id$="-res"],section.case .cs-part[id$="-proc"]').forEach(function(p){
+  document.querySelectorAll('section.case .cs-part[id$="-proc"]').forEach(function(p){
    if(p.dataset.f||!p.offsetParent)return; p.dataset.f=1;
    if(p.scrollHeight<760)return;
    p.classList.add('clip');
@@ -1408,3 +1408,87 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(go,60)});addE
 (function(){document.querySelectorAll('.dv-try.sm').forEach(function(u){if(u.previousElementSibling&&u.previousElementSibling.classList.contains('dv-tg'))return;u.classList.add('fold');
  var b=document.createElement('button');b.type='button';b.className='dv-tg';b.textContent='더 눌러 볼 것 '+u.children.length+'가지 펼치기';
  b.addEventListener('click',function(){var f=u.classList.toggle('fold');b.textContent=f?'더 눌러 볼 것 '+u.children.length+'가지 펼치기':'접기'});u.parentNode.insertBefore(b,u)})})();
+
+/* ===== guide: 눌러 볼 것 안내 ===== */
+(function(){
+var G={
+'exem:dash':[['11/14 하루']],
+'exem:mon':[['바로 열기']],
+'exem:biz':[['pay-db','g'],['연결 끊기']],
+'exem:e2e':[['pay-db','.e2-c']],
+'exem:rum':[['shop-web']],
+'exem:ses':[['흐름']],
+'exem:agent':[['pg-agent']],
+'cmp:overview':[['AWS']],
+'cmp:inv':[['billing-batch','.cm-ns']],
+'cmp:account':[['두 제품에 계정, 연결 전'],['다음']],
+'ai-assistant:0':[['이 VM들 한꺼번에 지워 줘']],
+'ai-assistant:1':[['리포트 만들기'],['리포트 생성 화면 열기'],['저장']],
+'ai-assistant:2':[['새로 만든 VM'],['네트워크 있는 VM']],
+'ai-assistant:3':[['정보를 찾을 수 없는 이유'],['어느 정보를 알려주면'],['왜?']],
+'inc:app':[['기한 초과','.cs-chip']],
+'inc:spec':[['처리 완료','.cs-pri']],
+'strategy:0':[['없음']],
+'strategy:1':[['VMware 전환 지원','tr'],['범용 통합 콘솔','tr'],['등급 운영과 증빙','tr']],
+'strategy:2':[['대표 시나리오 완주']],
+'ax:0':[['5천 건'],['검토 요청']],
+'ax:1':[['알림 보관과','.hit'],['일괄 삭제 확인 방식','.hit']],
+'ax:2':[['비활성 사유가 적혀 있음'],['사용 안내에서 찾기']],
+'qa:flow':[['없음 (선개발)']],
+'qa:run':[['검사 실행']],
+'qa:result':[['개발이 고치기 시작'],['개발이 수정 완료'],['수정 확인에서 실패']],
+'qa:sheet':[['담당자를 배정하였습니다','tr'],['수정']]
+};
+var M={'exem:biz':[['결제 업무']],'exem:e2e':[['pay-db']],'exem:ses':[],'cmp:inv':[['billing-batch']],'cmp:account':[['두 제품에 계정, 연결 전']],'inc:app':[['기한 초과']],'inc:spec':[['5','button']],'qa:result':[['결함 하나 따라가기']],'qa:sheet':[['담당자를 배정하였습니다'],['수정']]};
+function gsteps(k){var mob=document.documentElement.classList.contains('mob')||matchMedia('(max-width:620px)').matches&&!document.documentElement.classList.contains('pcf');return mob&&M[k]?M[k]:G[k]}
+var ST={},ring=null,tag=null,cur=null,timer=null;
+function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
+function clickable(e){if(e.matches('button,a,label,tr,select,input,[role=button],g'))return true;return getComputedStyle(e).cursor==='pointer'}
+function find(pn,step){var t=step[0],sel=step[1],best=null,bl=1e9;
+ var list=sel?pn.querySelectorAll(sel):pn.querySelectorAll('button,a,label,tr,[role=button],g,div,span,li,td');
+ for(var i=0;i<list.length;i++){var e=list[i];if(e.closest('.rk,.why,.dv,.gd-x'))continue;var tx=e.textContent||'';if(tx.indexOf(t)<0||!vis(e))continue;if(!sel&&!clickable(e))continue;
+  if(tx.length<bl){bl=tx.length;best=e}}
+ if(best&&!sel){var c=best;while(c&&c!==pn&&!c.matches('button,a,label,tr,[role=button],g')&&c.parentElement&&getComputedStyle(c.parentElement).cursor==='pointer')c=c.parentElement;best=c}
+ return best}
+function key(pn){return pn.dataset.p}
+function place(){if(!cur){if(ring)ring.style.display='none';if(tag)tag.style.display='none';return}
+ var pn=cur,k=key(pn),i=ST[k]||0,steps=gsteps(k);if(!steps||i>=steps.length||pn.hidden||!vis(pn)){hide();return}
+ var e=find(pn,steps[i]);if(!e){ring.style.display='none';tag.style.display='none';return}
+ var r=e.getBoundingClientRect(),sx=scrollX,sy=scrollY;if(r.bottom<70||r.top>innerHeight-10){ring.style.display='none';tag.style.display='none';return}
+ ring.style.display='block';ring.style.left=(r.left+sx-5)+'px';ring.style.top=(r.top+sy-5)+'px';ring.style.width=(r.width+10)+'px';ring.style.height=(r.height+10)+'px';
+ var c=getComputedStyle(pn.closest('.view')||pn).getPropertyValue('--c')||'';ring.style.setProperty('--gc',c.trim()||'#2f55a4');tag.style.setProperty('--gc',c.trim()||'#2f55a4');
+ tag.style.display='block';tag.textContent=(steps.length>1?(i+1)+'/'+steps.length+' · ':'')+'여기를 눌러 보세요';
+ var tw=tag.offsetWidth,tl=Math.max(8+sx,Math.min(r.left+sx,sx+innerWidth-tw-8)),tt=r.top+sy-34;if(r.top<60)tt=r.bottom+sy+8;tag.style.left=tl+'px';tag.style.top=tt+'px'}
+function hide(){cur=null;if(ring)ring.style.display='none';if(tag)tag.style.display='none'}
+function show(pn,scroll){if(!ring){ring=document.createElement('div');ring.className='gd-ring';tag=document.createElement('div');tag.className='gd-tag';document.body.appendChild(ring);document.body.appendChild(tag)}
+ cur=pn;place();if(scroll){var k=key(pn),e=find(pn,gsteps(k)[ST[k]||0]);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}
+ clearInterval(timer);timer=setInterval(place,120)}
+function mark(pn){var rk=pn.querySelector('.rk');if(!rk)return;var k=key(pn),n=(gsteps(k)||[]).length,i=ST[k]||0;
+ var b=rk.querySelector('.gd-go');if(b)b.textContent=i>=n?'다시 해 보기':(i?'다음 누를 곳 보기 ('+(i+1)+'/'+n+')':'어디를 누르나요?');
+ rk.classList.toggle('gd-done',i>=n&&n>0);if(b)b.style.display=n?'':'none'}
+function setup(){document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var k=key(pn);if(!G[k]||pn.dataset.gd)return;pn.dataset.gd=1;
+  var rk=pn.querySelector('.rk');if(!rk)return;var b2=rk.querySelector('.rk-b'),d=rk.querySelector('.rk-d');
+  var bt=document.createElement('button');bt.type='button';bt.className='gd-go gd-x';b2.appendChild(bt);
+  var ok=document.createElement('p');ok.className='gd-ok gd-x';ok.textContent='✓ 방금 누른 대로 규칙이 적용됐습니다';d.appendChild(ok);
+  bt.addEventListener('click',function(e){e.stopPropagation();if((ST[k]||0)>=gsteps(k).length){ST[k]=0;mark(pn)}show(pn,true)});
+  mark(pn)});}
+document.addEventListener('click',function(e){var pn=e.target.closest&&e.target.closest('.frame .panel[data-p]');if(!pn)return;var k=key(pn),sp=gsteps(k);if(!sp)return;var i=ST[k]||0;if(i>=sp.length)return;
+ var t=find(pn,sp[i]);if(t&&(t===e.target||t.contains(e.target))){ST[k]=i+1;mark(pn);if(ST[k]>=sp.length){hide();var d=pn.querySelector('.rk-d');if(d){d.classList.remove('gd-flash');void d.offsetWidth;d.classList.add('gd-flash')}}else{setTimeout(function(){show(pn,false)},250)}}},true);
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.ftabs .ft'))setTimeout(function(){setup();var f=e.target.closest('.frame'),pn=f&&f.querySelector('.panel[data-p]:not([hidden])');if(pn&&G[key(pn)]&&(ST[key(pn)]||0)<gsteps(key(pn)).length)show(pn,false);else hide()},200)});
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var pn=en.target;if(en.isIntersecting&&!pn.hidden){if((ST[key(pn)]||0)<(gsteps(key(pn))||[]).length&&(!cur||cur===pn||!vis(cur)))show(pn,false)}else if(cur===pn)hide()})},{threshold:.25});
+function obs(){setup();document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){if(!pn.dataset.gio){pn.dataset.gio=1;io.observe(pn)}})}
+addEventListener('hashchange',function(){hide();setTimeout(obs,400)});
+if(document.readyState!=='loading')setTimeout(obs,300);else document.addEventListener('DOMContentLoaded',function(){setTimeout(obs,300)});
+})();
+
+/* ===== detail: 바뀐 곳 표시 ===== */
+(function(){
+function flashW(pn){setTimeout(function(){pn.querySelectorAll('.ex-w').forEach(function(w){var r=w.querySelector('.ex-wh em.r'),f=w.querySelector('.ex-wh em.f');w.classList.remove('dt-upd','dt-keep');void w.offsetWidth;if(r)w.classList.add('dt-upd');else if(f)w.classList.add('dt-keep')})},60)}
+document.addEventListener('click',function(e){var pn=e.target.closest&&e.target.closest('.panel[data-p="exem:dash"]');if(pn&&e.target.closest('.ex-chip,[data-rng],.ex-tl,.ex-brush'))flashW(pn);},true);document.addEventListener('click',function(e){
+ var a=e.target.closest&&e.target.closest('.pol .pref');if(a){var r=a.dataset.r,pol=a.closest('.pol'),hit=null;pol.querySelectorAll('.prules .pr').forEach(function(x){var c=x.querySelector('code');x.classList.remove('dt-hit');if(c&&c.textContent.trim()===r)hit=x});
+  pol.querySelectorAll('.pref').forEach(function(x){x.classList.toggle('dt-src',x.dataset.r===r)});
+  var t=pol.querySelector('.dt-tip');if(!t){t=document.createElement('p');t.className='dt-tip';pol.appendChild(t)}
+  if(hit){void hit.offsetWidth;hit.classList.add('dt-hit');var n=pol.querySelectorAll('.pref[data-r="'+r+'"]').length;t.textContent=r+'를 가리키는 기획서 '+n+'곳이 표시됐습니다. 규칙 값을 바꾸면 이 기획서들이 함께 바뀝니다.';t.className='dt-tip'}
+  else{t.textContent=r+'는 공통 정책에 없는 번호입니다. 「검토 요청」을 누르면 이 줄이 검사에 걸립니다.';t.className='dt-tip bad'}}});
+document.addEventListener('change',function(e){var pn=e.target.closest&&e.target.closest('.panel[data-p="exem:dash"]');if(pn)flashW(pn)});
+})();
