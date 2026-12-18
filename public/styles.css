@@ -3696,3 +3696,10 @@ section.case .pv-f b{display:block;font-size:14px;font-weight:650;color:var(--in
 section.case .pv-f small{display:block;font-size:12.5px;color:var(--soft);margin-top:2px}
 @media (max-width:760px){:where(html:not(.pcf)) section.case .pv-t{grid-template-columns:1fr}:where(html:not(.pcf)) section.case .pv-t dt{padding-bottom:0;border-bottom:0}:where(html:not(.pcf)) section.case .pv-f{grid-template-columns:1fr 1fr;row-gap:6px}:where(html:not(.pcf)) section.case .pv-f li::after{display:none}}
 :where(html.mob) section.case .pv-t{grid-template-columns:1fr}:where(html.mob) section.case .pv-t dt{padding-bottom:0;border-bottom:0}:where(html.mob) section.case .pv-f{grid-template-columns:1fr 1fr;row-gap:6px}:where(html.mob) section.case .pv-f li::after{display:none}
+
+/* 기승전결: 네 칸 */
+.g3.st3:has(>.g3-t){grid-template-columns:repeat(4,1fr)!important}
+.g3.st3>.g3-t>span{color:#1d2533!important}
+section.case .g3i.g3i-out{margin:0 0 8px!important}
+@media (max-width:860px){.g3.st3:has(>.g3-t){grid-template-columns:1fr!important}}
+html.mob .g3.st3:has(>.g3-t){grid-template-columns:1fr!important}
