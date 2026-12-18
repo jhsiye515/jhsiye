@@ -563,6 +563,20 @@ ai:function(r){
     $$(r,'.ai-r').forEach(function(x){var on=x.dataset.k.split(' ').indexOf(b.dataset.q)>=0;x.classList.toggle('on',on);if(on)flash(x)})}
   $$(r,'.chips button').forEach(function(b){b.addEventListener('click',function(){say(b)})});
   var f=$(r,'.chips button[data-q=read]');if(f)say(f);
+  var ch=$(r,'.chips');if(ch&&!$(r,'.ai-in')){ch.insertAdjacentHTML('afterend','<form class="ai-in"><input placeholder="직접 써 보세요. 예) 디스크 많이 쓰는 VM 꺼 줘" maxlength="60"><button>보내기</button></form><p class="ai-inh">쓴 문장에서 어떤 말을 보고 네 갈래 중 어디로 보냈는지 함께 보여 줍니다.</p>');
+    var fm=$(r,'.ai-in'),inp=$(fm,'input');
+    var K=[['del',['지워','지우','삭제','없애','정리해','일괄','한꺼번에','전부 꺼','모두 꺼','꺼 줘','꺼줘','중지','재시작','재부팅']],['other',['바꿔','변경','수정','권한','규칙','열어','허용','늘려','줄여']],['rep',['리포트','보고서','만들어','생성','예약','보내 줘','보내줘']],['idle',['안 쓰는','안쓰는','유휴','놀고','남는','낭비']]];
+    function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    fm.addEventListener('submit',function(e){e.preventDefault();var t=inp.value.trim();if(!t){inp.focus();return}var k='read',hit='';
+      K.some(function(g){return g[1].some(function(w){if(t.indexOf(w)>=0){k=g[0];hit=w;return true}})});
+      var why=hit?'「'+esc(hit)+'」가 있어 ':'바꾸거나 만드는 말이 없어 ';
+      var body=k==='read'?'<p>조회 요청으로 보고 채팅에서 바로 답합니다. 답은 내 역할 권한으로 볼 수 있는 자원 안에서만 찾습니다.</p><p class="tag ok">'+why+'조회 · 즉시 응답</p>':
+        k==='idle'?A.idle.replace(/<p class="tag[^]*$/,'')+'<p class="tag ok">'+why+'유휴 자원 찾기로 분류. 삭제 여부는 자원 상세 화면에서 사람이 정합니다</p>':
+        k==='del'?'<p>실행하는 요청이라 채팅에서 하지 않습니다. 대상이 있는 원래 화면에서 확인한 뒤 실행해 주세요.</p><p class="tag warn">'+why+'삭제 · 일괄 변경으로 분류</p>':
+        k==='rep'?'<p>생성 화면이 있는 저장이라 값은 AI가 채우고, 저장은 생성 화면에서 사용자가 합니다. 누구에게 보낼지 같은 값은 비워 둡니다.</p><p class="tag ok">'+why+'생성 화면이 있는 저장으로 분류</p>':
+        '<p>생성 화면이 없는 변경이라 승인을 거쳐야 합니다. 첫 출시에서는 받지 않고, 해당 메뉴로 안내합니다.</p><p class="tag no">'+why+'생성 화면이 없는 변경으로 분류</p>';
+      box.insertAdjacentHTML('beforeend','<div class="msg me">'+esc(t)+'</div><div class="msg bot">'+body+'</div>');box.scrollTop=box.scrollHeight;inp.value='';
+      $$(r,'.ai-r').forEach(function(x){var on=x.dataset.k.split(' ').indexOf(k)>=0;x.classList.toggle('on',on);if(on)flash(x)})})}
 },
 inc:function(r){
   var I=[{id:'#12',sev:'Critical',o:120,g:540,lim:120,owner:true,rec:false},{id:'#13',sev:'Major',o:510,g:520,lim:240,owner:false,rec:false},
@@ -712,8 +726,8 @@ function shell(crumb,inner){return '<div class="cs"><aside class="cs-side"><div 
   '</aside><main class="cs-main"><div class="cs-crumb">Admin Console / '+crumb+'</div>'+inner+'</main></div>'}
 
 function App(root,opt){
-  opt=opt||{};var S={tab:'list',sub:'now',chip:null,q:'',mine:false,sort:'prio',unit:'week',sel:null};
-  function render(){var inner=S.sel?detail(S.sel):S.tab==='list'?list():stats();root.innerHTML=shell('Incident'+(S.sel?' / 상세':S.tab==='stats'?' / 통계':''),inner);bind()}
+  opt=opt||{};var S={tab:'list',sub:'now',chip:null,q:'',mine:false,sort:'prio',unit:'week',sel:null,modal:null,f:{},logOpen:false,more:false,flash:null,aq:'7',ast:'all'};
+  function render(){var inner=S.sel?detail(S.sel):S.tab==='list'?list():stats();root.innerHTML=shell('Incident'+(S.sel?' / 상세':S.tab==='stats'?' / 통계':''),inner+modal());bind();bindX()}
   function head(){return '<div class="cs-head"><b>Incident</b><a data-tab="list" class="'+(S.tab==='list'&&!S.sel?'on':'')+'">목록</a><a data-tab="stats" class="'+(S.tab==='stats'?'on':'')+'">통계</a></div>'}
   function rows(){var r=DATA.filter(function(d){return (!S.chip||bucket(d)===S.chip)&&(!S.mine||d.owner==='송지혜')&&(!S.q||(d.id+d.t+d.owner).toLowerCase().indexOf(S.q.toLowerCase())>=0)});
     var sv={Critical:0,Major:1,Minor:2};
@@ -729,24 +743,24 @@ function App(root,opt){
       else dl='<span class="dl '+(left<0?'o':left<=60?'s':'t')+'">'+dur(left)+(left<0?' 초과':' 남음')+'</span>';
       var endT=d.done?d.occ+d.done.took*M:NOW,col=SEVC[d.sev];
       var bar='<i class="tb" style="left:'+x(d.occ)+'%;width:'+Math.max(.6,x(endT)-x(d.occ))+'%;background:'+col+(d.done?';opacity:.45':'')+'"></i><i class="tdl" style="left:'+x(d.deadline)+'%"></i>';
-      return '<tr data-id="'+d.id+'"><td class="tt"><p><span class="iid">'+d.id+'</span> '+d.t+'</p><p class="mt2"><span class="sev"><i style="background:'+col+'"></i>'+d.sev+'</span><span class="st '+STC[d.st]+'">'+d.st+'</span>'+(d.extra?'<span class="xn">'+d.extra+'</span>':'')+'<span class="ow">'+d.owner+'</span></p></td><td class="tl">'+bar+'</td><td class="dd">'+dl+'</td></tr>'}).join('');
-    return head()+'<div class="cs-subtabs"><button class="'+(S.sub==='now'?'on':'')+'" data-sub="now">처리 현황 <b>13</b></button><button class="'+(S.sub==='all'?'on':'')+'" data-sub="all">전체 조회 <b>61</b></button></div>'+
-      (S.sub==='all'?'<div class="cs-card cs-empty">전체 조회는 종결된 건까지 61건을 등록 일시 기간으로 찾는 표입니다. 이 재현본에서는 처리 현황만 동작합니다.</div>':
+      return '<tr data-id="'+d.id+'"'+(S.flash===d.id?' class="x-new"':'')+'><td class="tt"><p><span class="iid">'+d.id+'</span> '+d.t+'</p><p class="mt2"><span class="sev"><i style="background:'+col+'"></i>'+d.sev+'</span><span class="st '+STC[d.st]+'">'+d.st+'</span>'+(d.extra?'<span class="xn">'+d.extra+'</span>':'')+'<span class="ow">'+d.owner+'</span></p></td><td class="tl">'+bar+'</td><td class="dd">'+dl+'</td></tr>'}).join('');
+    return head()+'<div class="cs-subtabs"><button class="'+(S.sub==='now'?'on':'')+'" data-sub="now">처리 현황 <b>'+DATA.filter(function(x){return x.st!=='완료'}).length+'</b></button><button class="'+(S.sub==='all'?'on':'')+'" data-sub="all">전체 조회 <b>'+(DATA.length+allData().length)+'</b></button></div>'+(S.toast&&S.sub==='now'?'<p class="x-toast">'+S.toast+'</p>':'')+
+      (S.sub==='all'?allView():
       '<div class="cs-card"><div class="cs-chips"><span class="clb">처리 기한</span>'+BK.slice(0,3).map(chip).join('')+'<span class="sep"></span><span class="clb">확인 필요</span>'+BK.slice(3).map(chip).join('')+
       '<span class="unit"><span class="clb">단위</span>'+[['all','전체'],['day','일'],['week','주'],['month','월']].map(function(u){return '<button data-unit="'+u[0]+'" class="'+(S.unit===u[0]?'on':'')+'">'+u[1]+'</button>'}).join('')+'</span></div>'+
       '<div class="cs-tools"><input class="cs-q" placeholder="항목 이름 또는 값을 입력해 주세요." value="'+S.q+'"><span class="n">'+r.length+'건</span><button class="cs-tg'+(S.mine?' on':'')+'" data-mine="1">내 담당만 보기</button>'+
-      '<span class="seg2">'+[['prio','우선 처리순'],['sev','심각도순'],['old','오래된순']].map(function(s){return '<button data-sort="'+s[0]+'" class="'+(S.sort===s[0]?'on':'')+'">'+s[1]+'</button>'}).join('')+'</span><span class="sp"></span><button class="cs-pri">+ 인시던트 등록</button></div>'+
+      '<span class="seg2">'+[['prio','우선 처리순'],['sev','심각도순'],['old','오래된순']].map(function(s){return '<button data-sort="'+s[0]+'" class="'+(S.sort===s[0]?'on':'')+'">'+s[1]+'</button>'}).join('')+'</span><span class="sp"></span><button class="cs-pri" data-x="reg">+ 인시던트 등록</button></div>'+
       '<table class="cs-tbl"><thead><tr><th>제목</th><th class="tl"><div class="ticks">'+ticks+'<em style="left:'+x(NOW)+'%">지금</em></div></th><th>처리 기한</th></tr></thead><tbody>'+(body||'<tr><td colspan="3" class="cs-empty">조건에 맞는 인시던트가 없습니다.</td></tr>')+'</tbody></table>'+
       '<div class="nowline" style="--x:'+x(NOW)+'"></div></div>')}
   function stepper(d){var s=['조치 준비','조치 중','처리 완료','완료'],i=s.indexOf(d.st);return '<div class="cs-steps">'+s.map(function(n,k){return '<span class="'+(k<i?'pass':k===i?'cur':'')+'"><i>'+(k<i?'✓':k+1)+'</i>'+n+'</span>'}).join('<b></b>')+'</div>'}
   function detail(id){var d=DATA.filter(function(x){return x.id===id})[0],left=(d.deadline-NOW)/M;
     var acts=d.st==='조치 준비'?'<button class="cs-pri" data-act="start">조치 시작</button><button class="cs-btn" data-act="log">조치 기록 추가</button>':
-      d.st==='조치 중'?'<button class="cs-btn" data-act="log">조치 기록 추가</button><button class="cs-pri" data-act="finish">처리 완료</button>':'<button class="cs-btn" data-act="log">조치 기록 추가</button>';
+      d.st==='조치 중'?'<button class="cs-btn" data-act="log">조치 기록 추가</button><button class="cs-pri" data-act="finish">처리 완료</button>':d.st==='처리 완료'?(d.extra==='보고서 작성 필요'?'<button class="cs-pri" data-x="report">보고서 작성</button>':'<button class="cs-pri" data-x="confirm">완료 확인 · 책임자</button>')+'<button class="cs-btn" data-act="log">조치 기록 추가</button>':'<span class="x-fin">완료된 인시던트입니다. 기록만 볼 수 있습니다.</span>';
     var over=d.done?d.done.took-LIM[d.sev]*60:0;var dlv=d.done?'<span class="dl '+(over>0?'o':'t')+'">'+dur(d.done.took)+' 소요'+(over>0?' · 기한 '+dur(over)+' 넘겨 복구':' · 기한 안에 복구')+'</span>':'<span class="dl '+(left<0?'o':left<=60?'s':'t')+'">'+dur(left)+(left<0?' 초과':' 남음')+'</span>';
-    return head()+'<a class="cs-back" data-back="1">‹ 인시던트 목록</a><div class="cs-card"><h4 class="cs-ttl"><span>'+d.id+'</span> '+d.t+'</h4>'+stepper(d)+'<div class="cs-acts">'+acts+'<button class="cs-btn">수정</button><button class="cs-btn">···</button></div></div>'+
+    return head()+'<a class="cs-back" data-back="1">‹ 인시던트 목록</a><div class="cs-card"><h4 class="cs-ttl"><span>'+d.id+'</span> '+d.t+'</h4>'+stepper(d)+'<div class="cs-acts">'+acts+(d.st!=='완료'?'<button class="cs-btn" data-x="edit">수정</button><span class="x-mw"><button class="cs-btn" data-x="more">···</button>'+(S.more?'<span class="x-menu"><button data-x="notinc">장애 아님으로 종결 요청</button><button data-x="copy">링크 복사</button></span>':'')+'</span>':'')+'</div>'+nextHint(d)+'</div>'+
       '<div class="cs-card c-dl"><h5>처리 기한</h5><dl class="cs-dl"><dt>기한 일시</dt><dd>'+ts(d.deadline)+'</dd><dt>남은 시간</dt><dd>'+dlv+'</dd><dt>기준</dt><dd>'+d.sev+' 기본 '+LIM[d.sev]+'시간 · 실제 발생 '+ts(d.occ)+'부터</dd></dl><div class="cs-bar"><i style="width:'+(d.done?100:Math.min(100,Math.max(4,(NOW-d.occ)/(d.deadline-d.occ)*100)))+'%;background:'+(left<0&&!d.done?'#d24b4b':'#7aa7f0')+'"></i></div></div>'+
       '<div class="cs-card c-info"><h5>기본 정보</h5><dl class="cs-dl"><dt>처리 상태</dt><dd><span class="st '+STC[d.st]+'">'+d.st+'</span></dd><dt>심각도</dt><dd style="color:'+SEVC[d.sev]+'">● '+d.sev+'</dd><dt>책임자</dt><dd>운영자 B</dd><dt>담당자</dt><dd>'+d.owner+'</dd><dt>감지 유형</dt><dd>'+(d.detect||'Alert 발생 내역에서 확인했습니다.')+'</dd><dt>등록 일시</dt><dd>'+ts(d.reg)+'</dd></dl></div>'+
-      '<div class="cs-card"><h5>조치 기록 <small>'+d.log.length+'</small></h5><ul class="cs-log">'+d.log.slice().reverse().map(function(l){return '<li><b>'+ts(l.at).slice(5)+'</b><span>'+l.who+'</span><p>'+l.txt+'</p></li>'}).join('')+'</ul></div>'}
+      '<div class="cs-card x-logc"><h5>조치 기록 <small>'+d.log.length+'</small></h5>'+(S.logOpen?'<div class="x-logf"><textarea placeholder="무엇을 확인했고 무엇을 했는지 적어 주세요. 예) 커넥션 풀 최대값을 50에서 80으로 올림">'+(S.f.log||'')+'</textarea><div><button class="cs-btn" data-x="logcancel">취소</button><button class="cs-pri" data-x="logsave">기록 저장</button></div></div>':'')+'<ul class="cs-log">'+d.log.slice().reverse().map(function(l){return '<li><b>'+ts(l.at).slice(5)+'</b><span>'+l.who+'</span><p>'+l.txt+'</p></li>'}).join('')+'</ul></div>'}
   function stats(){var bars=function(v,c,mx){return '<div class="sbars">'+v.map(function(x){return '<i style="height:'+(x/mx*100)+'%;background:'+(c||'#2f6fe0')+'"></i>'}).join('')+'</div><div class="sax"><span>09/03</span><span>09/09</span></div>'};
     var tip=function(t){return '<em class="tip" title="'+t+'">i</em>'};
     var occ=[2,3,0,1,2,4,8],fin=[2,2,1,1,2,1,3],open=[1,2,1,1,1,5,10];
@@ -757,6 +771,57 @@ function App(root,opt){
       '<div><p>처리율'+tip('기간 안의 할 일 가운데 처리 완료한 비율')+'</p><b>55<small>%</small></b><dl><dt>할 일</dt><dd>22건</dd><dt>처리 완료</dt><dd>12건</dd></dl>'+bars([1,.75,.75,.75,1,.25,.6],null,1)+'</div></div></div>'+
       '<div class="cs-card"><h5>발생 · 처리 완료 · 미처리 추이 <small>일별 · 31일까지 일별, 넘으면 주별</small></h5><div class="kp2"><div><p>발생'+tip('기간 안에 실제 발생한 건')+'</p><b>21<small>건</small></b></div><div><p>처리 완료'+tip('기간 안에 처리 완료한 건')+'</p><b>12<small>건</small></b></div><div><p class="o">미처리'+tip('전날 미처리 + 발생 − 처리 완료')+'</p><b class="o">10<small>건</small></b></div></div>'+
       '<div class="dual">'+occ.map(function(v,i){return '<div><i class="up" style="height:'+v*9+'px"></i><i class="dn" style="height:'+fin[i]*9+'px"></i><span class="ol" style="bottom:'+(open[i]*6)+'px"></span><small>09/0'+(3+i)+'</small></div>'}).join('')+'</div><p class="cs-note">숫자를 눌러 목록으로 넘어가지 않습니다. 통계는 보는 화면, 처리는 목록입니다.</p></div>'}
+
+  function nextHint(d){var t={'조치 준비':'다음 할 일: 담당자가 「조치 시작」을 누르면 조치 중으로 바뀝니다.','조치 중':'다음 할 일: 복구를 확인하면 「처리 완료」. 처리 기한은 이때 멈춥니다.','처리 완료':d.extra==='보고서 작성 필요'?'다음 할 일: 사후 보고서를 써야 완료할 수 있습니다.':'다음 할 일: 책임자가 복구 결과를 보고 「완료 확인」을 누릅니다.','완료':''}[d.st];return t?'<p class="x-next">'+t+'</p>':''}
+  var SEVS=['Critical','Major','Minor'],OCC=[['now','지금 (15:40)',0],['m30','30분 전 (15:10)',30],['h3','3시간 전 (12:40)',180],['none','모름 · 비워 둠',0]];
+  function hm(t){return ts(t).slice(11)}
+  function preview(sev,occT){var dlT=occT+LIM[sev]*H,left=(dlT-NOW)/M,b=left<0?['기한 초과','o']:left<=60?['기한 임박','s']:['기한 준수','t'];
+    return '<div class="x-pv"><p class="x-pvh">이렇게 계산됩니다</p><ol><li>시작 시각 <b>'+hm(occT)+'</b><small>'+(S.f.occ==='none'?'발생 시각을 모르면 등록 시각부터 셉니다':'등록 시각이 아니라 실제 발생 시각부터')+'</small></li><li>'+sev+' 기한 <b>'+LIM[sev]+'시간</b><small>심각도마다 정한 처리 기한</small></li><li>처리 기한 <b>'+hm(dlT)+'</b><span class="dl '+b[1]+'">'+dur(left)+(left<0?' 초과':' 남음')+'</span></li></ol><p class="x-pvb">'+(S.modal==='edit'?'저장하면 「'+b[0]+'」 묶음으로 옮겨집니다. 다른 묶음에 같이 남지 않습니다.':'등록하면 「'+b[0]+'」 묶음에 한 번만 들어갑니다.')+'</p></div>'}
+  function occOf(k){var o=OCC.filter(function(x){return x[0]===k})[0]||OCC[0];return NOW-o[2]*M}
+  function modal(){if(!S.modal)return '';var f=S.f,b='';
+    if(S.modal==='reg'){f.sev=f.sev||'Critical';f.occ=f.occ||'h3';
+      b='<h4>인시던트 등록</h4><label class="x-f"><span>제목<em>*</em></span><input data-f="t" value="'+(f.t||'')+'" placeholder="예) 결제 API 응답 지연 · prd-payment-api"></label>'+
+      '<div class="x-f"><span>심각도<em>*</em></span><div class="x-seg">'+SEVS.map(function(v){return '<button data-fs="sev" data-v="'+v+'" class="'+(f.sev===v?'on':'')+'"><i style="background:'+SEVC[v]+'"></i>'+v+' · '+LIM[v]+'시간</button>'}).join('')+'</div></div>'+
+      '<div class="x-f"><span>실제 발생 시각</span><div class="x-seg">'+OCC.map(function(o){return '<button data-fs="occ" data-v="'+o[0]+'" class="'+(f.occ===o[0]?'on':'')+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
+      '<label class="x-f"><span>담당자</span><select data-f="ow">'+['송지혜','운영자 A','운영자 B'].map(function(o){return '<option'+(f.ow===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></label>'+
+      preview(f.sev,occOf(f.occ))+'<div class="x-ft">'+(f.err?'<span class="x-err">제목을 입력해 주세요.</span>':'')+'<button class="cs-btn" data-x="close">취소</button><button class="cs-pri" data-x="regsave">등록</button></div>'}
+    if(S.modal==='edit'){var d=cur();f.sev=f.sev||d.sev;
+      b='<h4>'+d.id+' 수정</h4><p class="x-sub">심각도를 바꾸면 처리 기한을 실제 발생 시각('+hm(d.occ)+') 기준으로 다시 계산합니다.</p><div class="x-f"><span>심각도</span><div class="x-seg">'+SEVS.map(function(v){return '<button data-fs="sev" data-v="'+v+'" class="'+(f.sev===v?'on':'')+'"><i style="background:'+SEVC[v]+'"></i>'+v+' · '+LIM[v]+'시간</button>'}).join('')+'</div></div>'+
+      (d.st==='처리 완료'?'<p class="x-sub">처리 완료된 건이라 기한은 멈춰 있고, 소요 시간만 다시 판정합니다.</p>':preview(f.sev,d.occ))+'<div class="x-ft"><button class="cs-btn" data-x="close">취소</button><button class="cs-pri" data-x="editsave">저장</button></div>'}
+    if(S.modal==='report'){var d2=cur();b='<h4>사후 보고서 · '+d2.id+'</h4><p class="x-sub">처리 완료 뒤 책임자가 확정합니다. 아래는 조치 기록에서 채운 초안입니다.</p><dl class="cs-dl x-rp"><dt>발생</dt><dd>'+ts(d2.occ)+'</dd><dt>처리 완료</dt><dd>'+(d2.done?d2.done.at.slice(0,16):'-')+'</dd><dt>소요</dt><dd>'+(d2.done?dur(d2.done.took):'-')+'</dd><dt>원인</dt><dd><input data-f="cause" value="'+(f.cause||'')+'" placeholder="예) 인그레스 컨트롤러 재시작 중 헬스 체크 실패"></dd><dt>재발 방지</dt><dd><input data-f="prev" value="'+(f.prev||'')+'" placeholder="예) 롤링 재시작 간격 늘림"></dd></dl><div class="x-ft">'+(f.err?'<span class="x-err">원인과 재발 방지를 채워야 확정할 수 있습니다.</span>':'')+'<button class="cs-btn" data-x="close">취소</button><button class="cs-pri" data-x="repsave">보고서 확정 · 완료</button></div>'}
+    return '<div class="x-ov" data-x="ovl"><div class="x-md">'+b+'</div></div>'}
+  function cur(){return DATA.filter(function(x){return x.id===S.sel})[0]}
+  var ALL=null;function allData(){if(ALL)return ALL;ALL=[];var T=['DB 복제 지연','API 응답 지연','노드 디스크 부족','인증서 만료 임박','배치 실패','커넥션 풀 포화','로그 수집 지연','인그레스 502 반복','메모리 사용률 급증','스토리지 경로 손실','DNS 조회 실패','큐 적체'];
+    for(var i=0;i<48;i++){var sev=SEVS[(i*7)%3],occ=NOW-((i+1)*14*H)-((i*37)%55)*M,took=Math.round(LIM[sev]*60*(.3+((i*13)%17)/10)),ni=(i%9===4);ALL.push({id:'INC-'+(1299-i),t:T[i%T.length]+' · '+['prd','stg','ops'][i%3]+'-'+['api','db','web','batch'][i%4],sev:sev,occ:occ,took:took,st:ni?'장애 아님 종결':'완료',ok:took<=LIM[sev]*60})}
+    return ALL}
+  function allView(){var lim=S.aq==='7'?7*24*H:30*24*H,rows=DATA.map(function(d){return {id:d.id,t:d.t,sev:d.sev,occ:d.occ,took:d.done?d.done.took:null,st:d.st,ok:d.done?d.done.took<=LIM[d.sev]*60:(d.deadline>=NOW),live:1}}).concat(allData()).filter(function(r){return NOW-r.occ<=lim&&(S.ast==='all'||(S.ast==='open'?r.live&&r.st!=='완료':S.ast==='fin'?r.st==='완료':r.st==='장애 아님 종결'))});
+    var n=DATA.length+allData().length;
+    return '<div class="cs-card"><div class="cs-tools"><span class="clb">실제 발생</span><span class="seg2">'+[['7','최근 7일'],['30','최근 30일']].map(function(x){return '<button data-aq="'+x[0]+'" class="'+(S.aq===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</span><span class="clb" style="margin-left:10px">상태</span><span class="seg2">'+[['all','전체'],['open','처리 중'],['fin','완료'],['ni','장애 아님']].map(function(x){return '<button data-ast="'+x[0]+'" class="'+(S.ast===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</span><span class="sp"></span><span class="n">'+rows.length+'건 / 전체 '+n+'건</span></div>'+
+      '<table class="cs-tbl x-all"><thead><tr><th>ID · 제목</th><th>심각도</th><th>상태</th><th>실제 발생</th><th>처리 시간</th><th>기한</th></tr></thead><tbody>'+rows.map(function(r){return '<tr'+(r.live?' data-id="'+r.id+'"':' class="x-ro"')+'><td><span class="iid">'+r.id+'</span> '+r.t+'</td><td><span class="sev"><i style="background:'+SEVC[r.sev]+'"></i>'+r.sev+'</span></td><td>'+r.st+'</td><td>'+ts(r.occ).slice(5)+'</td><td>'+(r.took!=null?dur(r.took):'-')+'</td><td>'+(r.st==='장애 아님 종결'?'<span class="x-mu">제외</span>':r.ok?'<span class="dl t">준수</span>':'<span class="dl o">초과</span>')+'</td></tr>'}).join('')+'</tbody></table><p class="cs-note">종결된 건까지 실제 발생 시각 기준으로 찾습니다. 처리 중인 건을 누르면 상세로 갑니다. 장애 아님으로 종결한 건은 기한 준수율에서 뺍니다.</p></div>'}
+  function bindX(){
+    root.querySelectorAll('[data-x]').forEach(function(el){el.addEventListener('click',function(e){var k=el.dataset.x;if(k==='ovl'&&e.target!==el)return;var d=S.sel?cur():null;
+      if(k==='reg'){S.modal='reg';S.f={}}
+      else if(k==='edit'){S.modal='edit';S.f={};S.more=false}
+      else if(k==='report'){S.modal='report';S.f={}}
+      else if(k==='close'||k==='ovl'){S.modal=null}
+      else if(k==='more'){S.more=!S.more}
+      else if(k==='copy'){S.more=false}
+      else if(k==='notinc'){d.extra='장애 아님 확인 필요';d.log.push({at:NOW,who:'송지혜',txt:'장애 아님으로 종결을 요청했습니다. 책임자가 확인하면 기한 준수율에서 빠집니다.'});S.more=false}
+      else if(k==='confirm'){d.st='완료';d.extra='';d.log.push({at:NOW,who:'운영자 B',txt:'책임자가 복구 결과를 확인하고 완료했습니다.'})}
+      else if(k==='logcancel'){S.logOpen=false}
+      else if(k==='logsave'){var t=root.querySelector('.x-logf textarea').value.trim();if(!t){root.querySelector('.x-logf textarea').classList.add('bad');return}d.log.push({at:NOW,who:'송지혜',txt:t});S.logOpen=false}
+      else if(k==='regsave'){if(!(S.f.t||'').trim()){S.f.err=1;render();return}var occT=occOf(S.f.occ),n={id:'INC-'+(1319+DATA.filter(function(x){return x.mine}).length),t:S.f.t.trim(),sev:S.f.sev,st:'조치 준비',owner:S.f.ow||'송지혜',extra:'',done:null,mine:1,occ:occT,deadline:occT+LIM[S.f.sev]*H,reg:NOW};var left=(n.deadline-NOW)/M;n.order=left<0?-1:left<=60?4.5:7.5;n.log=[{at:NOW,who:n.owner,txt:'인시던트를 등록했습니다.'+(S.f.occ==='none'?' 발생 시각을 몰라 등록 시각부터 기한을 셉니다.':'')}];DATA.push(n);S.modal=null;S.sub='now';S.chip=null;S.q='';S.flash=n.id;S.flashGo=1;var bk=left<0?'기한 초과':left<=60?'기한 임박':'기한 준수';S.toast=n.id+'를 등록했습니다. 처리 기한 '+hm(n.deadline)+' · 「'+bk+'」 묶음에 들어갔습니다.'}
+      else if(k==='editsave'){var ns=S.f.sev;if(ns!==d.sev){d.log.push({at:NOW,who:'송지혜',txt:'심각도를 '+d.sev+'에서 '+ns+'(으)로 바꿨습니다. 처리 기한을 실제 발생 시각 기준으로 다시 계산했습니다.'});d.sev=ns;d.deadline=d.occ+LIM[ns]*H}S.modal=null}
+      else if(k==='repsave'){if(!(S.f.cause||'').trim()||!(S.f.prev||'').trim()){S.f.err=1;render();return}d.st='완료';d.extra='';d.log.push({at:NOW,who:'운영자 B',txt:'사후 보고서를 확정했습니다. 원인: '+S.f.cause+' · 재발 방지: '+S.f.prev});S.modal=null}
+      render()})});
+    root.querySelectorAll('[data-fs]').forEach(function(b){b.onclick=function(){S.f[b.dataset.fs]=b.dataset.v;S.f.err=0;render()}});
+    root.querySelectorAll('[data-f]').forEach(function(i){var h=function(){S.f[i.dataset.f]=i.value};i.oninput=h;i.onchange=h});
+    var ta=root.querySelector('.x-logf textarea');if(ta)ta.oninput=function(){S.f.log=ta.value};
+    root.querySelectorAll('[data-aq]').forEach(function(b){b.onclick=function(){S.aq=b.dataset.aq;render()}});
+    root.querySelectorAll('[data-ast]').forEach(function(b){b.onclick=function(){S.ast=b.dataset.ast;render()}});
+    var md=root.querySelector('.x-md');if(md){var sc2=root.parentElement;while(sc2&&sc2!==document.body&&!(sc2.scrollHeight>sc2.clientHeight+4&&/auto|scroll/.test(getComputedStyle(sc2).overflowY)))sc2=sc2.parentElement;var ov=md.parentNode,base=sc2&&sc2!==document.body?sc2.getBoundingClientRect().top:0,top=Math.max(0,base-ov.getBoundingClientRect().top)+16;md.style.marginTop=Math.max(0,top-56)+'px';var mr=md.getBoundingClientRect();if(mr.top<0||mr.bottom>innerHeight)md.scrollIntoView({block:'nearest'})}
+    if(S.flash){var fl=S.flash,nr=root.querySelector('tr.x-new');if(nr&&S.flashGo){S.flashGo=0;var sc=nr.closest('.app-body')||nr.parentNode;while(sc&&sc!==document.body&&!(sc.scrollHeight>sc.clientHeight+4&&/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;if(sc&&sc!==document.body){var a=nr.getBoundingClientRect(),c=sc.getBoundingClientRect();if(a.top<c.top+60||a.bottom>c.bottom-20)sc.scrollTop+=a.top-c.top-120}}setTimeout(function(){if(S.flash===fl)S.flash=null},2500)}
+  }
   function bind(){
     root.querySelectorAll('[data-tab]').forEach(function(a){a.onclick=function(){S.tab=a.dataset.tab;S.sel=null;render()}});
     root.querySelectorAll('[data-sub]').forEach(function(a){a.onclick=function(){S.sub=a.dataset.sub;render()}});
@@ -765,11 +830,11 @@ function App(root,opt){
     root.querySelectorAll('[data-sort]').forEach(function(a){a.onclick=function(){S.sort=a.dataset.sort;render()}});
     var m=root.querySelector('[data-mine]');if(m)m.onclick=function(){S.mine=!S.mine;render()};
     var q=root.querySelector('.cs-q');if(q)q.oninput=function(){S.q=q.value;var p=q.selectionStart;render();var n=root.querySelector('.cs-q');n.focus();n.setSelectionRange(p,p)};
-    root.querySelectorAll('tr[data-id]').forEach(function(tr){tr.onclick=function(){S.sel=tr.dataset.id;render();if(opt.onDetail)opt.onDetail()}});
+    root.querySelectorAll('tr[data-id]').forEach(function(tr){tr.onclick=function(){S.sel=tr.dataset.id;S.toast='';S.more=false;S.logOpen=false;render();if(opt.onDetail)opt.onDetail()}});
     var b=root.querySelector('[data-back]');if(b)b.onclick=function(){S.sel=null;render()};
     root.querySelectorAll('[data-act]').forEach(function(a){a.onclick=function(){var d=DATA.filter(function(x){return x.id===S.sel})[0];
       if(a.dataset.act==='start'){d.st='조치 중';d.log.push({at:NOW,who:d.owner,txt:'조치를 시작했습니다.'})}
-      if(a.dataset.act==='log'){d.log.push({at:NOW,who:'송지혜',txt:'원인 확인 중입니다. (재현본에서 추가한 기록)'})}
+      if(a.dataset.act==='log'){S.logOpen=true;S.f.log='';render();var t=root.querySelector('.x-logf textarea');if(t){t.focus();t.closest('.cs-card').scrollIntoView({block:'nearest'})}return}
       if(a.dataset.act==='finish'){d.st='처리 완료';d.done={took:Math.round((NOW-d.occ)/M),at:ts(NOW)+':00'};d.extra='완료 확인 필요';d.log.push({at:NOW,who:d.owner,txt:'복구를 확인하고 처리 완료했습니다. 처리 기한이 멈춥니다.'})}
       render()}});
     if(opt.after)opt.after(S);
@@ -907,9 +972,12 @@ function Dash(root,S){
       '<label class="ex-ck"><input type="checkbox" data-sref="1"'+(w.ref?' checked':'')+'> 변수 「서버」와 대시보드 기간을 따름</label><label>2 차트 <small>'+k+'에 맞는 것만</small><span class="ex-chs">'+PAL.filter(function(p){return p[2]===k}).map(function(p){return '<button data-st="'+p[0]+'" class="'+(p[0]===w.t?'on':'')+'">'+p[1]+'</button>'}).join('')+'</span></label>'+
       '<label>3 기간과 집계 간격<span class="ex-ro">'+rlab+' · 상단 기간 차트를 따름</span></label>'+(w.th?'<label>4 임계 구간<span class="ex-ro">정상 &lt; '+w.th[0]+' ≤ 주의 &lt; '+w.th[1]+' ≤ 위험</span></label>':'')+'<button class="ex-btn ghost" data-sclose="1">닫기</button></aside>'}
   var mp=(function(){var a=[];for(var d=0;d<30;d++){var dw=(d+5)%7;a.push((dw>4?30:52)+Math.sin(d*1.3+seed)*6+(d===13?22:0))}return a})(),pts=mp.map(function(v,d){return (d*600/29).toFixed(1)+','+(64-v*.8).toFixed(1)}).join(' ');
+  function shareBox(){if(!S.share)return '';var keep=S.shk!==false,q=keep?'?server='+S.srv+'&from=11-'+String(ra+1).padStart(2,'0')+'&to=11-'+String(rb+1).padStart(2,'0'):'';
+    return '<span class="ex-shp"><b>공유 링크</b><label><input type="radio" name="shk" data-shk="1"'+(keep?' checked':'')+'> 지금 보는 화면 그대로 <small>서버 '+S.srv+' · '+rlab+'</small></label><label><input type="radio" name="shk" data-shk="0"'+(keep?'':' checked')+'> 대시보드 기본값 <small>받는 사람이 기간과 서버를 고릅니다</small></label><code>…/dashboard/ops'+(S.name?'-copy':'')+q+'</code><span class="ex-shn">받는 사람은 보기 권한으로 엽니다. 위젯을 바꾸려면 복제해서 씁니다.</span><span class="ex-shb"><button class="ex-btn ghost" data-dx="shclose">닫기</button><button class="ex-btn" data-dx="shcopy">링크 복사</button></span></span>'}
   var brush='<div class="ex-brw"><div class="ex-brh"><b>기간</b><span>CPU 사용률 · 한 달 · 드래그해서 기간을 고르면 「변수 · 기간 참조」 위젯만 다시 계산합니다</span><span class="sp"></span>'+[['all','한 달'],['week','11/10 – 11/16'],['day','11/14 하루']].map(function(q){var on=(q[0]==='all'&&ra===0&&rb===29)||(q[0]==='week'&&ra===9&&rb===15)||(q[0]==='day'&&ra===13&&rb===13);return '<button class="ex-chip'+(on?' on':'')+'" data-q="'+q[0]+'">'+q[1]+'</button>'}).join('')+'</div><div class="ex-brush"><svg viewBox="0 0 600 64" preserveAspectRatio="none"><polygon fill="#6ea8fe" opacity=".18" points="0,64 '+pts+' 600,64"/><polyline fill="none" stroke="#6ea8fe" stroke-width="1.5" vector-effect="non-scaling-stroke" points="'+pts+'"/></svg><div class="ex-bsel" style="left:'+(ra/30*100)+'%;width:'+(rn/30*100)+'%"></div></div><div class="ex-bax"><span>11/1</span><span>11/8</span><span>11/15</span><span>11/22</span><span>11/30</span></div></div>';
-  return shell('dash','대시보드 / <b>운영 대시보드</b>','<div class="ex-bar"><span>변수 「서버」</span><select data-srv="1">'+['db-web-01','db-web-02'].map(function(s){return '<option'+(s===S.srv?' selected':'')+'>'+s+'</option>'}).join('')+'</select><span class="ex-ro">'+rlab+'</span><span class="sp"></span>'+
-    (S.edit?'<button class="ex-btn ghost" data-edit="0">편집 끝내기</button><button class="ex-btn">저장</button>':'<button class="ex-btn ghost" data-edit="1">편집</button><button class="ex-btn ghost">복제</button><button class="ex-btn ghost">공유</button>')+'</div>'+
+  return shell('dash','대시보드 / <b>'+(S.name||'운영 대시보드')+'</b>','<div class="ex-bar"><span>변수 「서버」</span><select data-srv="1">'+['db-web-01','db-web-02'].map(function(s){return '<option'+(s===S.srv?' selected':'')+'>'+s+'</option>'}).join('')+'</select><span class="ex-ro">'+rlab+'</span><span class="sp"></span>'+
+    (S.edit?'<button class="ex-btn ghost" data-edit="0">편집 끝내기</button><button class="ex-btn" data-dx="save">저장</button>':'<button class="ex-btn ghost" data-edit="1">편집</button><button class="ex-btn ghost" data-dx="copy">복제</button><span class="ex-shw"><button class="ex-btn ghost" data-dx="share">공유</button>'+shareBox()+'</span>')+'</div>'+
+    (S.ask?'<div class="ex-ask"><span>저장하지 않은 변경이 있습니다. '+S.ask+'</span><button class="ex-btn" data-dx="save">저장하고 끝내기</button><button class="ex-btn ghost" data-dx="drop">변경 버리기</button><button class="ex-btn ghost" data-dx="stay">계속 편집</button></div>':'')+
     brush+stat+(S.msg?'<p class="ex-msg">'+S.msg+'</p>':'')+wdet+'<div class="ex-dash">'+pal+'<div class="ex-canvas">'+(canvas||'<p class="ex-hint">왼쪽에서 위젯이나 뷰팩을 더해 보세요.</p>')+'</div>'+set+'</div>')}
 function bindDash(root,S,re){
   root.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var t=b.dataset.add,k=PAL.filter(function(p){return p[0]===t})[0][2];var m=Object.keys(MET).filter(function(x){return MET[x].k===k})[0];
@@ -921,7 +989,22 @@ function bindDash(root,S,re){
   root.querySelectorAll('[data-vp]').forEach(function(d){d.querySelector('button').onclick=function(){var v=VP[+d.dataset.vp];v.w.forEach(function(x){S.w.push({t:x[0],m:x[1],ref:true})});S.sel=null;S.msg='뷰팩 「'+v.n+'」을 불러와 위젯 '+v.w.length+'개를 더했습니다.';re()}});
   var sv=root.querySelector('[data-savevp]');if(sv)sv.onclick=function(){VP.unshift({g:'Custom',n:'내 뷰팩 '+(VP.length-3),d:'지금 캔버스의 위젯 '+S.w.length+'개',tags:['custom'],w:S.w.map(function(w){return [w.t,w.m]})});S.msg='지금 위젯 조합을 뷰팩으로 저장했습니다. 다른 대시보드에서 불러올 수 있습니다.';re()};
   var sr=root.querySelector('[data-srv]');if(sr)sr.onchange=function(){S.srv=sr.value;var n=S.w.filter(function(w){return w.ref}).length;S.msg='변수를 '+sr.value+'로 바꾸자 「변수 참조」 위젯 '+n+'개만 다시 그렸습니다. 직접 지정한 위젯은 그대로입니다.';re();root.querySelectorAll('.ex-w').forEach(function(w,i){if(S.w[i].ref)w.classList.add('flash')})};
-  root.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){S.edit=b.dataset.edit==='1';S.sel=null;S.msg='';re()}});
+  function cnt(){var a=S.w.filter(function(w){return w.ref}).length;return '위젯 '+S.w.length+'개(참조 '+a+' · 직접 지정 '+(S.w.length-a)+')'}
+  function wid(){S.w.forEach(function(w){if(!w.id)w.id='w'+(S.nid=(S.nid||0)+1)})}
+  function diff(){if(!S.snap)return '';wid();var o=JSON.parse(S.snap),om={},nm={},a=0,r=0,ch=0;o.forEach(function(w){om[w.id]=JSON.stringify(w)});S.w.forEach(function(w){nm[w.id]=1;if(!(w.id in om))a++;else if(om[w.id]!==JSON.stringify(w))ch++});o.forEach(function(w){if(!nm[w.id])r++});
+    return [a?'위젯 '+a+'개 추가':'',r?'위젯 '+r+'개 삭제':'',ch?'설정 '+ch+'곳 변경':''].filter(Boolean).join(', ')}
+  root.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){if(b.dataset.edit==='1'){S.edit=true;wid();S.snap=JSON.stringify(S.w);S.share=false;S.ask='';S.sel=null;S.msg='편집 중입니다. 왼쪽에서 위젯을 더하거나, 위젯을 눌러 지표와 차트를 바꿉니다. 「저장」을 눌러야 반영됩니다.';re();return}
+    var dd=diff();if(dd){S.ask=dd+'.';S.msg='';re();return}S.edit=false;S.snap=null;S.sel=null;S.msg='';re()}});
+  root.querySelectorAll('[data-dx]').forEach(function(b){b.onclick=function(){var k=b.dataset.dx;
+    if(k==='save'){var dd=diff();S.edit=false;S.snap=null;S.ask='';S.sel=null;S.msg=(dd?'저장했습니다. '+dd+'. ':'바뀐 것 없이 저장했습니다. ')+'지금 '+cnt()+'이고, 다음에 열어도 이 구성 그대로입니다.'}
+    else if(k==='drop'){S.w=JSON.parse(S.snap);S.edit=false;S.snap=null;S.ask='';S.sel=null;S.msg='변경을 버리고 저장된 구성으로 돌아갔습니다. '+cnt()+'.'}
+    else if(k==='stay'){S.ask=''}
+    else if(k==='copy'){S.name=(S.name||'운영 대시보드')+' 사본';S.share=false;S.msg='「'+S.name+'」을 만들어 열었습니다. '+cnt()+'와 변수 「서버」를 그대로 복사했고, 공유 대상은 비워 뒀습니다. 원본은 바뀌지 않습니다.'}
+    else if(k==='share'){S.share=!S.share}
+    else if(k==='shclose'){S.share=false}
+    else if(k==='shcopy'){S.share=false;S.msg=(S.shk!==false?'지금 보는 화면(서버 '+S.srv+', 기간 포함) 링크를 복사했습니다. 받는 사람도 같은 숫자를 봅니다.':'기본값 링크를 복사했습니다. 받는 사람은 대시보드 기본 기간과 서버로 엽니다.')}
+    re()}});
+  root.querySelectorAll('[data-shk]').forEach(function(i){i.onchange=function(){S.shk=i.dataset.shk==='1';re()}});
   var sm=root.querySelector('[data-sm]');if(sm)sm.onchange=function(){var w=S.w[S.sel];w.m=sm.value;var k=MET[w.m].k;if(PAL.filter(function(p){return p[0]===w.t})[0][2]!==k){w.t=PAL.filter(function(p){return p[2]===k})[0][0];S.msg='「'+w.m+'」은 '+k+' 데이터라 차트를 '+k+'에 맞는 것으로 바꿨습니다.'}w.th=w.t==='gauge'?[70,85]:null;re()};
   var rf=root.querySelector('[data-sref]');if(rf)rf.onchange=function(){S.w[S.sel].ref=rf.checked;re()};
   root.querySelectorAll('[data-st]').forEach(function(b){b.onclick=function(){var w=S.w[S.sel];w.t=b.dataset.st;w.th=w.t==='gauge'?[70,85]:null;re()}});
@@ -1454,7 +1537,7 @@ function key(pn){return pn.dataset.p}
 function place(){if(!cur){if(ring)ring.style.display='none';if(tag)tag.style.display='none';return}
  var pn=cur,k=key(pn),i=ST[k]||0,steps=gsteps(k);if(!steps||i>=steps.length||pn.hidden||!vis(pn)){hide();return}
  var e=find(pn,steps[i]);if(!e){ring.style.display='none';tag.style.display='none';return}
- var r=e.getBoundingClientRect(),sx=scrollX,sy=scrollY;if(r.bottom<70||r.top>innerHeight-10){ring.style.display='none';tag.style.display='none';return}
+ var r=e.getBoundingClientRect(),sx=scrollX,sy=scrollY;var hx=r.width&&r.bottom>0&&r.top<innerHeight?document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),Math.min(innerHeight-1,Math.max(0,r.top+Math.min(r.height/2,12)))):null;if(r.bottom<70||r.top>innerHeight-10||(hx&&!e.contains(hx)&&!hx.contains(e))){ring.style.display='none';tag.style.display='none';return}
  ring.style.display='block';ring.style.left=(r.left+sx-5)+'px';ring.style.top=(r.top+sy-5)+'px';ring.style.width=(r.width+10)+'px';ring.style.height=(r.height+10)+'px';
  var c=getComputedStyle(pn.closest('.view')||pn).getPropertyValue('--c')||'';ring.style.setProperty('--gc',c.trim()||'#2f55a4');tag.style.setProperty('--gc',c.trim()||'#2f55a4');
  tag.style.display='block';tag.textContent=(steps.length>1?(i+1)+'/'+steps.length+' · ':'')+'여기를 눌러 보세요';
