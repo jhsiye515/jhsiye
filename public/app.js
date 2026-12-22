@@ -1067,20 +1067,21 @@ function Dash(root,S){
   var form=S.nv?'<div class="ex-nv"><b>변수 만들기</b><span>무엇을 바꿔 가며 볼까요</span><span class="ex-chs">'+Object.keys(KIND).map(function(k){var has=!!vr(k);return '<button data-vk="'+k+'" class="'+(S.nv===k?'on':'')+'"'+(has?' disabled title="이미 만든 변수입니다"':'')+'>'+k+'</button>'}).join('')+'</span><button class="ex-btn" data-vadd="1"'+(vr(S.nv)?' disabled':'')+'>만들기</button><button class="ex-btn ghost" data-vno="1">취소</button></div>':'';
   var vars='<span class="ex-vars"><b>변수</b>'+S.vars.map(function(v){return '<label>'+v.n+'<select data-var="'+v.n+'">'+['전체'].concat(KIND[v.n]).map(function(o){return '<option'+(o===v.v?' selected':'')+'>'+o+'</option>'}).join('')+'</select></label>'}).join('')+(S.edit?'<button class="ex-btn ghost" data-nv="1">+ 변수 만들기</button>':'')+'</span>';
   var chips='<span class="ex-chr">'+[['all','한 달',0,29],['week','11/10 – 11/16',9,15],['day','11/14 하루',13,13]].map(function(q){return '<button class="ex-chip'+(ra===q[2]&&rb===q[3]?' on':'')+'" data-q="'+q[0]+'">'+q[1]+'</button>'}).join('')+'</span>';
-  return shell('dash','대시보드 / <b>운영 대시보드</b>'+(S.edit?'&nbsp;/ 설정':''),'<div class="ex-bar">'+vars+'<span class="sp"></span>'+chips+'</div>'+form+'<div class="ex-tb"><span>위젯 '+S.w.length+'개 · 변수 연결 '+S.w.filter(function(w){return w.v}).length+'개</span><span class="sp"></span>'+'<button class="ex-btn ghost" data-dx="reset">처음 상태로</button>'+(S.edit?'<button class="ex-btn" data-dx="save">저장</button>':'<button class="ex-btn" data-edit="1">설정</button>')+'</div>'+
-    (S.msg?'<p class="ex-msg">'+S.msg+'</p>':'')+'<div class="ex-dash'+(S.edit?' ed':'')+'">'+pal+'<div class="ex-canvas">'+(canvas||'<p class="ex-hint">왼쪽에서 위젯이나 뷰팩을 더해 보세요.</p>')+'</div>'+set+'</div>')}
+  return shell('dash','대시보드 / <b>운영 대시보드</b>'+(S.edit?'&nbsp;/ 설정':''),'<div class="ex-bar">'+vars+'<span class="sp"></span>'+chips+'</div>'+form+'<div class="ex-tb"><p class="ex-say'+(S.msg?' on':'')+'" role="status">'+(S.msg||(S.edit?'위젯 '+S.w.length+'개 · 변수에 연결한 위젯 '+S.w.filter(function(w){return w.v}).length+'개':'조회 화면입니다. 변수와 기간을 바꿔 볼 수 있습니다.'))+'</p>'+(S.edit&&S.saved!==JSON.stringify([S.w,S.vars])?'<em class="ex-dirty">저장 안 됨</em>':'')+'<button class="ex-btn ghost" data-dx="reset">처음 상태로</button>'+(S.edit?'<button class="ex-btn" data-dx="save">'+(S.saved!==JSON.stringify([S.w,S.vars])?'저장':'설정 마치기')+'</button>':'<button class="ex-btn" data-edit="1">설정</button>')+'</div>'+
+    '<div class="ex-dash'+(S.edit?' ed':'')+'">'+pal+'<div class="ex-canvas">'+(canvas||'<p class="ex-hint">왼쪽에서 위젯이나 뷰팩을 더해 보세요.</p>')+'</div>'+set+'</div>')}
 function bindDash(root,S,re){
   function all(q,f){root.querySelectorAll(q).forEach(f)}
   function on(q,f){var b=root.querySelector(q);if(b)b.onclick=f}
   /* 바뀐 위젯과 그대로인 위젯 표시 */
   function mark(f){re();root.querySelectorAll('.ex-w').forEach(function(e,i){e.classList.add(f(S.w[i])?'dt-upd':'dt-keep')})}
   function cur(){return S.w[S.sel]}
-  all('[data-add]',function(b){b.onclick=function(){var t=b.dataset.add;S.w.push(mkw(t));S.sel=S.w.length-1;S.msg='「'+TY[t].n+'」 위젯을 더했습니다. 오른쪽 질문에 1번부터 차례로 답하면 됩니다.';re()}});
+  all('[data-add]',function(b){b.onclick=function(){var t=b.dataset.add;S.w.unshift(mkw(t));S.sel=0;S.msg='「'+TY[t].n+'」 위젯을 더했습니다. 오른쪽 질문에 1번부터 차례로 답하면 됩니다.';re()}});
   all('[data-w]',function(d){d.onclick=function(e){if(e.target.dataset.del)return;if(!S.edit)return;S.sel=+d.dataset.w;S.msg='';re()}});
-  all('[data-del]',function(b){b.onclick=function(e){e.stopPropagation();S.w.splice(+b.dataset.del,1);S.sel=null;S.msg='위젯을 지웠습니다. 저장하기 전이라 「처음 상태로」를 누르면 되돌아갑니다.';re()}});
+  all('[data-del]',function(b){b.onclick=function(e){e.stopPropagation();var i=+b.dataset.del;S.un=[i,S.w.splice(i,1)[0]];S.sel=null;S.msg='「'+S.un[1].m+'」 위젯을 지웠습니다. <button data-undo="1">되돌리기</button>';re()}});
+  on('[data-undo]',function(){if(S.un){S.w.splice(S.un[0],0,S.un[1]);S.sel=S.un[0];S.un=null}S.msg='지운 위젯을 되돌렸습니다.';re()});
   all('[data-pt]',function(a){a.onclick=function(){S.pt=a.dataset.pt;re()}});
   all('[data-vpn]',function(d){d.querySelector('button').onclick=function(){var v=VP.filter(function(x){return x.n===d.dataset.vpn})[0],mv=false;if(v.k&&!S.vars.some(function(x){return x.n===v.k})){S.vars.push({n:v.k,v:'전체'});mv=true}
-    v.w.forEach(function(x){S.w.push(x.length>2?JSON.parse(x[2]):mkw(x[0],x[1],{v:v.k,k:v.k,sr:TY[x[0]].sr.indexOf('By')>=0?'By':TY[x[0]].sr[0]}))});v.w.forEach(function(x){if(x.length>2){var q=JSON.parse(x[2]);if(q.v&&!S.vars.some(function(z){return z.n===q.v}))S.vars.push({n:q.v,v:'전체'})}});
+    v.w.slice().reverse().forEach(function(x){S.w.unshift(x.length>2?JSON.parse(x[2]):mkw(x[0],x[1],{v:v.k,k:v.k,sr:TY[x[0]].sr.indexOf('By')>=0?'By':TY[x[0]].sr[0]}))});v.w.forEach(function(x){if(x.length>2){var q=JSON.parse(x[2]);if(q.v&&!S.vars.some(function(z){return z.n===q.v}))S.vars.push({n:q.v,v:'전체'})}});
     S.sel=null;S.msg='「'+v.n+'」에서 위젯 '+v.w.length+'개를 불러왔습니다.'+(mv?' 필요한 변수 「'+v.k+'」도 함께 만들었습니다.':'');re()}});
   on('[data-savevp]',function(){var n=VP.filter(function(v){return v.mine}).length+1;VP.unshift({n:'내 뷰팩 '+n,mine:1,d:'지금 캔버스의 위젯 '+S.w.length+'개',k:'',w:S.w.map(function(w){return [w.t,w.m,JSON.stringify(w)]})});S.msg='지금 조합을 「내 뷰팩 '+n+'」으로 저장했습니다. 다른 대시보드에서도 불러올 수 있습니다.';re()});
   all('[data-var]',function(s){s.onchange=function(){var v=S.vars.filter(function(x){return x.n===s.dataset.var})[0];v.v=s.value;var n=S.w.filter(function(w){return w.v===v.n}).length;S.msg='변수 「'+v.n+'」의 값을 바꿨습니다. 이 변수를 연결한 위젯 '+n+'개만 다시 계산했습니다.';mark(function(w){return w.v===v.n})}});
@@ -1099,7 +1100,7 @@ function bindDash(root,S,re){
   all('[data-sm]',function(b){b.onchange=function(){cur().m=b.value;S.msg='';re()}});
   all('[data-tg]',function(b){b.onchange=function(){var w=cur(),x=b.value.slice(2);if(b.value[0]==='v'){w.v=x;w.k=x;S.msg='변수 「'+x+'」에 연결했습니다. 위쪽에서 값을 바꾸면 이 위젯도 바뀝니다.'}else{w.v='';w.k=x;S.msg='대상을 직접 지정했습니다. 변수를 바꿔도 이 위젯은 그대로입니다.'}re()}});
   all('[data-edit]',function(b){b.onclick=function(){S.edit=true;S.sel=null;S.msg='';re()}});
-  all('[data-dx]',function(b){b.onclick=function(){if(b.dataset.dx==='reset'){fresh(S)}else{var ch=S.saved!==JSON.stringify([S.w,S.vars]);S.saved=JSON.stringify([S.w,S.vars]);S.edit=false;S.sel=null;S.nv=null;S.msg=(ch?'저장했습니다. ':'바뀐 것 없이 저장했습니다. ')+'조회 화면에서는 변수와 기간만 바꿀 수 있습니다.'}re()}});
+  all('[data-dx]',function(b){b.onclick=function(){if(b.dataset.dx==='reset'){fresh(S)}else{var ch=S.saved!==JSON.stringify([S.w,S.vars]);S.saved=JSON.stringify([S.w,S.vars]);S.edit=false;S.sel=null;S.nv=null;S.msg=(ch?'저장했습니다. ':'')+'조회 화면에서는 변수와 기간만 바꿀 수 있습니다.'}re()}});
 }
 
 /* ---------- 데이터 모니터링 ---------- */
@@ -1147,7 +1148,7 @@ function Agent(root,S){
   var stc=function(s){return s==='정상'?'cn':s==='오류'?'cd':s==='응답 불가'?'cw':'cg'};
   var inner;
   if(S.at==='list'){var n=S.ag.filter(function(a){return a.ck}).length;
-    inner='<div class="ex-bar"><span>플랫폼</span>'+['전체','DB','APM','Kubernetes','Network','Cloud'].map(function(p){return '<button class="ex-chip'+((S.pf||'전체')===p?' on':'')+'" data-pf="'+p+'">'+p+'</button>'}).join('')+'<span class="sp"></span><span class="ex-ro">'+n+'개 선택</span>'+
+    inner='<div class="ex-bar"><span>플랫폼</span>'+['전체','DB','APM','Kubernetes','Network','Cloud'].map(function(p){return '<button class="ex-chip'+((S.pf||'전체')===p?' on':'')+'" data-pf="'+p+'">'+p+'</button>'}).join('')+'<span class="sp"></span><span class="ex-ro">'+(n?n+'개 선택':'목록에서 고르면 켜집니다')+'</span>'+
       ['패치','재기동','중지'].map(function(a){return '<button class="ex-btn'+(a==='패치'?'':' ghost')+'" data-run="'+a+'"'+(n?'':' disabled')+'>'+a+'</button>'}).join('')+'</div>'+(S.msg?'<p class="ex-msg">'+S.msg+'</p>':'')+
       '<table class="ex-t ex-ag"><tr><th><input type="checkbox" data-all="1"></th><th>플랫폼</th><th>에이전트</th><th>서버</th><th>버전</th><th>상태</th></tr>'+S.ag.filter(function(a){return !S.pf||S.pf==='전체'||a.p===S.pf}).map(function(a){return '<tr class="'+(S.sd===a.i?'on':'')+'"><td><input type="checkbox" data-ck="'+a.i+'"'+(a.ck?' checked':'')+'></td><td>'+a.p+'</td><td><a class="ex-lk" data-sd="'+a.i+'">'+a.n+'</a></td><td>'+a.h+'</td><td>'+a.v+'</td><td><span class="ex-st '+stc(a.s)+'">'+a.s+'</span></td></tr>'}).join('')+'</table>'+
       '<p class="ex-hint">에이전트 이름을 누르면 상태 전이, 패치 결과, 로그가 오른쪽에 열립니다. 상태 네 가지 · 정상, 오류, 응답 불가, 중단. 패치는 대상 서버에 올라간 패키지가 맞는지 먼저 확인한 뒤 버전을 올립니다.</p>'}
@@ -1188,9 +1189,11 @@ function bindAgent(root,S,re){
 }
 
 function Exem(root,view){var S={view:view||'dash',dash:{},mon:{},agent:{}};
-  function re(){var v=S.view,st=S[v];root.innerHTML=v==='dash'?Dash(root,st):v==='mon'?Mon(root,st):Agent(root,st);
+  function re(){var v=S.view,st=S[v],f=document.activeElement,fs='';if(f&&f!==root&&root.contains(f))for(var i=0;i<f.attributes.length;i++){var t=f.attributes[i];if(/^data-/.test(t.name)){fs='['+t.name+'="'+CSS.escape(t.value)+'"]';break}}
+    root.innerHTML=v==='dash'?Dash(root,st):v==='mon'?Mon(root,st):Agent(root,st);
     root.querySelectorAll('[data-ev]').forEach(function(a){a.onclick=function(){go(a.dataset.ev)}});
     if(v==='dash')bindDash(root,st,re);else if(v==='mon')bindMon(root,st,re,go);else bindAgent(root,st,re);
+    if(fs){var g=root.querySelector(fs);if(g)g.focus({preventScroll:true})}
     if(root.onview)root.onview(v)}
   function go(v){S.view=v;re()}
   re();return {go:go}}
@@ -1622,16 +1625,18 @@ function place(){if(window.__bxPlay){if(ring)ring.style.display='none';if(tag)ta
  var r=e.getBoundingClientRect(),sx=scrollX,sy=scrollY;var hx=r.width&&r.bottom>0&&r.top<innerHeight?document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),Math.min(innerHeight-1,Math.max(0,r.top+Math.min(r.height/2,12)))):null;if(r.bottom<70||r.top>innerHeight-10||(hx&&!e.contains(hx)&&!hx.contains(e))){ring.style.display='none';tag.style.display='none';return}
  ring.style.display='block';ring.style.left=(r.left+sx-5)+'px';ring.style.top=(r.top+sy-5)+'px';ring.style.width=(r.width+10)+'px';ring.style.height=(r.height+10)+'px';
  var c=getComputedStyle(pn.closest('.view')||pn).getPropertyValue('--c')||'';ring.style.setProperty('--gc',c.trim()||'#2f55a4');tag.style.setProperty('--gc',c.trim()||'#2f55a4');
- tag.style.display='block';tag.textContent=(steps.length>1?(i+1)+'/'+steps.length+' · ':'')+(window.__fxOf&&__fxOf(pn,e,i)?__fxOf(pn,e,i)+' · ':'')+'여기를 눌러 보세요';
+ tag.style.display='block';tag.textContent=(steps.length>1?(i+1)+'/'+steps.length+' · ':'')+(window.__fxOf&&__fxOf(pn,e,i)?__fxOf(pn,e,i)+' · ':'')+'여기를 눌러 보세요';if(innerWidth<821)tag.textContent='눌러 보세요';bar(pn,'깜빡이는 곳을 눌러 보세요 · '+(window.__fxOf&&__fxOf(pn,e,i)||(i+1)+'/'+steps.length).replace(/^[A-D] /,''));
  var ck=[k,i,r.left|0,(r.top+sy)|0,r.width|0,r.height|0,pn.textContent.length].join();if(ck!==spotK){spotK=ck;spot=pick(pn,e,r,tag.offsetWidth,tag.offsetHeight)}
  tag.style.left=(r.left+sx+spot[0])+'px';tag.style.top=(r.top+sy+spot[1])+'px'}
+/* 넓은 화면에서는 꼬리표 대신 창 위쪽 줄에 지금 누를 것을 적음 */
+function bar(pn,t){document.querySelectorAll('.pr-tag').forEach(function(g){if(!g.dataset.o)g.dataset.o=g.textContent;var on=t&&pn&&pn.contains(g);var v=on?t:g.dataset.o;if(g.textContent!==v)g.textContent=v;g.classList.toggle('go',!!on)})}
 var spotK='',spot=[0,0];
 function pick(pn,e,r,w,h){var tx=[],tw=document.createTreeWalker(pn,NodeFilter.SHOW_TEXT),n,g=document.createRange();
  while(n=tw.nextNode()){if(!n.nodeValue.trim())continue;g.selectNodeContents(n);var q=g.getClientRects();for(var i=0;i<q.length;i++)if(q[i].width&&q[i].bottom>r.top-60&&q[i].top<r.bottom+60)tx.push(q[i])}
  pn.querySelectorAll('input,select,textarea').forEach(function(x){if(!e.contains(x))tx.push(x.getBoundingClientRect())});var P=pn.getBoundingClientRect();
  var R=r.width,H=r.height,c=[[0,-h-9],[R-w,-h-9],[R/2-w/2,-h-9],[R+11,H/2-h/2],[-w-11,H/2-h/2],[0,H+9],[R-w,H+9],[R/2-w/2,H+9],[R-w-6,H/2-h/2],[R-w-6,6-h/2]],best=c[0],bs=1e9;
  c.forEach(function(p,i){var L=r.left+p[0],T=r.top+p[1];if(L<Math.max(6,P.left)||L+w>Math.min(innerWidth-6,P.right+8))return;var s=i*2;tx.forEach(function(q){var ox=Math.min(L+w,q.right+7)-Math.max(L,q.left-7),oy=Math.min(T+h,q.bottom+3)-Math.max(T,q.top-3);if(ox>0&&oy>0)s+=ox*oy});if(s<bs){bs=s;best=p}});return best}
-function hide(){cur=null;if(ring)ring.style.display='none';if(tag)tag.style.display='none'}
+function hide(){cur=null;bar();if(ring)ring.style.display='none';if(tag)tag.style.display='none'}
 function show(pn,scroll){if(!ring){ring=document.createElement('div');ring.className='gd-ring';tag=document.createElement('div');tag.className='gd-tag';document.body.appendChild(ring);document.body.appendChild(tag)}
  cur=pn;place();if(scroll){var k=key(pn),e=find(pn,gsteps(k)[ST[k]||0]);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}
  clearInterval(timer);timer=setInterval(place,120)}

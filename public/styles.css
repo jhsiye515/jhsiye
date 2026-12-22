@@ -3942,3 +3942,59 @@ html body .ex .ex-dash.ed{display:grid;grid-template-columns:178px minmax(0,1fr)
 @media (max-width:620px){.dq-t{font-size:12.5px}.dq-t th,.dq-t td{padding:8px 5px}.dq-t tr>th:first-child{white-space:normal;width:34%}.dq-t i{display:none}}
 .dq{border:1px solid #dfe4ec;border-radius:10px;padding:20px 22px 14px;margin:18px 22px;background:#fff}.dq>b{font-size:17px;color:#1d2533}.dq>p{margin:4px 0 6px;font-size:14px;line-height:1.65;color:#4a5466}
 @media (max-width:620px){.dq{padding:16px 12px 10px;margin:14px}}
+
+/* ===== 프로토타입 공통 UI =====
+   실행 = 꽉 찬 색, 선택 = 연한 바탕과 색 테두리, 탭 = 밑줄, 상태 = 네 가지 색.
+   화면 안은 파랑 하나, 사례 색은 안내에만 씀 */
+html body .pr-win{--ui:#2b62e3;--uis:#eaf0fe;--ln:#d5dbe5;--tx:#232c3b;--sub:#5a6577}
+/* 실행 단추 */
+html body .frame .pr-win :is(.ex-btn,.m-btn,.cs-pri,.cs-btn,.cs-tg,.ai-in>button,.fm-f>button){height:34px!important;min-height:0!important;padding:0 14px!important;border-radius:8px!important;font-size:13px!important;font-weight:600!important;line-height:1!important;box-shadow:none!important;white-space:nowrap}
+html body .frame .pr-win :is(.ex-btn:not(.ghost),.m-btn:not(.ghost),.cs-pri,.ai-in>button){background:var(--ui)!important;border:1px solid var(--ui)!important;color:#fff!important}
+html body .frame .pr-win :is(.ex-btn:not(.ghost),.m-btn:not(.ghost),.cs-pri,.ai-in>button):hover:not(:disabled){background:#1f51c8!important}
+html body .frame .pr-win :is(.ex-btn.ghost,.m-btn.ghost,.cs-btn,.cs-tg:not(.on),.fm-f>button){background:#fff!important;border:1px solid var(--ln)!important;color:var(--tx)!important}
+html body .frame .pr-win :is(.ex-btn.ghost,.m-btn.ghost,.cs-btn,.cs-tg:not(.on),.fm-f>button):hover:not(:disabled){background:#f4f6fa!important;border-color:#b9c3d3!important}
+html body .frame .pr-win :is(.ex-btn,.m-btn,.cs-pri,.cs-btn,.ai-in>button):disabled{background:#eef1f5!important;border-color:#e2e6ed!important;color:#98a2b1!important;opacity:1!important;cursor:not-allowed}
+/* 고르는 단추 */
+html body .frame .pr-win :is(.ex-chip,.e2-seg>button,.cm-pfs>button,.cm-lbs>button,.rs-cat>button,.cs-chip,.chips>button,.qa-kinds>button,.qa-areas>button){height:32px!important;min-height:0!important;padding:0 13px!important;border-radius:999px!important;font-size:13px!important;font-weight:500!important;line-height:1!important;background:#fff!important;border:1px solid var(--ln)!important;color:var(--tx)!important;box-shadow:none!important}
+html body .frame .pr-win :is(.ex-chip,.e2-seg>button,.cm-pfs>button,.cm-lbs>button,.rs-cat>button,.cs-chip,.chips>button,.qa-kinds>button,.qa-areas>button):hover{border-color:#9db4ee!important}
+html body .frame .pr-win :is(.ex-chip,.e2-seg>button,.cm-pfs>button,.cm-lbs>button,.rs-cat>button,.cs-chip,.chips>button,.qa-kinds>button,.qa-areas>button).on{background:var(--uis)!important;border-color:var(--ui)!important;color:#1d4fc4!important;font-weight:650!important}
+/* 둘 중 하나 */
+html body .frame .pr-win :is(.seg,.rs-view,.qa-seg,.seg2,.cs-subtabs){display:inline-flex!important;gap:2px!important;padding:3px!important;border:0!important;border-radius:9px!important;background:#e9edf3!important;overflow:visible!important}
+html body .frame .pr-win :is(.seg,.rs-view,.qa-seg,.seg2,.cs-subtabs)>button{height:28px!important;min-height:0!important;padding:0 12px!important;border:0!important;border-radius:7px!important;font-size:13px!important;font-weight:500!important;line-height:1!important;background:transparent!important;color:var(--sub)!important;box-shadow:none!important}
+html body .frame .pr-win :is(.seg,.rs-view,.qa-seg,.seg2,.cs-subtabs)>button:hover{color:var(--tx)!important}
+html body .frame .pr-win :is(.seg,.rs-view,.qa-seg,.seg2,.cs-subtabs)>button.on{background:#fff!important;color:#1d4fc4!important;font-weight:650!important;box-shadow:0 1px 2px rgba(20,30,50,.14)!important}
+html body .frame .pr-win .unit>button{height:28px!important;border-color:var(--ln)!important;font-size:12.5px!important}html body .frame .pr-win .unit>button.on{background:var(--uis)!important;color:#1d4fc4!important;border-color:var(--ui)!important}
+/* 입력칸 */
+html body .frame .pr-win :is(select,input:not([type=checkbox]):not([type=radio])){height:34px!important;border:1px solid var(--ln)!important;border-radius:8px!important;font-size:13px!important;background-color:#fff!important;color:var(--tx)!important;box-shadow:none!important}
+html body .frame .pr-win .fm-f.miss input{border-color:#d64545!important}
+html body .frame .pr-win input:is([type=checkbox],[type=radio]){accent-color:var(--ui);width:15px;height:15px}
+html body .frame .pr-win :is(button,select,input,a,[tabindex]):focus-visible{outline:2px solid var(--ui)!important;outline-offset:2px}
+/* 상태 */
+html body .frame .pr-win :is(.bm-st,.ex-st,.x-pill,.x-res,.rs-c,.hbd){display:inline-flex!important;align-items:center;height:22px;padding:0 8px!important;border:0!important;border-radius:6px!important;font-size:12px!important;font-weight:650!important;line-height:1!important;white-space:nowrap}
+html body .frame .pr-win :is(.bm-st.ok,.ex-st.cn,.x-pill.has){background:#e6f5ec!important;color:#1c7443!important}
+html body .frame .pr-win :is(.bm-st.warn,.ex-st.cw,.x-pill.part,.hbd.hb-w,.rs-c.e){background:#fdf1d8!important;color:#8a5a00!important}
+html body .frame .pr-win :is(.bm-st.crit,.ex-st.cd){background:#fde8e7!important;color:#b3261e!important}
+html body .frame .pr-win :is(.ex-st.cg,.x-pill.none,.x-pill.stop,.hbd.hb-a,.rs-c.u,.x-st.pass .x-res){background:#edf0f4!important;color:#4c5768!important}
+html body .frame .pr-win :is(.rs-c.p,.x-pill.core){background:var(--uis)!important;color:#1d4fc4!important}
+html body .frame .pr-win .x-pill:not(.has):not(.part):not(.none):not(.stop):not(.core){background:#f4f6fa!important;color:var(--tx)!important}
+/* 표 */
+html body .frame .pr-win .app-body table th,html body .frame .pr-win table th{font-size:12.5px;font-weight:600;color:var(--sub)}
+/* 안내: 화면을 가리지 않음 */
+@media (min-width:821px){html:where(:not(.mob)) body .gd-tag{visibility:hidden}}
+html body .pr-tag.go{color:#fff;background:var(--c,#2f55a4);padding:5px 10px;border-radius:7px}html body .pr-tag.go::before{display:none}
+.fx-ly>.fx-pin{opacity:0;pointer-events:none;transition:opacity .15s}
+.panel:has(.fx:hover) .fx-ly>.fx-pin,.panel:has(.fx:focus-within) .fx-ly>.fx-pin,body:has(.co-b:not([hidden])) .fx-ly>.fx-pin{opacity:1}
+/* 대시보드 */
+.ex .ex-tb{gap:8px;min-height:36px}.ex .ex-say{flex:1;margin:0;font-size:13px;line-height:1.45;color:var(--sub)}.ex .ex-say.on{color:#1d4fc4}.ex .ex-say button{border:0;background:none;padding:0 2px;font:inherit;font-weight:700;color:#1d4fc4;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ex .ex-dirty{font-style:normal;font-size:12px;font-weight:600;color:#8a5a00;white-space:nowrap}
+.ex .ex-dash.ed .ex-w{cursor:pointer;transition:border-color .12s}.ex .ex-dash.ed .ex-w:hover{border-color:#9db4ee!important}
+.ex .ex-vars>b{margin-left:0!important}
+html body .pr-win>:not(.pr-bar):not(.fx-ly):not(.co-ly){--c:#2b62e3!important;--note:#2b62e3!important;--k:#2b62e3!important}
+html body .frame .pr-win :is(.st,.dl,.miss,.own,.xn):is(span,em):not(.ex-wh *){border:0!important;border-radius:6px!important}
+/* 가장 작은 글자 12px */
+html body .frame .pr-win :is(small,.ex-side a,.ex-pals button,.ex-wh em,.ex-wp,.dw-lg span,.dw-g,.dw-g b,.dw-eq b,.dw-sb span,.dw-tl p,.dw-se p,.dw-se span,.hx span,.ex-lk,.e2-c .k,.e2-c em,.rm-ev span,.cs-brand span,.cm-dup,.cm-g,.cm-ri em,.tag,.ticks span,.ticks em,.mt2 span,.st,.ow,.x-map .ax,.x-map .now,code,.qa-grp p,.qa-g,.qa-rule em,.ds-r button,.ds-t button,.ex-pg,.ex-bar small){font-size:12px!important}
+html body .frame .pr-win :is(.x-map .pt,.x-mb){background:#eaeef5!important}
+html body .frame .pr-win .qa-sheet{background:transparent!important;border:0!important;color:var(--sub)!important;font-weight:500}html body .frame .pr-win .qa-sheet.on{background:var(--uis)!important;color:#1d4fc4!important;border-radius:7px!important;font-weight:650}
+html body .frame .pr-win .sp-scr>button.on{background:var(--uis)!important;color:#1d4fc4!important;border-color:var(--ui)!important}
+html body .frame .pr-win .hb,html body .frame .pr-win .pt button:disabled{background:#eef1f5!important;color:#98a2b1!important}
+html body .frame .pr-win td .cw,html body .frame .pr-win td:first-child [class*=cw]{color:#8a5a00!important}html body .frame .pr-win td .cd{color:#b3261e!important}
