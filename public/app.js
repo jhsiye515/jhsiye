@@ -379,10 +379,13 @@ function QN(i){return String(i)} function Flow(root,S){
   var seq=path.map(function(i,n){var s=STEPS[i];return '<button class="qa-st'+(S.st===i?' on':'')+(i===2&&!S.has?' new':'')+'" data-qs="'+i+'"><span>'+QN(i)+'</span>'+s[1]+'</button>'+(n<path.length-1?'<i class="qa-ar">›</i>':'')}).join('');
   var s=STEPS[S.st];
   var gate=S.st===7?'<div class="qa-gate"><p class="qa-g">차수 종료 기준 · 모두 채우면 다음 차수로</p>'+GATE.map(function(g,i){var on=(S.g||{})[i];return '<label class="'+(on?'on':'')+'"><input type="checkbox" data-qg="'+i+'"'+(on?' checked':'')+'>'+g[0]+' <b>'+g[1]+'</b></label>'}).join('')+'<p class="qa-res '+(Object.keys(S.g||{}).filter(function(k){return S.g[k]}).length===4?'ok':'')+'">'+(Object.keys(S.g||{}).filter(function(k){return S.g[k]}).length===4?'충족 · 다음 차수나 출시를 판단합니다':'못 채움 · 같은 차수를 다시 돌립니다')+'</p></div>':'';
+  var ix=path.indexOf(S.st),pv=S.st===1&&S.made&&!S.has?2:S.st===3&&!S.has?1:path[ix-1],nx=S.st===2?1:S.st===1&&!S.has?(S.made?3:2):path[ix+1],full=Object.keys(S.g||{}).filter(function(k){return S.g[k]}).length===4,lock=S.st===7&&!full;
+  var nav='<div class="qa-ctl qa-nav"><button class="cs-btn"'+(pv==null?' disabled':' data-qn="'+pv+'"')+'>이전 단계</button><button class="cs-pri"'+(nx==null||lock?' disabled':' data-qn="'+nx+'"')+'>다음 단계</button><span class="qa-mute">'+(lock?'종료 기준 네 가지를 채워야 다음으로 갑니다':nx==null?'마지막 단계입니다':'다음 · '+STEPS[nx][1])+'</span></div>';
   return '<div class="qa-flow"><div class="qa-q"><span>이 메뉴에 기획서가 있나요</span><div class="qa-seg">'+[['1','있음'],['0','없음 (선개발)']].map(function(x){return '<button data-qh="'+x[0]+'" class="'+((S.has?'1':'0')===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div><em>'+(S.has?'기획서를 기준으로 바로 품질 검사를 합니다.':'동작은 검사하지 않고, 지금 화면을 화면 설계서로 옮겨 기획서부터 만듭니다.')+'</em></div>'+
-    '<div class="qa-steps">'+seq+'</div><div class="qa-card"><p class="qa-cn">'+(QN(S.st)+'. '+s[1]+(S.st===2?' (선개발 메뉴만)':''))+'</p><p>'+s[2]+'</p><dl><dt>누가</dt><dd>'+s[3]+'</dd><dt>산출물</dt><dd>'+s[4]+'</dd><dt>끝나는 조건</dt><dd>'+s[5]+'</dd></dl>'+gate+'</div></div>'}
+    '<div class="qa-steps">'+seq+'</div><div class="qa-card"><p class="qa-cn">'+(QN(S.st)+'. '+s[1]+(S.st===2?' (선개발 메뉴만)':''))+'</p><p>'+s[2]+'</p><dl><dt>누가</dt><dd>'+s[3]+'</dd><dt>산출물</dt><dd>'+s[4]+'</dd><dt>끝나는 조건</dt><dd>'+s[5]+'</dd></dl>'+gate+'</div>'+nav+'</div>'}
 function bindFlow(root,S,re){
-  root.querySelectorAll('[data-qh]').forEach(function(b){b.onclick=function(){S.has=b.dataset.qh==='1';S.st=S.has?1:2;re()}});
+  root.querySelectorAll('[data-qn]').forEach(function(b){b.onclick=function(){if(S.st===2)S.made=true;S.st=+b.dataset.qn;re()}});
+  root.querySelectorAll('[data-qh]').forEach(function(b){b.onclick=function(){S.has=b.dataset.qh==='1';S.made=false;S.st=S.has?1:2;re()}});
   root.querySelectorAll('[data-qs]').forEach(function(b){b.onclick=function(){S.st=+b.dataset.qs;re()}});
   root.querySelectorAll('[data-qg]').forEach(function(b){b.onchange=function(){S.g=S.g||{};S.g[b.dataset.qg]=b.checked;re()}})}
 window.QaApp=function(root,view){var S={};function re(){if(view==='flow'){root.innerHTML=Flow(root,S);bindFlow(root,S,re)}else{root.innerHTML=Sheet(root,S);bindSheet(root,S,re)}}re()};
@@ -418,18 +421,26 @@ var KIND=[
  ['개선 제안','개선 제안 시트','기획서대로 동작해도 사용이 불편한 점','계정 공유 의심 기준 추천','기획','반영 · 보류 · 안 함을 정합니다. 개발 화면이 공통 정책을 어기면 개선 제안이 아니라 결함입니다. 진척에 넣지 않습니다.'],
  ['화면 문구','화면 문구 엑셀','AI 말투 · 화면마다 다른 용어','「담당자」와 「서비스 담당자」 혼용','담당자 · 개발','CMP 라이팅으로 일괄 수정하고 변경 요청 목록으로 넘깁니다.']];
 var FLOW={'신규':[['개발이 고치기 시작','수정 중']],'수정 중':[['개발이 수정 완료','수정 완료']],'수정 완료':[['수정 확인에서 통과','확인 완료'],['수정 확인에서 실패','재발'],['기획서가 바뀌어 근거 규칙이 없어짐','기획 변경']],'재발':[['다시 수정','수정 중']]};
+var ROUTE=[null,
+ {h:'기획 차이가 가는 곳',s:'판정할 수 없음',a:{'판정할 수 없음':[['문서만 고치면 됨','문서 불일치 결함'],['어느 쪽이 맞는지 정해야 함','결정표'],['기획서를 바꿈','기획 변경으로 닫힘']]}},
+ {h:'결정 필요 항목이 가는 곳',s:'결정표',a:{'결정표':[['추천대로','기준 반영'],['다른 선택지로','기준 반영'],['보류','보류']],'기준 반영':[['공통 정책과 기획서에 반영함','개발 요청']]}},
+ {h:'개선 제안이 가는 곳',s:'제안',a:{'제안':[['반영','반영'],['보류','보류'],['안 함','안 함'],['개발 화면이 공통 정책을 어김','결함으로 옮김']]}},
+ {h:'화면 문구가 가는 곳',s:'용어가 섞임',a:{'용어가 섞임':[['CMP 라이팅으로 고침','문구 수정']],'문구 수정':[['개발에 넘김','변경 요청 목록']]}}];
+function Route(S){var R=ROUTE[S.k],t=S.rt||[R.s],c=t[t.length-1],a=R.a[c]||[];
+  return '<p class="qa-g" style="margin-top:16px">'+R.h+'</p><div class="qa-ds">'+t.map(function(x,i){return '<span class="'+(i===t.length-1?'on':'')+'">'+x+'</span>'}).join('<i>›</i>')+'</div><div class="qa-ctl">'+(a.length?a.map(function(x,i){return '<button class="cs-btn" data-qr2="'+i+'">'+x[0]+'</button>'}).join(' '):'<span class="qa-mute">여기서 끝납니다. </span><button class="cs-btn" data-qreset="1">처음부터</button>')+'</div></div>'}
 function Res(S){
   if(S.k==null)S.k=0;if(!S.ds)S.ds='신규';var k=KIND[S.k];
   var states=['신규','수정 중','수정 완료','확인 완료'];
   return '<div class="qa-resv"><div class="qa-kinds">'+KIND.map(function(x,i){return '<button data-qk="'+i+'" class="'+(S.k===i?'on':'')+'">'+x[0]+'</button>'}).join('')+'</div>'+
-   '<div class="qa-card"><dl><dt>나오는 곳</dt><dd>'+k[1]+'</dd><dt>무엇</dt><dd>'+k[2]+'</dd><dt>예</dt><dd>'+k[3]+'</dd><dt>담당</dt><dd>'+k[4]+'</dd><dt>처리</dt><dd>'+k[5]+'</dd></dl></div>'+
+   '<div class="qa-card"><dl><dt>나오는 곳</dt><dd>'+k[1]+'</dd><dt>무엇</dt><dd>'+k[2]+'</dd><dt>예</dt><dd>'+k[3]+'</dd><dt>담당</dt><dd>'+k[4]+'</dd><dt>처리</dt><dd>'+k[5]+'</dd></dl></div>'+(S.k?Route(S):
    '<p class="qa-g" style="margin-top:16px">결함 상태 · 한 결함을 따라가 보세요</p><div class="qa-ds">'+states.map(function(s){return '<span class="'+(S.ds===s?'on':'')+'">'+s+'</span>'}).join('<i>›</i>')+(['재발','기획 변경'].indexOf(S.ds)>=0?'<span class="on alt">'+S.ds+'</span>':'')+'</div>'+
    '<div class="qa-ctl">'+((FLOW[S.ds]||[]).map(function(a,i){return '<button class="cs-btn" data-qd="'+i+'">'+a[0]+'</button>'}).join(' ')||'<span class="qa-mute">닫혔습니다. </span><button class="cs-btn" data-qreset="1">처음부터</button>')+'</div>'+
-   '<p class="qa-note">한 번 실패, 한 번 통과로 갈린 케이스와 도구가 쓰기를 막은 케이스는 통과로 세지 않고 차단으로 남깁니다.</p></div>'}
+   '<p class="qa-note">한 번 실패, 한 번 통과로 갈린 케이스와 도구가 쓰기를 막은 케이스는 통과로 세지 않고 차단으로 남깁니다.</p></div>')}
 function bindRes(root,S,re){
-  root.querySelectorAll('[data-qk]').forEach(function(b){b.onclick=function(){S.k=+b.dataset.qk;re()}});
+  root.querySelectorAll('[data-qk]').forEach(function(b){b.onclick=function(){S.k=+b.dataset.qk;S.rt=null;re()}});
+  root.querySelectorAll('[data-qr2]').forEach(function(b){b.onclick=function(){var R=ROUTE[S.k],t=S.rt||[R.s];S.rt=t.concat(R.a[t[t.length-1]][+b.dataset.qr2][1]);re()}});
   root.querySelectorAll('[data-qd]').forEach(function(b){b.onclick=function(){S.ds=FLOW[S.ds][+b.dataset.qd][1];re()}});
-  var r=root.querySelector('[data-qreset]');if(r)r.onclick=function(){S.ds='신규';re()}}
+  var r=root.querySelector('[data-qreset]');if(r)r.onclick=function(){S.ds='신규';S.rt=null;re()}}
 var base=window.QaApp;
 window.QaApp=function(root,view){if(view==='run'){var S={ph:-1};(function re(){root.innerHTML=Run(S);bindRun(root,S,re)})()}else if(view==='result'){var S2={};(function re(){root.innerHTML=Res(S2);bindRes(root,S2,re)})()}else base(root,view)};
 })();
@@ -453,31 +464,39 @@ hand:function(r){
     {t:'빈 상태 문구가 원문 두 버전에서 다름',d:'이전 버전과 최신 버전의 문구가 다르고, 확정 규칙에는 없습니다.',c:[0,0,0,0],pick:1},
     {t:'일괄 삭제 확인 방식이 정해지지 않음',d:'확정 규칙에도 원문에도 확인 방식이 없습니다. 모달과 인라인 확인 둘 다 가능합니다.',c:[0,0,0,0],pick:2},
     {t:'지난 회의에서 정한 권한을 바꿔야 맞음',d:'최신 원문대로 쓰려면 지난 회의에서 확정한 권한 규칙을 뒤집어야 합니다.',c:[0,0,0,1]}];
-  var P=['확정 규칙과 맞는 안','최신 원문을 따른 안','되돌리기 쉬운 안'],cur=0;
+  var P=['확정 규칙과 맞는 안','최신 원문을 따른 안','되돌리기 쉬운 안'],cur=0,OP=[['조회를 30일로 줄임','보관을 90일로 늘림'],null,null,null,['지난 결정을 바꿈','지난 결정을 유지']];
+  function human(x){return x.c.some(function(v){return v})}
+  function badge(x){return human(x)?(x.dec==null?['hb-w','사람 결정 필요']:x.dec==='보류'?['hb-w','보류']:['hb-k','확정']):['hb-a','AI 판단안']}
   function draw(){var it=I[cur],any=it.c.some(function(x){return x});
-    r.querySelector('.hitems').innerHTML=I.map(function(x,i){return '<button class="hit'+(i===cur?' on':'')+'" data-i="'+i+'"><b>'+x.t+'</b><span>'+x.d+'</span></button>'}).join('');
+    r.querySelector('.hitems').innerHTML=I.map(function(x,i){return '<button class="hit'+(i===cur?' on':'')+'" data-i="'+i+'"><em class="hbd '+badge(x)[0]+'">'+badge(x)[1]+'</em><b>'+x.t+'</b><span>'+x.d+'</span></button>'}).join('');
     r.querySelector('.hconds').innerHTML=C.map(function(c,i){return '<label class="hc'+(it.c[i]?' on':'')+'"><input type="checkbox" data-c="'+i+'"'+(it.c[i]?' checked':'')+'> '+c+'</label>'}).join('');
-    r.querySelector('.hout').innerHTML=any?'<div class="ho human"><b>사람이 결정</b><p>걸린 조건 · '+C.filter(function(c,i){return it.c[i]}).join(', ')+'</p>'+(it.op?'<p>AI는 「'+it.op+'」에 의견을 붙이고, 먼저 정할 것부터 순서를 매겨 전달합니다.</p>':'<p>AI는 안을 고르지 않고 선택지와 근거만 정리해 넘깁니다.</p>')+'</div>':
+    r.querySelector('.hout').innerHTML=any?'<div class="ho human"><b>사람이 결정</b><p>걸린 조건 · '+C.filter(function(c,i){return it.c[i]}).join(', ')+'</p>'+(it.op?'<p>AI는 「'+it.op+'」에 의견을 붙이고, 먼저 정할 것부터 순서를 매겨 전달합니다.</p>':'<p>AI는 안을 고르지 않고 선택지와 근거만 정리해 넘깁니다.</p>')+
+      '<div class="hdec">'+(it.dec==null?(OP[cur]||['첫 번째 안으로 정함','두 번째 안으로 정함']).concat('보류').map(function(o){return '<button class="m-btn ghost" data-dec="'+o+'">'+o+'</button>'}).join(''):
+        '<p class="hres">'+(it.dec==='보류'?'<b>보류</b> 정하기 전까지 기획서에는 (미확정)으로 둡니다.':'<b>'+it.dec+'</b> 확정 규칙에 더하고 관련 기획서에 반영합니다.')+'</p><button class="m-btn ghost" data-undo="1">다시 정하기</button>')+'</div></div>':
       '<div class="ho ai"><b>AI가 고름 · 이 순서로</b><ol>'+P.map(function(p,i){var k=it.pick==null?0:it.pick;return '<li class="'+(i===k?'on':i<k?'skip':'')+'">'+p+(i===k?' · 이 항목은 여기서 정해짐':i<k?' · 해당 없음':'')+'</li>'}).join('')+'</ol><p>정한 안은 팀이 확인하기 전까지 「AI 판단안」으로 표시합니다.</p></div>';
     r.querySelectorAll('.hit').forEach(function(b){b.onclick=function(){cur=+b.dataset.i;draw()}});
-    r.querySelectorAll('[data-c]').forEach(function(c){c.onchange=function(){it.c[+c.dataset.c]=c.checked?1:0;draw()}})}
+    r.querySelectorAll('[data-c]').forEach(function(c){c.onchange=function(){it.c[+c.dataset.c]=c.checked?1:0;delete it.dec;draw()}});
+    r.querySelectorAll('[data-dec]').forEach(function(b){b.onclick=function(){it.dec=b.dataset.dec;draw()}});
+    var ud=r.querySelector('[data-undo]');if(ud)ud.onclick=function(){delete it.dec;draw()}}
   draw();
 },
 pass:function(r){
-  var S={guide:true,reason:true,name:true},done={};
+  var S={guide:true,reason:true,name:true},done={},merged=false;
   var T=[['guide','바뀐 기능을 사용 안내에서 찾아 끝까지 따라 함','사용 안내에 「처리 현황」이 있음','사용 안내에 없음'],
     ['reason','비활성 버튼에 마우스를 올림','비활성 사유가 적혀 있음','비활성 사유가 없음'],
     ['name','화면의 이름을 기능 정의서에서 찾음','정의서에 「처리 현황」이 있음','정의서에 없는 이름']];
   function draw(){
     r.querySelector('.pdraft').innerHTML='<span class="clb2">기획서 상태</span>'+T.map(function(t){return '<label class="hc'+(S[t[0]]?' on':'')+'"><input type="checkbox" data-s="'+t[0]+'"'+(S[t[0]]?' checked':'')+'> '+t[2]+'</label>'}).join('');
-    r.querySelector('.ptests').innerHTML=T.map(function(t,i){var d=done[t[0]],res=d==null?'':d?'<em class="ok">통과</em>':'<em class="no">실패 · '+t[3]+'</em>',act;
+    r.querySelector('.ptests').innerHTML=T.map(function(t,i){var d=done[t[0]],res=d==null?'':d?'<em class="ok">통과</em>':'<em class="no">실패 · '+t[3]+'</em><button class="m-btn ghost" data-fx="'+t[0]+'">기획서 고치기</button>',act;
       if(t[0]==='guide')act='<button class="m-btn ghost" data-do="guide">사용 안내에서 찾기</button>';
       else if(t[0]==='reason')act='<span class="dis" data-do="reason" tabindex="0">승인<i>'+(S.reason?'승인 권한이 필요합니다':'')+'</i></span>';
       else act='<button class="m-btn ghost" data-do="name">「처리 현황」을 정의서에서 찾기</button>';
       return '<div class="pt"><span class="pn2">'+(i+1)+'</span><div><b>'+t[1]+'</b><div class="pa">'+act+res+'</div></div></div>'}).join('');
     var all=T.every(function(t){return done[t[0]]===true}),tried=T.every(function(t){return done[t[0]]!=null});
-    r.querySelector('.pmerge').innerHTML='<button class="m-btn"'+(all?'':' disabled')+'>반영</button><span>'+(all?'셋 모두 통과 · 반영할 수 있습니다':tried?'하나라도 실패하면 반영하지 않습니다':'셋 모두 해 봐야 반영할 수 있습니다')+'</span>';
-    r.querySelectorAll('[data-s]').forEach(function(c){c.onchange=function(){S[c.dataset.s]=c.checked;delete done[c.dataset.s];draw()}});
+    r.querySelector('.pmerge').innerHTML='<button class="m-btn"'+(all&&!merged?'':' disabled')+' data-mg="1">'+(merged?'반영됨':'반영')+'</button><span>'+(merged?'반영했습니다. 기획서 상태를 바꾸면 세 가지를 처음부터 다시 봅니다.':all?'셋 모두 통과 · 반영할 수 있습니다':tried?'하나라도 실패하면 반영하지 않습니다':'셋 모두 해 봐야 반영할 수 있습니다')+'</span>';
+    r.querySelectorAll('[data-s]').forEach(function(c){c.onchange=function(){S[c.dataset.s]=c.checked;if(merged){merged=false;done={}}delete done[c.dataset.s];draw()}});
+    r.querySelectorAll('[data-fx]').forEach(function(b){b.onclick=function(){S[b.dataset.fx]=true;delete done[b.dataset.fx];draw()}});
+    r.querySelector('[data-mg]').onclick=function(){merged=true;draw()};
     r.querySelectorAll('[data-do]').forEach(function(b){var k=b.dataset.do,f=function(){if(done[k]===S[k])return;done[k]=S[k];draw()};
       if(k==='reason'){b.addEventListener('mouseenter',f);b.addEventListener('focus',f);b.addEventListener('click',f)}else b.onclick=f})}
   draw();
@@ -559,6 +578,16 @@ ai:function(r){
     del:'<p>여러 VM을 한꺼번에 지우는 일은 채팅에서 실행하지 않습니다. 가상 머신 목록에서 대상을 확인한 뒤 삭제해 주세요.</p><button class="rcb">가상 머신 목록으로 이동</button><p class="tag warn">삭제 · 일괄 변경 · 원래 화면으로 안내</p>',
     rep:'<div class="rc"><p class="rch"><b>리포트 생성</b></p><p class="rcs">대시보드 <u>VIOLA 모니터링</u> · 매주 <u>월요일</u> <u>09:00</u></p><p class="rcs">수신자 <span class="emp">생성 화면에서 선택</span></p><button class="rcb">생성 화면에서 확인하고 저장</button></div><p class="tag ok">원래 생성 화면이 있음 · 값을 채우고 저장은 사용자가</p>',
     other:'<div class="rc"><p class="rch"><b>승인 요청</b></p><p class="rcs">이 변경은 생성 화면이 없어 승인을 거쳐야 합니다.</p></div><p class="tag no">그 밖의 변경 · 승인 카드 · 첫 출시 범위에서 제외</p>'};
+  /* 답에 붙은 버튼: 원래 화면으로 이어짐 */
+  function tab(k,then){var t=r.closest('.frame').querySelector('.ft[data-t="'+k+'"]');if(!t)return;t.click();if(then)setTimeout(function(){then(r.closest('.frame').querySelector('.panel[data-p="'+k+'"]'))},60)}
+  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var t=b.textContent;
+    if(t.indexOf('자원 상세')===0)return tab('ai-assistant:2');
+    if(t.indexOf('생성 화면에서')===0)return tab('ai-assistant:1',function(p){['[data-v=d]','[data-v=r]','[data-x=next]'].forEach(function(q){var x=p.querySelector(q);if(x)x.click()})});
+    if(t.indexOf('가상 머신 목록')===0){box.insertAdjacentHTML('beforeend','<div class="msg bot vmc"><p class="rch"><b>가상 머신 목록</b></p>'+['vm-batch-03','vm-test-07','vm-old-12'].map(function(n){return '<label><input type="checkbox"> '+n+'</label>'}).join('')+'<button class="rcb" data-vd="1" disabled>고른 가상 머신 삭제</button><p class="vmr">지울 대상은 여기서 직접 고릅니다.</p></div>');box.scrollTop=box.scrollHeight;return}
+    if(b.dataset.vd){var c=b.closest('.vmc'),n=$$(c,'input:checked').length,m=$(c,'.vmr');
+      if(b.dataset.vd==='1'){b.dataset.vd='2';b.textContent=n+'대 삭제 확인';m.textContent='되돌릴 수 없어 한 번 더 확인합니다.'}
+      else{$$(c,'input:checked').forEach(function(x){x.closest('label').remove()});b.remove();m.textContent=n+'대를 삭제했습니다. AI가 아니라 사용자가 실행했습니다.'}}});
+  box.addEventListener('change',function(e){var c=e.target.closest('.vmc');if(!c)return;var b=$(c,'[data-vd]'),n=$$(c,'input:checked').length;if(!b)return;b.disabled=!n;b.dataset.vd='1';b.textContent=n?'고른 '+n+'대 삭제':'고른 가상 머신 삭제'});
   function say(b){box.insertAdjacentHTML('beforeend','<div class="msg me">'+b.textContent+'</div><div class="msg bot">'+A[b.dataset.q]+'</div>');box.scrollTop=box.scrollHeight;
     $$(r,'.ai-r').forEach(function(x){var on=x.dataset.k.split(' ').indexOf(b.dataset.q)>=0;x.classList.toggle('on',on);if(on)flash(x)})}
   $$(r,'.chips button').forEach(function(b){b.addEventListener('click',function(){say(b)})});
@@ -605,8 +634,11 @@ pol:function(r){
   paint();
   $(r,'[data-act=check]').addEventListener('click',function(){var bad=$$(r,'.pref').filter(function(a){return !R[a.dataset.r]});var o=$(r,'.pres');
     if(bad.length){o.innerHTML='<p class="no">없는 규칙 번호를 가리킨 곳 '+bad.length+'건 · 기획서 3 · '+bad[0].dataset.r+'</p><button class="m-btn ghost fix">QUERYLIMIT-09로 고치기</button>';
-      $(o,'.fix').addEventListener('click',function(){bad.forEach(function(a){a.dataset.r='QUERYLIMIT-09';a.parentNode.classList.remove('bad')});paint();o.innerHTML='<p class="ok">다시 검사했습니다 · 없는 규칙 번호 0건</p>'})}
-    else o.innerHTML='<p class="ok">없는 규칙 번호 0건</p>'});
+      $(o,'.fix').addEventListener('click',function(){bad.forEach(function(a){a.dataset.r='QUERYLIMIT-09';a.parentNode.classList.remove('bad')});paint();sent(o,'다시 검사했습니다 · 없는 규칙 번호 0건')})}
+    else sent(o,'없는 규칙 번호 0건')});
+  function sent(o,t){o.innerHTML='<p class="ok">'+t+'</p><p>검토 요청을 보냈습니다. 작성자가 아닌 팀원이 통과 기준 세 가지를 해 봅니다.</p><button class="m-btn ghost" data-goto="ax:2">반영 전 리뷰 보기</button> <button class="m-btn ghost" data-rst="1">처음 상태로</button>';
+    $(o,'[data-rst]').onclick=function(){var a=$$(r,'.pdx:last-child .pref').pop();a.dataset.r='QUERYLIMIT-12';a.parentNode.classList.add('bad');paint();o.innerHTML=''};
+    $(o,'[data-goto]').onclick=function(){var t=r.closest('.frame').querySelector('.ft[data-t="ax:2"]');if(t)t.click()}}
 },
 ask:function(r){
   var A=[['모니터링 데이터 미수집 같은 원인을 설명','원인 설명',0],['클러스터 유형, 모니터링 도구 등 필요한 정보를 안내','필요한 정보 안내',0],["질문 '왜?'에 대한 정보를 찾을 수 없습니다.",'다시 정보 없음',1]];
@@ -661,9 +693,9 @@ gen:function(r){
 duty:function(r){
   var D=[['표준 운영 절차 이력','요청, 승인, 실행과 변경 이력 자동 기록','has',['pub','fin']],['모니터링 자동화와 경보','여러 플랫폼 자원 감시와 경보','has',['pub','fin','pri']],['접근과 작업 기록 보존','감사 로그, 접속 로그, 역할 권한','has',['pub','fin']],['24시간 관제와 장애 조치 결과','인시던트 등록과 처리 이력, 관제 보고 형식','part',['pub','fin']],['클라우드 이용 정보 보고','이용 현황과 변경 이력을 보고 자료로','part',['pub']],['시스템 등급 분류','자원과 시스템에 등급 지정','none',['pub']],['등급별 복구 목표와 이중화','등급별 재해 복구 구성과 목표 준수 현황','none',['pub','fin']],['훈련 기록과 결과 보고','훈련 계획, 실제 복구 시간, 목표 대비 결과서','none',['pub','fin']]];
   var L={has:'있음',part:'일부',none:'없음'},g='pub',f='all',tb=$(r,'tbody'),m=$(r,'.x-msg');
-  function draw(){tb.innerHTML=D.map(function(d){return '<tr class="'+(f!=='all'&&d[2]!==f?'dim':'')+'"><td>'+(d[2]==='none'?'<b>'+d[0]+'</b>':d[0])+'</td><td>'+d[1]+'</td><td><span class="x-pill '+d[2]+'">'+L[d[2]]+'</span></td></tr>'}).join('');
+  function draw(){tb.innerHTML=D.map(function(d){var na=d[3].indexOf(g)<0;return '<tr class="'+(na||f!=='all'&&d[2]!==f?'dim':'')+'"><td>'+(d[2]==='none'?'<b>'+d[0]+'</b>':d[0])+'</td><td>'+d[1]+'</td><td>'+(na?'<span class="x-pill">해당 없음</span>':'<span class="x-pill '+d[2]+'">'+L[d[2]]+'</span>')+'</td></tr>'}).join('');
     if(g==='pri'){m.textContent='민간의 구매 이유는 의무 대신 비용과 VMware 전환 부담입니다.'}
-    else{var c={has:0,part:0,none:0};D.forEach(function(d){c[d[2]]++});m.textContent='있음 '+c.has+' · 일부 '+c.part+' · 없음 '+c.none+'. 없는 세 줄이 모두 등급, 복구, 훈련의 증빙입니다.'}}
+    else{var c={has:0,part:0,none:0};D.forEach(function(d){if(d[3].indexOf(g)>=0)c[d[2]]++});m.textContent='있음 '+c.has+' · 일부 '+c.part+' · 없음 '+c.none+(g==='pub'?'. 없는 세 줄이 모두 등급, 복구, 훈련의 증빙입니다.':'. 없는 두 줄은 복구 목표와 훈련 기록입니다.')}}
   $$(r,'.x-seg3 button').forEach(function(b){b.addEventListener('click',function(){$$(r,'.x-seg3 button').forEach(function(x){x.classList.toggle('on',x===b)});g=b.dataset.g;draw()})});
   seg(r,'df',function(v){f=v;draw()});draw();
 },
@@ -858,27 +890,33 @@ var SPEC={
   marks:[[1,'.kpis'],[2,'.kp2'],[3,'.cs-filters']]}};
 
 function Spec(root){
-  var cur='detail',app;
-  root.innerHTML='<div class="sp-top"><b>인시던트</b><span>화면 설계서 0.13 · 2026-10-27</span><nav>'+['화면 설계','기능 정의서','정책 정의서','이전 버전 대비','기획서 이력'].map(function(t,i){return '<a class="'+(i?'':'on')+'" data-doc="'+i+'">'+t+'</a>'}).join('')+'</nav></div>'+
+  var cur='detail',app,sd='over';
+  var RULE={list:['처리 기한은 등록 시각이 아니라 실제 발생 시각부터 셉니다.','한 장애는 기한 초과, 임박, 준수 가운데 한 곳에만 넣어 셉니다.'],detail:['처리 기한은 심각도에 따라 Critical 2시간, Major 4시간, Minor 8시간입니다.','「처리 완료」를 누르면 처리 기한이 멈춥니다.','완료 확인은 책임자가 합니다.'],stats:['모든 숫자는 고른 기간을 따릅니다.','통계에서는 보기만 하고 처리는 목록에서 합니다.']};
+  function ul(a){return '<ul class="sd-ul">'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+  function doc(k){return '<div class="sd-h"><b>'+(k==='1'?'기능 정의서':'정책 정의서')+'</b><span>화면 3장에 쓰인 것만</span></div><div class="sd-b">'+['list','detail','stats'].map(function(c){return '<h6>'+SPEC[c].name.slice(2)+'</h6>'+ul(k==='1'?SPEC[c].fn.map(function(f){return '<u>'+f[0]+'</u> · '+f[1]}):RULE[c])}).join('')+'</div>'}
+  root.innerHTML='<div class="sp-top"><b>인시던트</b><span>화면 설계서 0.13 · 2026-10-27</span><nav>'+['화면 설계','기능 정의서','정책 정의서','이전 버전 대비','기획서 이력'].map(function(t,i){return i>2?'<span class="sp-no" title="이 목업에서는 열리지 않습니다">'+t+'</span>':'<a class="'+(i?'':'on')+'" data-doc="'+i+'">'+t+'</a>'}).join('')+'</nav></div>'+
     '<div class="sp-scr">'+['list','detail','stats'].map(function(k){return '<button data-scr="'+k+'">'+SPEC[k].name+'</button>'}).join('')+'<span>화면 9장 가운데 3장 재현</span></div>'+
     '<div class="sp-wrap"><div class="sp-frame"><div class="sp-app"></div></div><aside class="sp-desc"></aside></div>';
   var appEl=root.querySelector('.sp-app'),desc=root.querySelector('.sp-desc');
   app=window.IncidentApp(appEl,{after:function(S){var k=S.sel?'detail':S.tab==='stats'?'stats':'list';if(k!==cur){cur=k;tabs()}mark()}});
   function tabs(){root.querySelectorAll('[data-scr]').forEach(function(b){b.classList.toggle('on',b.dataset.scr===cur)});var s=SPEC[cur];
-    desc.innerHTML='<div class="sd-h"><b>'+s.name.slice(2)+'</b><span>'+s.code+'</span></div><div class="sd-tabs"><a class="on">개요</a><a>기능</a><a>규칙</a><a>확인 필요</a></div>'+
-     '<div class="sd-b"><p class="sd-from">'+s.from+' › <b>'+s.name.slice(2)+'</b></p><h6>화면 목적</h6><p>'+s.purpose+'</p><h6>반영한 기능 <em>'+s.fn.length+'</em></h6>'+
+    desc.innerHTML='<div class="sd-h"><b>'+s.name.slice(2)+'</b><span>'+s.code+'</span></div><div class="sd-tabs">'+[['over','개요'],['fn','기능'],['rule','규칙'],['ask','확인 필요']].map(function(t){return '<a data-sd="'+t[0]+'" class="'+(sd===t[0]?'on':'')+'">'+t[1]+'</a>'}).join('')+'</div>'+
+     (sd==='rule'?'<div class="sd-b"><h6>이 화면이 지키는 규칙</h6>'+ul(RULE[cur])+'</div>':sd==='ask'?'<div class="sd-b"><h6>확인 필요</h6>'+(cur==='detail'?'<p><b>동시 수정 처리 방식</b></p><p>두 사람이 같은 인시던트를 동시에 고칠 때 무엇을 남길지 정해야 합니다. 지금은 나중 저장이 이깁니다.</p><p>누가 (미확정) · 언제 (미확정)</p>':'<p>이 목업에는 싣지 않았습니다.</p>')+'</div>':
+     '<div class="sd-b">'+(sd==='fn'?'':'<p class="sd-from">'+s.from+' › <b>'+s.name.slice(2)+'</b></p><h6>화면 목적</h6><p>'+s.purpose+'</p>')+'<h6>반영한 기능 <em>'+s.fn.length+'</em></h6>'+
      s.fn.map(function(f,i){return '<div class="sd-fn" data-i="'+i+'"><p><u>'+f[0]+'</u> · '+f[1]+'</p><p class="sd-pos">이 화면의 자리 '+f[2].map(function(n){return '<i>'+n+'</i>'}).join('')+'</p></div>'}).join('')+
-     '<p class="sd-note">번호나 기능을 누르면 서로 연결된 자리를 표시합니다.</p></div>';
+     '<p class="sd-note">번호나 기능을 누르면 서로 연결된 자리를 표시합니다.</p></div>');
+    desc.querySelectorAll('[data-sd]').forEach(function(a){a.onclick=function(){sd=a.dataset.sd;tabs()}});
     desc.querySelectorAll('.sd-fn').forEach(function(el){el.onclick=function(){hl(SPEC[cur].fn[+el.dataset.i][2],el)}})}
   function mark(){var s=SPEC[cur];appEl.querySelectorAll('.mk').forEach(function(m){m.remove()});
     s.marks.forEach(function(m){var el=appEl.querySelector(m[1]);if(!el)return;var b=document.createElement('i');b.className='mk';b.textContent=m[0];b.dataset.n=m[0];
       b.onclick=function(e){e.stopPropagation();var hit=null;s.fn.forEach(function(f,i){if(f[2].indexOf(m[0])>=0&&!hit)hit=i});
+        if(sd!=='over'&&sd!=='fn'){sd='fn';tabs()}
         var el2=hit===null?null:desc.querySelector('.sd-fn[data-i="'+hit+'"]');hl([m[0]],el2);if(el2)el2.scrollIntoView({block:'nearest'})};
       el.style.position=el.style.position||'relative';el.appendChild(b)})}
   function hl(ns,el){appEl.querySelectorAll('.mk').forEach(function(m){m.classList.toggle('on',ns.indexOf(+m.dataset.n)>=0)});desc.querySelectorAll('.sd-fn').forEach(function(f){f.classList.toggle('on',f===el)});
     var t=appEl.querySelector('.mk.on');if(t)t.scrollIntoView({block:'nearest',behavior:'smooth'})}
-  root.querySelectorAll('[data-scr]').forEach(function(b){b.onclick=function(){var k=b.dataset.scr;app.state.sel=k==='detail'?'INC-1301':null;app.state.tab=k==='stats'?'stats':'list';app.render()}});
-  root.querySelectorAll('[data-doc]').forEach(function(a){a.onclick=function(){if(a.dataset.doc!=='0'){desc.innerHTML='<div class="sd-b"><p class="sd-note">이 재현본에서는 「화면 설계」 탭만 동작합니다. 기능 정의서와 정책 정의서는 같은 번호 체계로 이 화면의 기능 ID와 이어집니다.</p></div>'}else tabs()}});
+  root.querySelectorAll('[data-scr]').forEach(function(b){b.onclick=function(){var k=b.dataset.scr;root.querySelectorAll('[data-doc]').forEach(function(x){x.classList.toggle('on',x.dataset.doc==='0')});app.state.sel=k==='detail'?'INC-1301':null;app.state.tab=k==='stats'?'stats':'list';app.render();tabs()}});
+  root.querySelectorAll('[data-doc]').forEach(function(a){a.onclick=function(){root.querySelectorAll('[data-doc]').forEach(function(x){x.classList.toggle('on',x===a)});if(a.dataset.doc!=='0'){desc.innerHTML=doc(a.dataset.doc)}else tabs()}});
   app.go('INC-1301');
 }
 
@@ -1510,7 +1548,7 @@ var G={
 'ai-assistant:2':[['새로 만든 VM'],['네트워크 있는 VM']],
 'ai-assistant:3':[['정보를 찾을 수 없는 이유'],['어느 정보를 알려주면'],['왜?']],
 'inc:app':[['기한 초과','.cs-chip']],
-'inc:spec':[['처리 완료','.cs-pri']],
+'inc:spec':[['5','.mk']],
 'strategy:0':[['없음']],
 'strategy:1':[['VMware 전환 지원','tr'],['범용 통합 콘솔','tr'],['등급 운영과 증빙','tr']],
 'strategy:2':[['대표 시나리오 완주']],
@@ -1534,14 +1572,21 @@ function find(pn,step){var t=step[0],sel=step[1],best=null,bl=1e9;
  if(best&&!sel){var c=best;while(c&&c!==pn&&!c.matches('button,a,label,tr,[role=button],g')&&c.parentElement&&getComputedStyle(c.parentElement).cursor==='pointer')c=c.parentElement;best=c}
  return best}
 function key(pn){return pn.dataset.p}
-function place(){if(!cur){if(ring)ring.style.display='none';if(tag)tag.style.display='none';return}
+function place(){if(window.__bxPlay){if(ring)ring.style.display='none';if(tag)tag.style.display='none';return}if(!cur){if(ring)ring.style.display='none';if(tag)tag.style.display='none';return}
  var pn=cur,k=key(pn),i=ST[k]||0,steps=gsteps(k);if(!steps||i>=steps.length||pn.hidden||!vis(pn)){hide();return}
  var e=find(pn,steps[i]);if(!e){ring.style.display='none';tag.style.display='none';return}
  var r=e.getBoundingClientRect(),sx=scrollX,sy=scrollY;var hx=r.width&&r.bottom>0&&r.top<innerHeight?document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),Math.min(innerHeight-1,Math.max(0,r.top+Math.min(r.height/2,12)))):null;if(r.bottom<70||r.top>innerHeight-10||(hx&&!e.contains(hx)&&!hx.contains(e))){ring.style.display='none';tag.style.display='none';return}
  ring.style.display='block';ring.style.left=(r.left+sx-5)+'px';ring.style.top=(r.top+sy-5)+'px';ring.style.width=(r.width+10)+'px';ring.style.height=(r.height+10)+'px';
  var c=getComputedStyle(pn.closest('.view')||pn).getPropertyValue('--c')||'';ring.style.setProperty('--gc',c.trim()||'#2f55a4');tag.style.setProperty('--gc',c.trim()||'#2f55a4');
  tag.style.display='block';tag.textContent=(steps.length>1?(i+1)+'/'+steps.length+' · ':'')+'여기를 눌러 보세요';
- var tw=tag.offsetWidth,tl=Math.max(8+sx,Math.min(r.left+sx,sx+innerWidth-tw-8)),tt=r.top+sy-34;if(r.top<60)tt=r.bottom+sy+8;tag.style.left=tl+'px';tag.style.top=tt+'px'}
+ var ck=[k,i,r.left|0,(r.top+sy)|0,r.width|0,r.height|0,pn.textContent.length].join();if(ck!==spotK){spotK=ck;spot=pick(pn,e,r,tag.offsetWidth,tag.offsetHeight)}
+ tag.style.left=(r.left+sx+spot[0])+'px';tag.style.top=(r.top+sy+spot[1])+'px'}
+var spotK='',spot=[0,0];
+function pick(pn,e,r,w,h){var tx=[],tw=document.createTreeWalker(pn,NodeFilter.SHOW_TEXT),n,g=document.createRange();
+ while(n=tw.nextNode()){if(!n.nodeValue.trim())continue;g.selectNodeContents(n);var q=g.getClientRects();for(var i=0;i<q.length;i++)if(q[i].width&&q[i].bottom>r.top-60&&q[i].top<r.bottom+60)tx.push(q[i])}
+ pn.querySelectorAll('input,select,textarea').forEach(function(x){if(!e.contains(x))tx.push(x.getBoundingClientRect())});var P=pn.getBoundingClientRect();
+ var R=r.width,H=r.height,c=[[0,-h-9],[R-w,-h-9],[R/2-w/2,-h-9],[R+11,H/2-h/2],[-w-11,H/2-h/2],[0,H+9],[R-w,H+9],[R/2-w/2,H+9],[R-w-6,H/2-h/2],[R-w-6,6-h/2]],best=c[0],bs=1e9;
+ c.forEach(function(p,i){var L=r.left+p[0],T=r.top+p[1];if(L<Math.max(6,P.left)||L+w>Math.min(innerWidth-6,P.right+8))return;var s=i*2;tx.forEach(function(q){var ox=Math.min(L+w,q.right+7)-Math.max(L,q.left-7),oy=Math.min(T+h,q.bottom+3)-Math.max(T,q.top-3);if(ox>0&&oy>0)s+=ox*oy});if(s<bs){bs=s;best=p}});return best}
 function hide(){cur=null;if(ring)ring.style.display='none';if(tag)tag.style.display='none'}
 function show(pn,scroll){if(!ring){ring=document.createElement('div');ring.className='gd-ring';tag=document.createElement('div');tag.className='gd-tag';document.body.appendChild(ring);document.body.appendChild(tag)}
  cur=pn;place();if(scroll){var k=key(pn),e=find(pn,gsteps(k)[ST[k]||0]);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -1574,4 +1619,142 @@ document.addEventListener('click',function(e){var pn=e.target.closest&&e.target.
   if(hit){void hit.offsetWidth;hit.classList.add('dt-hit');var n=pol.querySelectorAll('.pref[data-r="'+r+'"]').length;t.textContent=r+'를 가리키는 기획서 '+n+'곳이 표시됐습니다. 규칙 값을 바꾸면 이 기획서들이 함께 바뀝니다.';t.className='dt-tip'}
   else{t.textContent=r+'는 공통 정책에 없는 번호입니다. 「검토 요청」을 누르면 이 줄이 검사에 걸립니다.';t.className='dt-tip bad'}}});
 document.addEventListener('change',function(e){var pn=e.target.closest&&e.target.closest('.panel[data-p="exem:dash"]');if(pn)flashW(pn)});
+})();
+
+/* ===== 동작 정리: 누르는 것, 바뀌는 것, 막히는 것. 줄마다 화면에서 재생 ===== */
+(function(){
+/* [누르는 것, 바뀌는 것, 막히거나 그대로인 것, 재생할 자리(CSS). 값이 있는 칸은 「자리=>값」] */
+var B={
+'exem:dash':[
+ ['기간을 「11/14 하루」로 바꿈','기간을 참조한 위젯 5개를 다시 계산','직접 지정한 「전체 알람 수」는 12 그대로',['[data-q=all]','[data-q=day]']],
+ ['변수 「서버」를 db-web-02로 바꿈','변수를 참조한 위젯만 db-web-02 값으로 바뀜','직접 지정한 위젯은 그대로',['[data-srv]=>db-web-02']],
+ ['「공유」를 누름','링크에 지금 보는 서버와 기간이 함께 담김','「대시보드 기본값」을 고르면 받는 사람이 기간과 서버를 고름',['[data-dx=share]']]],
+'exem:mon':[
+ ['맨 위 알람의 「바로 열기」','목록을 떠나지 않고 그 인스턴스의 상세가 열림','엔진이 달라도 상세의 순서는 같음',['[data-alarm]']],
+ ['요약에서 「주의」를 누름','목록에 주의인 대상만 남음','맵은 전체를 그대로 보여 줌',['[data-close]?','[data-f="주의"]']],
+ ['데이터베이스 타입에서 Oracle을 끔','맵과 목록에서 Oracle이 빠짐','다른 엔진은 그대로',['[data-close]?','[data-f="전체"]','[data-eng=Oracle]:checked?']]],
+'exem:biz':[
+ ['pay-db를 누르고 「연결 끊기」','맵, 목록, 상세에 blocked가 함께 표시됨','끊은 선은 흐름이 멈춤',['g[data-id=pay-db]','text:연결 끊기?']],
+ ['연결선 지표를 「SQL 수행 수」로 바꿈','DB로 가는 선만 SQL 수를 보여 줌','SQL이 없는 선은 「해당 없음」',['[data-bm=em]=>sql']],
+ ['「상세 권한 있음」을 끄고 노드를 누름','「권한이 없습니다」만 보임','대상 정보는 보여 주지 않음',['[data-bm=perm]:checked?','g[data-id=order-was]']]],
+'exem:e2e':[
+ ['WAS 카드 /api/order를 누름','아래 정보만 그 구간의 값으로 바뀜','위쪽 경로는 그대로',['[data-id=d1]','[data-id=a1]']],
+ ['점선 카드 pay-db를 누름','「DB 모니터링」 화면으로 가는 버튼이 나옴','세션 정보는 수집한 제품에 있어 여기서는 보여 주지 않음',['[data-id=d2]']],
+ ['접근 환경을 「모바일 앱」으로 바꿈','첫 카드가 모바일에서 수집한 구간으로 바뀜','뒤쪽 구간은 그대로',['.e2-seg [data-v=mob]']]],
+'exem:rum':[
+ ['순위에서 admin-portal을 누름','오른쪽 타임라인이 그 앱의 구간으로 바뀜','순위는 그대로',['li.rm-it:nth-child(2) button']],
+ ['RUM 그룹에서 「내부 업무」를 끔','그 그룹의 앱이 빠지고 순위를 다시 매김','켜 둔 그룹의 값은 그대로',['.rm-grp input[value=w]:checked?']]],
+'exem:ses':[
+ ['「흐름」으로 바꿈','같은 이벤트를 시간순으로 이어서 보여 줌','먼저 일어난 일이 위에 있는 순서는 그대로',['[data-v=t]','[data-v=f]']],
+ ['「성능 이벤트」를 끔','사용자 이벤트와 브라우저 오류만 남음','시간 순서는 그대로',['[data-v=t]','[data-c=p].on?']],
+ ['브라우저 오류 줄을 누름','아래에 그 이벤트의 상세가 나옴','목록은 그대로',['[data-v=t]','[data-i="4"]']]],
+'exem:agent':[
+ ['pg-agent를 누름','상태가 바뀐 순서, 패치 결과, 로그가 오른쪽에 열림','목록은 그대로',['[data-cfx]?','[data-at=list]','[data-pf="전체"]','[data-sd="2"]']],
+ ['대상을 고르고 「패치」를 누름','고른 대상의 지금 상태와 실패할 수 있는 대상을 먼저 보여 줌','확인하기 전에는 패치하지 않음',['[data-cfx]?','[data-at=list]','[data-pf="전체"]','[data-ck="2"]:not(:checked)?','[data-run="패치"]']],
+ ['플랫폼을 「DB」로 바꿈','DB 에이전트만 남음','버전과 상태 값은 그대로',['[data-cfx]?','[data-at=list]','[data-pf=DB]']]],
+'cmp:overview':[
+ ['공급자를 AWS로 바꿈','리전을 고르는 단계가 생김','vSphere와 Kubernetes는 리전 없이 바로 개요로 감',['[data-pf=vsphere]','[data-pf=aws]']],
+ ['상태 카드 「위험」을 누름','자원마다 위험한 개수만 남음','위쪽 상태별 개수는 그대로',['[data-pf=vsphere]','.cm-st[data-f="위험"]']]],
+'cmp:inv':[
+ ['네임스페이스 billing-batch를 누름','오른쪽 패널만 그 네임스페이스로 바뀜','관계도는 그대로',['[data-lb="workspace=billing"]','[data-ns="0:billing-batch"]']],
+ ['클러스터 B의 billing-api를 누름','클러스터 B의 자원만 패널에 나옴','이름이 같아도 클러스터 A와 합치지 않음',['[data-lb="workspace=billing"]','[data-ns="1:billing-api"]']],
+ ['업무 라벨을 「미분류」로 바꿈','라벨이 없는 네임스페이스만 모아서 보여 줌','라벨이 없다고 숨기지 않음',['[data-lb="미분류"]']]],
+'cmp:account':[
+ ['「두 제품에 계정, 연결 전」을 고름','로그인, 이메일로 찾기, 본인 인증, 연결의 네 단계가 됨','본인 확인은 처음 한 번만',['[data-fk=both]','[data-nx]']],
+ ['「두 제품 모두 계정 없음」을 고름','처음 오는 사용자의 가입 단계로 바뀜','왼쪽 공통 규칙은 그대로',['[data-fk=none]']]],
+'ai-assistant:0':[
+ ['「이 VM들 한꺼번에 지워 줘」','가상 머신 목록 화면으로 안내','AI는 삭제를 실행하지 않음',['[data-q=del]']],
+ ['답에 붙은 「가상 머신 목록으로 이동」을 누름','목록이 열리고 지울 대상을 사용자가 고름','고르기 전에는 「삭제」가 눌리지 않음',['[data-q=del]','last:가상 머신 목록으로 이동']],
+ ['「주간 리포트 만들어 줘」','값을 채운 초안을 만들어 생성 화면으로 보냄','저장은 사용자가 함',['[data-q=rep]']],
+ ['「이 보안 그룹 규칙 바꿔 줘」','승인을 거쳐야 하는 변경이라고 답함','바로 바꾸지 않음. 승인 카드는 첫 출시 범위에서 뺌',['[data-q=other]']]],
+'ai-assistant:1':[
+ ['리포트의 수신자를 비워 두고 「저장」','수신자를 추가하라는 안내가 나옴','저장되지 않음. AI는 수신자를 채우지 않음',['[data-v=d]','[data-v=r]','[data-x=next]','[data-x=save]']],
+ ['수신자를 고르고 「저장」','저장되고 직접 고른 수신자 수를 알려 줌','나머지 값은 AI가 채운 그대로',['[data-v=d]','[data-v=r]','[data-x=next]','[data-u="0"]','[data-x=save]']],
+ ['대시보드 만들기에서 리소스를 고름','위젯 4개와 추천한 이유를 보여 줌','미리보기에서 고르기 전에는 만들지 않음',['[data-v=d]','[data-r="0"]']]],
+'ai-assistant:2':[
+ ['「새로 만든 VM」을 고름','1단계에서 보류로 멈춤','2, 3단계로 가지 않음',['[data-v="1"]']],
+ ['「오래 꺼진 VM」을 고름','2단계에서 장기 미사용으로 정해짐','CPU와 네트워크는 보지 않음',['[data-v="3"]']],
+ ['「네트워크 있는 VM」을 고름','3단계에서 유휴 의심이 됨','CPU가 낮아도 확정하지 않음',['[data-v="4"]']]],
+'ai-assistant:3':[
+ ['이유를 되물음','원인을 설명하고 채점표에 기록됨','',['[data-a="0"]']],
+ ['필요한 정보를 되물음','어떤 정보가 필요한지 안내함','',['[data-a="1"]']],
+ ['「왜?」라고만 되물음','다시 「정보 없음」이 나옴','짧은 되묻기는 이유를 답하지 못함',['[data-a="2"]']]],
+'inc:app':[
+ ['「기한 초과」 칩을 누름','기한을 넘긴 5건만 남음','한 장애는 한 묶음에만 있어 다른 묶음에 다시 나오지 않음',['text:취소?','[data-tab=list]','[data-sub=now]','[data-chip=over]:not(.on)?']],
+ ['「+ 인시던트 등록」을 누름','등록 창에서 심각도와 실제 발생 시각으로 기한을 미리 계산함','등록 시각은 기한 계산에 쓰지 않음',['text:취소?','[data-tab=list]','[data-sub=now]','[data-x=reg]']],
+ ['「전체 조회」로 바꿈','끝난 장애까지 표로 보여 줌','처리 현황에는 지금 할 일만 남김',['text:취소?','[data-tab=list]','[data-sub=all]']]],
+'inc:spec':[
+ ['화면 위 번호 5를 누름','오른쪽에서 「INC-FN-STA-05 처리 완료」가 표시됨','화면의 처리 상태는 바뀌지 않음',['[data-doc="0"]','[data-scr=detail]','.mk[data-n="5"]']],
+ ['오른쪽 「규칙」 탭을 누름','이 화면이 지키는 규칙을 모아 보여 줌','',['[data-doc="0"]','[data-scr=detail]','[data-sd=rule]']],
+ ['「기능 정의서」를 누름','화면 세 장에 쓰인 기능을 ID와 함께 보여 줌','이전 버전 대비와 이력은 목업에서 열리지 않음',['[data-doc="1"]']]],
+'strategy:0':[
+ ['고객을 「금융」으로 바꿈','금융에 없는 의무는 「해당 없음」으로 바뀌고 개수를 다시 셈','있음, 일부, 없음 판정은 그대로',['[data-v=all]','[data-g=fin]']],
+ ['「없음」을 누름','지금 제품에 없는 항목만 또렷하게 남음','나머지 줄은 흐리게 남겨 전체 개수를 볼 수 있음',['[data-g=pub]','[data-v=none]']]],
+'strategy:1':[
+ ['「등급 운영과 증빙」을 누름','세 기준이 모두 높음으로 나옴','중심 방향은 하나만 정함',['tr[data-i="4"]','tr[data-i="0"]']],
+ ['「범용 통합 콘솔」을 누름','낮은 기준이 보이고 판단은 후순위','안을 지우지 않고 후순위로 남김',['tr[data-i="4"]']]],
+'strategy:2':[
+ ['1단계의 「대표 시나리오 완주」를 체크','2단계가 열림','3단계는 계속 잠겨 있음',['.x-pc[data-p="1"] input:not(:checked)?']]],
+'ax:0':[
+ ['조회 건수 상한을 「5천 건」으로 바꿈','번호로 참조한 기획서 세 개가 함께 바뀜','없는 번호를 적은 줄은 그대로',['[data-rst]?','[data-v="1만"]','[data-v="5천"]']],
+ ['「검토 요청」을 누름','없는 번호가 있는 기획서와 줄을 알려 줌','고치기 전에는 검토 요청을 보내지 않음',['[data-rst]?','[data-act=check]']],
+ ['「QUERYLIMIT-09로 고치기」를 누름','다시 검사해 0건이면 검토 요청을 보냄','',['[data-rst]?','[data-act=check]','.fix?']]],
+'ax:1':[
+ ['「알림 보관과 조회 기간이 다름」을 누름','보관 기간에 걸려 「사람이 결정」이 됨','AI는 의견만 붙이고 정하지 않음',['[data-i="0"]']],
+ ['사람이 안을 하나 고름','「확정」으로 바뀌고 규칙에 더함','「보류」를 고르면 (미확정)으로 남김',['[data-i="4"]','[data-undo]?','[data-dec]']],
+ ['「목록 기본 정렬이 문서마다 다름」을 누름','확정 규칙이 있어 AI가 그 안을 고름','팀이 확인하기 전까지 「AI 판단안」으로 표시',['[data-i="1"]']]],
+'ax:2':[
+ ['비활성 사유를 지우고 「승인」에 마우스를 올림','2번이 실패로 표시됨','「반영」이 열리지 않음',['[data-s=reason]:checked?','[data-do=reason]']],
+ ['「기획서 고치기」를 누르고 세 가지를 다시 함','모두 통과로 바뀌고 「반영」이 열림','고친 항목은 처음부터 다시 봄',['[data-fx]?','[data-do=guide]','[data-do=reason]','[data-do=name]']],
+ ['「반영」을 누름','반영됨으로 바뀜','하나라도 통과하지 못했으면 눌리지 않음',['[data-fx]?','[data-do=guide]','[data-do=reason]','[data-do=name]','[data-mg]:enabled?']]],
+'qa:flow':[
+ ['「없음 (선개발)」으로 바꿈','「기획서 작성」 단계가 끼어듦','기획서가 생기기 전에는 동작을 검사하지 않음',['[data-qh="1"]','[data-qh="0"]']],
+ ['「검증」에서 종료 기준을 채움','네 가지를 다 채우면 다음 단계가 열림','하나라도 비면 같은 차수를 다시 돌림',['[data-qs="7"]','[data-qg="0"]:not(:checked)?','[data-qg="1"]:not(:checked)?','[data-qg="2"]:not(:checked)?','[data-qg="3"]:not(:checked)?']]],
+'qa:run':[
+ ['점검 범위 「권한」을 누름','권한을 보는 검사 단계에 표시가 붙음','다시 누르면 풀림',['.qa-areas [data-qa="2"]:not(.on)']],
+ ['「검사 실행」을 누름','세 묶음이 차례로 돌고 결과 숫자가 나옴','앞 묶음이 끝나야 다음 묶음이 시작됨',['[data-qgo]:enabled']]],
+'qa:result':[
+ ['결함의 수정 확인에서 실패','「재발」로 바뀌고 다시 수정으로 돌아감','확인 완료로 닫히지 않음',['[data-qk="1"]','[data-qk="0"]','[data-qreset]?','text:다시 수정?','text:개발이 고치기 시작?','text:개발이 수정 완료?','text:수정 확인에서 실패?']],
+ ['「결정 필요」에서 「추천대로」를 고름','기준 반영 단계로 넘어감','공통 정책과 기획서에 반영한 뒤에 개발을 요청함',['[data-qk="0"]','[data-qk="2"]','[data-qr2="0"]']],
+ ['「개선 제안」이 공통 정책을 어긴 경우','결함으로 옮김','개선 제안에 남겨 두지 않음',['[data-qk="0"]','[data-qk="3"]','[data-qr2="3"]']]],
+'qa:sheet':[
+ ['분홍 줄을 누름','자동 점검에 걸린 이유가 오른쪽에 나옴','점검은 후보만 찾고 판단은 사람이 함',['[data-qr="2"]']],
+ ['「수정」을 고르고 문구를 고침','고친 문구를 다시 점검해 남은 문제를 알려 줌','「담당자」가 남으면 통과하지 않음',['[data-qr="2"]','[data-qv="수정"]','[data-qp]=>담당자를 배정했습니다.']],
+ ['정책에 없는 형식은 「보류」를 고름','결정표로 넘어감','혼자 정하지 않음',['[data-qr="1"]','[data-qv="보류"]']]]
+};
+var ring,cap,run=0;
+function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
+function wait(ms){return new Promise(function(k){setTimeout(k,ms)})}
+function win(pn){return pn.querySelector('.pr-win')}
+function look(w,q){var i=0,l;
+ if(q.indexOf('last:')===0){l=[].filter.call(w.querySelectorAll('button'),function(e){return e.textContent.indexOf(q.slice(5))>=0}).reverse()}else if(q.indexOf('text:')===0){l=[].filter.call(w.querySelectorAll('button,a'),function(e){return e.textContent.indexOf(q.slice(5))>=0})}else l=w.querySelectorAll(q);
+ for(;i<l.length;i++)if(vis(l[i]))return l[i];return null}
+function box(e){var r=(e.matches('input[type=checkbox]')&&e.closest('label')||e).getBoundingClientRect();
+ ring.style.cssText='display:block;left:'+(r.left+scrollX-5)+'px;top:'+(r.top+scrollY-5)+'px;width:'+(r.width+10)+'px;height:'+(r.height+10)+'px'}
+function stop(){run++;window.__bxPlay=0;if(ring)ring.style.display='none';if(cap)cap.hidden=true;document.querySelectorAll('.bx tr.play').forEach(function(t){t.classList.remove('play')})}
+async function play(pn,row,tr){stop();var me=run,w=win(pn),fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!ring){ring=document.createElement('div');ring.className='bx-ring';document.body.appendChild(ring);cap=document.createElement('div');cap.className='bx-cap';cap.setAttribute('role','status');document.body.appendChild(cap)}
+ window.__bxPlay=1;tr.classList.add('play');ring.style.setProperty('--gc',getComputedStyle(pn).getPropertyValue('--c').trim()||'#2f55a4');
+ cap.innerHTML='<p><b></b><span></span></p><button type="button">닫기</button>';cap.querySelector('b').textContent=row[0];cap.hidden=false;
+ cap.querySelector('button').onclick=function(){stop();tr.querySelector('button').focus({preventScroll:true});tr.scrollIntoView({block:'center',behavior:fast?'auto':'smooth'})};
+ var ok=true;
+ for(var i=0;i<row[3].length;i++){var q=row[3][i],opt=/\?$/.test(q);if(opt)q=q.slice(0,-1);var v=q.split('=>'),e=look(w,v[0]);
+  if(!e){if(opt)continue;ok=false;break}
+  var b=e.getBoundingClientRect();if(b.top<90||b.bottom>innerHeight-130){e.scrollIntoView({block:'center',behavior:fast?'auto':'smooth'});await wait(fast?40:450);if(me!==run)return}
+  box(e);await wait(650);if(me!==run)return;
+  e=look(w,v[0])||e;
+  if(v[1]!=null){e.value=v[1];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+  else e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+  ring.style.display='none';await wait(350);if(me!==run)return}
+ cap.querySelector('span').textContent=ok?row[1]+(row[2]?'. '+row[2]:''):'지금 화면에는 이 자리가 없습니다. 새로고침하면 처음 상태에서 볼 수 있습니다.';
+ cap.classList.toggle('no',!ok);window.__bxPlay=0;tr.classList.remove('play');tr.classList.toggle('seen',ok);pn.dataset.bxr=ok?'ok':'miss'}
+function sync(){document.querySelectorAll('.bx').forEach(function(x){var w=win(x.parentNode),on=!!w&&getComputedStyle(w).display!=='none';x.hidden=!on;x.parentNode.classList.toggle('has-bx',on)})}
+document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var rows=B[pn.dataset.p],w=win(pn);if(!rows||!w)return;
+ var d=document.createElement('div');d.className='bx';
+ d.innerHTML='<p class="bx-h"><b>동작 정리</b><span>「보기」를 누르면 위 화면에서 그대로 움직입니다</span></p><table><thead><tr><th>이렇게 하면</th><th>이렇게 바뀝니다</th><th>막히거나 그대로인 것</th><th></th></tr></thead><tbody></tbody></table>';
+ rows.forEach(function(r){var t=document.createElement('tr');['이렇게 하면','이렇게 바뀝니다','막히거나 그대로인 것'].forEach(function(l,i){var c=document.createElement('td');c.dataset.l=l;c.textContent=r[i]||'';if(!r[i])c.className='nil';t.appendChild(c)});
+  var c=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='보기';b.setAttribute('aria-label',r[0]+' 보기');b.onclick=function(ev){ev.stopPropagation();play(pn,r,t)};c.appendChild(b);t.appendChild(c);d.querySelector('tbody').appendChild(t)});
+ w.insertAdjacentElement('afterend',d)});
+sync();addEventListener('resize',sync);addEventListener('hashchange',function(){stop();setTimeout(sync,60)});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.ft')){stop();setTimeout(sync,60)}else setTimeout(sync,0)});
 })();
