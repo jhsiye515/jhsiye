@@ -1722,34 +1722,81 @@ var B={
  ['「수정」을 고르고 문구를 고침','고친 문구를 다시 점검해 남은 문제를 알려 줌','「담당자」가 남으면 통과하지 않음',['[data-qr="2"]','[data-qv="수정"]','[data-qp]=>담당자를 배정했습니다.']],
  ['정책에 없는 형식은 「보류」를 고름','결정표로 넘어감','혼자 정하지 않음',['[data-qr="1"]','[data-qv="보류"]']]]
 };
-var ring,cap,run=0;
+/* 코치마크: 화면의 그 자리를 비추고, 커서가 가서 누르고, 바뀐 곳 옆에서 설명 */
+var run=0,CO=null,hold=null,calm=matchMedia('(prefers-reduced-motion: reduce)');
 function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
 function wait(ms){return new Promise(function(k){setTimeout(k,ms)})}
 function win(pn){return pn.querySelector('.pr-win')}
 function look(w,q){var i=0,l;
  if(q.indexOf('last:')===0){l=[].filter.call(w.querySelectorAll('button'),function(e){return e.textContent.indexOf(q.slice(5))>=0}).reverse()}else if(q.indexOf('text:')===0){l=[].filter.call(w.querySelectorAll('button,a'),function(e){return e.textContent.indexOf(q.slice(5))>=0})}else l=w.querySelectorAll(q);
  for(;i<l.length;i++)if(vis(l[i]))return l[i];return null}
-function box(e){var r=(e.matches('input[type=checkbox]')&&e.closest('label')||e).getBoundingClientRect();
- ring.style.cssText='--gc:'+ring.style.getPropertyValue('--gc')+';display:block;left:'+(r.left+scrollX-5)+'px;top:'+(r.top+scrollY-5)+'px;width:'+(r.width+10)+'px;height:'+(r.height+10)+'px'}
-function stop(){run++;window.__bxPlay=0;if(ring)ring.style.display='none';if(cap)cap.hidden=true;document.querySelectorAll('.bx tr.play,.fx li.play').forEach(function(t){t.classList.remove('play')})}
-async function play(pn,row,tr){stop();var me=run,w=win(pn),fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(!ring){ring=document.createElement('div');ring.className='bx-ring';document.body.appendChild(ring);cap=document.createElement('div');cap.className='bx-cap';cap.setAttribute('role','status');document.body.appendChild(cap)}
- window.__bxPlay=1;tr.classList.add('play');ring.style.setProperty('--gc',getComputedStyle(pn).getPropertyValue('--c').trim()||'#2f55a4');
- cap.innerHTML='<p><b></b><span></span></p><button type="button">닫기</button>';cap.querySelector('b').textContent=row[4]||row[0];cap.hidden=false;
- cap.querySelector('button').onclick=function(){stop();tr.querySelector('button').focus({preventScroll:true});tr.scrollIntoView({block:'center',behavior:fast?'auto':'smooth'})};
- var ok=true;
- for(var i=0;i<row[3].length;i++){var q=row[3][i],opt=/\?$/.test(q);if(opt)q=q.slice(0,-1);var v=q.split('=>'),e=look(w,v[0]);
-  if(!e){if(opt)continue;ok=false;break}
-  var b=e.getBoundingClientRect();if(b.top<90||b.bottom>innerHeight-130){e.scrollIntoView({block:'center',behavior:fast?'auto':'smooth'});await wait(fast?40:450);if(me!==run)return}
-  box(e);await wait(650);if(me!==run)return;
-  e=look(w,v[0])||e;
-  if(v[1]!=null){e.value=v[1];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
-  else e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
-  ring.style.display='none';await wait(350);if(me!==run)return}
- if(row[5]){var ae=look(w,row[5]);if(ae){ae.scrollIntoView({block:'center',behavior:fast?'auto':'smooth'});await wait(fast?40:450);if(me!==run)return;box(ae)}else ok=false}
- cap.querySelector('span').textContent=ok?(row[4]&&row[0]!==row[4].slice(2)?row[0]+' → ':'')+row[1]+(row[2]?'. '+row[2]:''):'지금 화면에는 이 자리가 없습니다. 새로고침하면 처음 상태에서 볼 수 있습니다.';
- cap.classList.toggle('no',!ok);window.__bxPlay=0;tr.classList.remove('play');tr.classList.toggle('seen',ok);pn.dataset.bxr=ok?'ok':'miss'}
-window.__bxRows=B;window.__bxRun=play;
+function hit(e){return e.matches('input[type=checkbox]')&&e.closest('label')||e}
+/* 누르기 전과 달라진 조각만 골라 부드럽게 나타냄 */
+function leaves(w){return [].filter.call(w.querySelectorAll('*'),function(e){return !e.closest('.fx-ly,.co-ly,.pr-bar,option')&&(!e.firstElementChild||[].some.call(e.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim()}))&&!/^(defs|marker|filter|pattern|fe\w+|animate\w*|mpath)$/i.test(e.tagName)})}
+function sig(e){return e.tagName+'|'+(e.getAttribute('class')||'').replace(/\b(dt-\w+|flash)\b/g,'')+'|'+(e.getAttribute('style')||'')+'|'+(e.getAttribute('d')||e.getAttribute('points')||'')+'|'+(e.firstElementChild?'':e.textContent)}
+function snap(w){var m=new Map();leaves(w).forEach(function(e){var s=sig(e);m.set(s,(m.get(s)||0)+1)});return m}
+function diff(w,m){m=new Map(m);return leaves(w).filter(function(e){var s=sig(e),n=m.get(s)||0;if(n){m.set(s,n-1);return false}return vis(e)})}
+function soft(l){if(calm.matches||l.length>900)return;l.forEach(function(e){if(e.animate)e.animate([{opacity:.12},{}],{duration:360,easing:'ease-out'})})}
+document.addEventListener('click',function(e){var w=e.isTrusted&&e.target.closest&&e.target.closest('.pr-win');if(!w||calm.matches)return;var m=snap(w);setTimeout(function(){if(w.isConnected)soft(diff(w,m))},0)},true);
+function mkc(){if(CO)return;function n(c){var e=document.createElement('div');e.className=c;document.body.appendChild(e);return e}
+ CO={cur:n('co-cur'),b:n('co-b')};CO.cur.innerHTML='<svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 2v18.2l4.7-4.4 3 7.3 3.6-1.5-3-7.1h6.5z" fill="#151a22" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+ CO.b.setAttribute('role','dialog');CO.b.setAttribute('aria-label','기능 안내');CO.b.innerHTML='<i class="co-ar"></i><p class="co-t"></p><p class="co-x" role="status"></p><div class="co-f"><span></span><button type="button" data-co="x">닫기</button><button type="button" data-co="p">이전</button><button type="button" data-co="n">다음</button></div>'}
+/* 비출 자리(rect 목록의 합), 창 안 좌표 */
+function rect(w,l){var W=w.getBoundingClientRect(),a=[1e9,1e9,-1e9,-1e9];l.forEach(function(e){if(!e.isConnected)return;var r=e.getBoundingClientRect(),s=e.closest('.app-body'),S=s?s.getBoundingClientRect():W;if(!r.width||!r.height)return;var t=Math.max(r.top,S.top),b=Math.min(r.bottom,S.bottom);if(b-t<2)return;a[0]=Math.min(a[0],r.left);a[1]=Math.min(a[1],t);a[2]=Math.max(a[2],r.right);a[3]=Math.max(a[3],b)});
+ if(a[2]<0&&a[0]===1e9)return null;return {l:Math.max(W.left,a[0]-6),t:Math.max(W.top,a[1]-6),r:Math.min(W.right,a[2]+6),b:Math.min(W.bottom,a[3]+6)}}
+function light(jump){if(!hold)return;var w=hold.w,ly=w.querySelector(':scope>.co-ly');if(!ly){ly=document.createElement('div');ly.className='co-ly';ly.setAttribute('aria-hidden','true');ly.innerHTML='<i class="co-h"></i>';w.appendChild(ly)}
+ var h=ly.firstChild,W=w.getBoundingClientRect(),r=rect(w,hold.l);if(!r)return;var big=(r.r-r.l)*(r.b-r.t)>W.width*W.height*.62;h.classList.toggle('off',big);
+ if(jump)h.style.transition='none';h.style.left=r.l-W.left+'px';h.style.top=r.t-W.top+'px';h.style.width=r.r-r.l+'px';h.style.height=r.b-r.t+'px';if(jump){void h.offsetWidth;h.style.transition=''}ly.classList.add('on');
+ bubble(big&&hold.at&&hold.at.isConnected&&rect(w,[hold.at])||r,jump)}
+function bubble(r,jump){var b=CO.b,w=b.offsetWidth,h=b.offsetHeight,cx=(r.l+r.r)/2,cy=(r.t+r.b)/2,vw=document.documentElement.clientWidth,top=innerWidth>960?64:58,best=null,bs=1e9;
+ function cl(v,a,z){return Math.max(a,Math.min(z,v))}
+ var c=[['b',cl(cx-w/2,10,vw-w-10),r.b+13],['t',cl(cx-w/2,10,vw-w-10),r.t-h-13],['r',r.r+13,cl(cy-h/2,top,innerHeight-h-12)],['l',r.l-w-13,cl(cy-h/2,top,innerHeight-h-12)],['n',cl(r.r-w-14,10,vw-w-10),cl(Math.min(r.b,innerHeight)-h-14,top,innerHeight-h-12)]];
+ c.forEach(function(p,i){var x=p[1],y=p[2],s=i*4;if(x<8||x+w>vw-8||y<top||y+h>innerHeight-8)s+=i===4?0:5000;if(i===4)s+=400;if(s<bs){bs=s;best=p}});
+ if(jump)b.style.transition='none';b.dataset.s=best[0];b.style.left=best[1]+scrollX+'px';b.style.top=best[2]+scrollY+'px';
+ b.style.setProperty('--ar',(best[0]==='b'||best[0]==='t'?cl(cx-best[1],18,w-18):cl(cy-best[2],18,h-18))+'px');if(jump){void b.offsetWidth;b.style.transition=''}b.classList.add('on')}
+function say(t,x,o){var b=CO.b,p=b.querySelector('.co-x');b.querySelector('.co-t').textContent=t;if(p.textContent!==x){p.textContent=x;if(!calm.matches&&p.animate)p.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'})}
+ b.querySelector('.co-f span').textContent=o.of?o.i+1+' / '+o.of:'';var P=b.querySelector('[data-co=p]'),N=b.querySelector('[data-co=n]');P.hidden=!o.prev;N.hidden=!o.of;N.textContent=o.next?'다음':'끝내기'}
+function settle(){return new Promise(function(k){var y=-1,n=0,t=0;(function f(){var v=scrollY;n=v===y?n+1:0;y=v;if(n>4||++t>90)k();else requestAnimationFrame(f)})()})}
+/* 자리가 화면 밖이면 한 번만 부드럽게 옮김 */
+async function bring(w,e){var s=e.closest('.app-body'),how=calm.matches?'auto':'smooth';if(s&&s.scrollHeight>s.clientHeight+2){var S=s.getBoundingClientRect(),q=e.getBoundingClientRect();if(q.top<S.top+8||Math.min(q.bottom,q.top+160)>S.bottom-8){s.scrollTo({top:s.scrollTop+q.top-S.top-S.height*.3,behavior:how});await wait(calm.matches?20:420)}}
+ var r=e.getBoundingClientRect(),W=w.getBoundingClientRect(),top=84,room=innerHeight-top-16,y=null;
+ if(W.height<=room){if(W.top<top-20||W.bottom>innerHeight-4)y=W.top-top}else if(r.top<top+40||Math.min(r.bottom,r.top+200)>innerHeight-190)y=Math.min(W.top-top>0?Math.max(W.top-top,r.top-innerHeight*.45):r.top-innerHeight*.4,r.top-top-40);
+ if(y!=null&&Math.abs(y)>6){scrollTo({top:scrollY+y,behavior:how});if(!calm.matches)await settle()}}
+function cursor(e,first,w){var r=hit(e).getBoundingClientRect(),c=CO.cur,x=r.left+Math.min(r.width/2,r.width>260?90:1e3)+scrollX,y=r.top+Math.min(r.height/2,60)+scrollY;
+ if(first){var W=w.getBoundingClientRect();c.style.transition='none';c.style.transform='translate('+(Math.min(x+150,W.right+scrollX-40))+'px,'+(y+110)+'px)';void c.offsetWidth;c.style.transition=''}
+ var d=calm.matches?0:first?620:460;c.style.transitionDuration=d+'ms,200ms';c.classList.add('on');c.style.transform='translate('+x+'px,'+y+'px)';return wait(d+90)}
+function fire(e,v){if(v!=null){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}else e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}))}
+function stop(){run++;window.__bxPlay=0;if(hold){var y=hold.w.querySelector(':scope>.co-ly');if(y)y.classList.remove('on')}hold=null;if(CO){CO.b.classList.remove('on');CO.cur.classList.remove('on')}document.querySelectorAll('.bx tr.play,.fx li.on').forEach(function(t){t.classList.remove('play','on')})}
+/* o: {t 제목, a 누르기 전 말, z 누른 뒤 말, s 누를 자리, q 조용히 되돌릴 단계 수, area 비출 자리, i, of, prev, next, li} */
+async function coach(pn,o){var again=hold&&hold.w===win(pn),w=win(pn);run++;var me=run;mkc();window.__bxPlay=1;delete pn.dataset.bxr;
+ if(hold&&!again)stop(),me=run,window.__bxPlay=1;
+ document.querySelectorAll('.bx tr.play,.fx li.on').forEach(function(t){t.classList.remove('play','on')});o.li.classList.add(o.li.tagName==='TR'?'play':'on');
+ var co=getComputedStyle(pn).getPropertyValue('--c').trim()||'#2f55a4';CO.b.style.setProperty('--co',co);CO.cur.style.setProperty('--co',co);w.style.setProperty('--co',co);
+ CO.b.onclick=function(ev){var k=ev.target.dataset.co;ev.stopPropagation();if(!k)return;if(k==='p')return o.prev();if(k==='n'&&o.next)return o.next();stop();var f=o.li.querySelector('button');if(f)f.focus({preventScroll:true})};
+ var S=o.s||[],i,q,v,e,opt,m=null,ok=true,first=!again||!CO.cur.classList.contains('on'),tgt=null;
+ function parse(x){opt=/\?$/.test(x);if(opt)x=x.slice(0,-1);v=x.split('=>');e=look(w,v[0])}
+ for(i=0;i<Math.min(o.q||0,S.length);i++){parse(S[i]);if(e){fire(e,v[1]);await wait(30);if(me!==run)return}}
+ if(!S.length){e=look(w,o.area);if(e){await bring(w,e);if(me!==run)return;CO.cur.classList.remove('on');hold={w:w,l:[e],at:e};say(o.t,o.z,o);light(!again)}else ok=false}
+ for(;i<S.length;i++){parse(S[i]);if(!e){if(opt)continue;ok=false;break}
+  await bring(w,hit(e));if(me!==run)return;e=look(w,v[0])||e;tgt=hit(e);hold={w:w,l:[tgt],at:tgt};say(o.t,o.a,o);light(!again&&first);if(first&&!calm.matches)await wait(again?80:260);if(me!==run)return;
+  await cursor(e,first,w);first=false;if(me!==run)return;
+  if(!calm.matches){CO.cur.classList.remove('tap');void CO.cur.offsetWidth;CO.cur.classList.add('tap');await wait(170);if(me!==run)return}
+  e=look(w,v[0])||e;m=snap(w);
+  if(v[1]!=null&&e.tagName==='INPUT'&&e.type!=='checkbox'&&!calm.matches){for(var c=1;c<=v[1].length;c++){e=look(w,v[0])||e;e.value=v[1].slice(0,c);e.dispatchEvent(new Event('input',{bubbles:true}));await wait(45);if(me!==run)return}e=look(w,v[0])||e;e.dispatchEvent(new Event('change',{bubbles:true}))}else fire(e,v[1]);
+  await wait(0);if(me!==run)return;soft(diff(w,m));await wait(calm.matches?0:i<S.length-1?300:420);if(me!==run)return}
+ if(S.length&&ok&&m){var d=diff(w,m),oth=d.filter(function(x){return !(tgt&&tgt.isConnected&&tgt.contains(x))});if(o.res){var rr=look(w,o.res);if(rr)oth=[rr]}if(oth.length)d=oth;if(d.length){await bring(w,d[0]);if(me!==run)return;hold={w:w,l:d,at:tgt&&tgt.isConnected?tgt:d[0]}}
+  say(o.t,o.z,o);light();var bb=CO.b.getBoundingClientRect(),pt=CO.cur.getBoundingClientRect();if(pt.left<bb.right+8&&pt.right>bb.left-8&&pt.top<bb.bottom+8&&pt.bottom>bb.top-8)CO.cur.classList.remove('on')}
+ if(!ok){hold={w:w,l:[w],at:w};say(o.t,'지금 화면에는 이 자리가 없습니다. 새로고침하면 처음 상태에서 볼 수 있습니다.',o);light(true)}
+ o.li.classList.toggle('seen',ok);pn.dataset.bxr=ok?'ok':'miss';var nx=CO.b.querySelector(o.of?'[data-co=n]':'[data-co=x]');nx.focus({preventScroll:true})}
+document.addEventListener('pointerdown',function(e){if(hold&&e.isTrusted&&!e.target.closest('.co-b,.fx-go,.fx-st,.bx button'))stop()},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&hold)stop()});
+var tick=0;function follow(){if(hold&&!tick)tick=requestAnimationFrame(function(){tick=0;light(true)})}
+document.addEventListener('scroll',function(e){if(e.target!==document)follow()},true);addEventListener('resize',follow);
+/* 조용히 되돌리는 앞 단계 수 */
+var Q={'exem:dash':[1],'exem:mon':[0,1,2],'exem:e2e':[1],'exem:ses':[1,1,1],'exem:agent':[3,3,2],'cmp:overview':[1,1],'cmp:inv':[1,1],'ai-assistant:1':[2,2,1],'inc:app':[3,3,2],'inc:spec':[2,2],'strategy:0':[1,1],'strategy:1':[1],'ax:0':[2,1,1],'ax:2':[0,1,4],'qa:flow':[1],'qa:result':[3,1,1],'qa:sheet':[0,1]};
+function play(pn,row,tr){var k=pn.dataset.p,n=B[k].indexOf(row);coach(pn,{t:row[0],a:row[0],z:row[1]+(row[2]?'. '+row[2]:'')+'.',s:row[3],q:(Q[k]||[])[n]||0,li:tr})}
+window.__bxQ=Q;window.__coach=coach;
+window.__bxRows=B;window.__coStop=stop;
 function sync(){document.querySelectorAll('.bx').forEach(function(x){var w=win(x.parentNode),on=!!w&&getComputedStyle(w).display!=='none';x.hidden=!on;x.parentNode.classList.toggle('has-bx',on)})}
 document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var rows=B[pn.dataset.p],w=win(pn);if(!rows||!w)return;
  var d=document.createElement('div');d.className='bx';
@@ -1871,6 +1918,38 @@ var F={
  ['애매한 것은 따로 모으기','정책에 없는 표현은 「보류」로 두면 결정표에 모입니다.','[data-qv="보류"]',2]]
 };
 var L=['A','B','C'];
+/* 누른 뒤 비출 자리. 비어 있으면 달라진 조각을 찾아 비춤 */
+var R={'exem:dash':['.ex-dash','.ex-dash','.ex-shp'],'exem:mon':['','.ex-il','.hxs'],'exem:biz':['.bm-stage','.bm-svg','.bm-toast,.bm-tst,.bm-deny'],'exem:e2e':['.e2-body','.e2-body','.e2-path .e2-c'],'exem:rum':['.rm-det','.rm-rows','.rm-rank'],'exem:ses':['','.rs-out','.rs-out'],'exem:agent':['.ex-ag','','.ex-cf'],'cmp:overview':['.cm-path','.cm-groups',''],'cmp:inv':['.cm-map','.cm-pn','.cm-pn'],'cmp:account':['.cm-lflow','.cm-lflow',''],'ai-assistant:0':['.msgs .msg:last-child','.msgs .msg:last-child','.msgs .msg:last-child'],'ai-assistant:1':['.x-pane','',''],'ai-assistant:2':['.x-st:nth-child(1)','.x-st:nth-child(2)','.x-st:nth-child(3)'],'ai-assistant:3':['','.x-ans','.x-ans'],'inc:app':['.cs-tbl','.x-md','.cs-tbl'],'inc:spec':['.sd-fn.on','.sp-desc','.sp-desc'],'strategy:0':['.x-tblw','.x-tblw',''],'strategy:1':['.x-dmet','.x-dmet',''],'strategy:2':['.x-pc:nth-child(2)','',''],'ax:0':['.pdocs','.prules',''],'ax:1':['.hout','.hr2','.hout'],'ax:2':['.pt:nth-child(1)','.pt:nth-child(2)','.pmerge'],'qa:flow':['.qa-steps','.qa-card','.qa-card'],'qa:run':['.qa-grps','.qa-grps','.qa-card'],'qa:result':['','.qa-ds',''],'qa:sheet':['.qa-pane','.qa-pane','.qa-pane']};
+/* 코치마크 말: 기능마다 [누르기 전, 누른 뒤] */
+var C={
+'exem:dash':[['기간을 「11/14 하루」로 바꿉니다.','위젯 5개가 11월 14일 하루 값으로 바뀌었습니다. 값을 직접 지정한 「전체 알람 수」는 그대로입니다.'],['서버를 db-web-02로 바꿉니다.','서버를 하나만 바꿨는데 위젯 5개가 모두 db-web-02 값으로 바뀌었습니다.'],['「공유」를 누릅니다.','지금 보는 서버와 기간이 링크에 들어 있습니다. 받는 사람은 같은 화면을 봅니다.']],
+'exem:mon':[['맨 위 알람에서 「바로 열기」를 누릅니다.','목록은 그대로 있고, 오른쪽에 그 DB의 알람과 지표, 로그가 열렸습니다.'],['「주의」를 누릅니다.','목록에 주의 상태인 DB 3개만 남았습니다.'],['목록에서 Oracle을 끕니다.','맵과 목록에서 Oracle만 빠졌습니다.']],
+'exem:biz':[['pay-db를 눌러 연결을 끊습니다.','맵, 목록, 상세에 모두 blocked로 표시됩니다. 어느 화면에서 봐도 같은 상태입니다.'],['연결선 지표를 「SQL 수행 수」로 바꿉니다.','DB로 가는 선에 SQL 수행 수가 나옵니다. SQL이 없는 선은 「해당 없음」입니다.'],['상세 권한을 끄고 대상을 누릅니다.','「권한이 없습니다」만 보이고, 상세 정보는 나오지 않습니다.']],
+'exem:e2e':[['WAS 구간 /api/order를 누릅니다.','위쪽 경로는 그대로 두고, 아래에 이 구간에서 걸린 시간이 나왔습니다.'],['점선으로 표시된 pay-db를 누릅니다.','다른 제품이 수집한 구간이라, 그 제품 화면으로 가는 버튼이 나왔습니다.'],['「모바일 앱」을 누릅니다.','맨 앞 구간이 모바일 앱에서 들어온 값으로 바뀌었습니다.']],
+'exem:rum':[['두 번째로 느린 admin-portal을 누릅니다.','오른쪽에 admin-portal이 어디서 시간을 썼는지 나왔습니다.'],['order-web을 누릅니다.','캐싱부터 렌더링까지 구간마다 걸린 시간이 나왔습니다. 막대가 긴 곳이 느린 곳입니다.'],['「내부 업무」를 끕니다.','내부 업무 애플리케이션이 빠지고 순위를 다시 매겼습니다.']],
+'exem:ses':[['',''],['「성능 이벤트」를 끕니다.','사용자 이벤트와 브라우저 오류만 남았습니다.'],['「흐름」을 누릅니다.','같은 이벤트를 일어난 순서대로 이어서 보여 줍니다.']],
+'exem:agent':[['플랫폼에서 「DB」를 누릅니다.','DB 에이전트만 남았습니다.'],['오류 상태인 pg-agent를 누릅니다.','상태가 언제 왜 바뀌었는지 오른쪽에 나왔습니다. 패치 결과와 로그도 여기서 봅니다.'],['대상을 고르고 「패치」를 누릅니다.','패치하기 전에 대상의 지금 상태와 실패할 수 있는 대상을 먼저 알려 줍니다.']],
+'cmp:overview':[['AWS로 바꿉니다.','AWS에는 리전이 있어서 리전을 고르는 단계가 생겼습니다. 보는 순서는 같습니다.'],['「위험」을 누릅니다.','자원마다 위험한 개수만 남아, 어디부터 볼지 바로 보입니다.'],['','']],
+'cmp:inv':[['「미분류」를 누릅니다.','업무 라벨이 없는 자원만 모였습니다. 라벨이 없어도 빠뜨리지 않습니다.'],['billing-batch를 누릅니다.','관계도는 그대로이고, 오른쪽에 billing-batch와 연결된 자원이 나왔습니다.'],['클러스터 B의 billing-api를 누릅니다.','이름은 같지만 클러스터 B의 자원만 나왔습니다.']],
+'cmp:account':[['「두 제품 모두 계정 없음」을 고릅니다.','처음 오는 사용자에게 필요한 가입 단계로 바뀌었습니다.'],['「두 제품에 계정, 연결 전」을 골라 다음으로 갑니다.','이메일로 상대 제품의 계정을 찾았습니다. 본인 확인은 이번 한 번만 합니다.'],['','']],
+'ai-assistant:0':[['지난주 CPU 사용률을 물어봅니다.','채팅에서 바로 답이 나왔습니다.'],['VM을 한꺼번에 지워 달라고 합니다.','AI가 지우지 않고 목록을 열었습니다. 지울 대상은 사용자가 고릅니다.'],['주간 리포트를 만들어 달라고 합니다.','대시보드와 요일, 시각을 채운 초안이 나왔습니다. 저장은 사용자가 합니다.']],
+'ai-assistant:1':[['기준이 될 자원을 고릅니다.','위젯 4개를 추천한 이유와 함께 보여 줍니다.'],['받는 사람만 고르고 저장합니다.','나머지 값은 AI가 채워 둔 그대로 저장됐습니다.'],['받는 사람을 비워 두고 저장합니다.','받는 사람을 고르라고 알려 주고, 저장하지 않습니다.']],
+'ai-assistant:2':[['만든 지 5일 된 VM을 고릅니다.','첫 단계에서 보류로 끝났습니다. 다음 단계는 보지 않습니다.'],['오래 꺼진 VM을 고릅니다.','두 번째 단계에서 장기 미사용으로 정해졌습니다.'],['네트워크를 쓰는 VM을 고릅니다.','CPU는 낮지만 네트워크를 쓰고 있어, 확정하지 않고 「의심」으로 남겼습니다.']],
+'ai-assistant:3':[['',''],['답을 못 찾은 이유를 되묻습니다.','원인을 설명했습니다. 채점표에도 기록됐습니다.'],['「왜?」라고만 되묻습니다.','다시 「정보 없음」이 나왔습니다. 짧게 물으면 막힌다는 것을 찾았습니다.']],
+'inc:app':[['「기한 초과」를 누릅니다.','기한을 넘긴 장애 5건만 남았습니다.'],['「인시던트 등록」을 누릅니다.','심각도와 실제 발생 시각을 넣으면, 처리 기한을 등록하기 전에 보여 줍니다.'],['「전체 조회」를 누릅니다.','처리가 끝난 장애까지 표로 나왔습니다.']],
+'inc:spec':[['화면 위 번호 5를 누릅니다.','오른쪽에 「처리 완료」 버튼의 기능 설명이 표시됐습니다.'],['「규칙」을 누릅니다.','이 화면이 지키는 규칙만 모였습니다.'],['「기능 정의서」를 누릅니다.','화면 세 장에 쓰인 기능이 ID와 함께 한 목록으로 나왔습니다.']],
+'strategy:0':[['고객을 「금융」으로 바꿉니다.','금융에 해당하지 않는 의무는 흐려지고 「해당 없음」이 됐습니다.'],['「없음」을 누릅니다.','지금 제품에 없는 기능만 또렷하게 남았습니다.'],['','']],
+'strategy:1':[['「등급 운영과 증빙」을 누릅니다.','세 기준이 모두 높아 중심 방향으로 정했습니다.'],['후순위인 「범용 통합 콘솔」을 누릅니다.','어느 기준이 낮아서 미뤘는지 보입니다.'],['','']],
+'strategy:2':[['1단계 조건을 채웁니다.','조건을 채워 2단계가 열렸습니다. 3단계는 아직 잠겨 있습니다.'],['',''],['','']],
+'ax:0':[['조회 건수 상한을 5천 건으로 바꿉니다.','규칙 한 곳만 바꿨는데 이 번호를 쓰는 기획서가 함께 바뀌었습니다.'],['기획서에 적힌 규칙 번호를 누릅니다.','오른쪽에 어떤 규칙인지, 왼쪽에 어느 기획서가 함께 쓰는지 표시됐습니다.'],['「검토 요청」을 누릅니다.','없는 번호를 적은 기획서를 찾아 알려 줍니다.']],
+'ax:1':[['「알림 보관과 알림 내역 조회 기간이 다름」을 누릅니다.','보관 기간은 사람이 정해야 해서 AI는 의견만 붙였습니다.'],['「지난 회의에서 정한 권한을 바꿔야 맞음」을 누릅니다.','확정된 결정을 뒤집어야 해서 사람에게 넘어왔습니다.'],['항목을 열고 안을 하나 고릅니다.','「확정」으로 바뀌고, 고른 내용이 규칙에 더해집니다.']],
+'ax:2':[['사용 안내에서 바뀐 기능을 찾습니다.','찾아서 끝까지 해 봤고, 첫 번째 기준을 통과했습니다.'],['비활성 사유를 지운 기획서로 다시 해 봅니다.','사유가 없어서 실패했습니다. 옆에서 바로 고칠 수 있습니다.'],['세 가지를 모두 통과하고 「반영」을 누릅니다.','반영됐습니다. 하나라도 실패하면 이 버튼은 눌리지 않습니다.']],
+'qa:flow':[['기획서가 없는 메뉴라고 고릅니다.','「기획서 작성」 단계가 새로 생겼습니다.'],['「수집 · 검사」 단계를 누릅니다.','누가 하고, 무엇이 나오고, 언제 끝나는지 나왔습니다.'],['「검증」에서 기준 네 가지를 채웁니다.','기준을 모두 채워 다음 단계로 갈 수 있습니다.']],
+'qa:run':[['「권한」을 누릅니다.','권한을 보는 검사에 색이 들어왔습니다.'],['「검사 실행」을 누릅니다.','묶음마다 차례로 검사가 돌아갑니다.'],['「API · 데이터」를 누릅니다.','이 검사가 무엇을 보고 무엇을 남기는지 나왔습니다.']],
+'qa:result':[['「개선 제안」에서 공통 정책을 어긴 경우를 고릅니다.','개선 제안이 아니라 결함으로 옮겼습니다.'],['고친 결함을 다시 확인했는데 실패했습니다.','「재발」로 바뀌었습니다. 다시 고칠 때까지 닫히지 않습니다.'],['「결정 필요」에서 추천대로 정합니다.','기준에 먼저 반영하는 단계로 넘어갔습니다.']],
+'qa:sheet':[['분홍색 줄을 누릅니다.','왜 걸렸는지 오른쪽에 나왔습니다.'],['「수정」을 고르고 문구를 고칩니다.','고친 문구를 바로 다시 점검했고, 아직 틀린 용어가 남았다고 알려 줍니다.'],['정책에 없는 표현은 「보류」를 누릅니다.','결정표로 넘어갔습니다. 팀이 함께 정합니다.']]
+};
+
 function win(pn){return pn.querySelector('.pr-win')}
 function shown(e){if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
 function spot(pn,q){var w=win(pn),l=w?w.querySelectorAll(q):[],i;for(i=0;i<l.length;i++)if(shown(l[i]))return l[i];return null}
@@ -1901,14 +1980,16 @@ var O={'cmp:inv':[1],'cmp:account':[0,1],'ai-assistant:0':[1],'ai-assistant:1':[
 window.__fxOf=function(pn,e,i){var f=F[pn.dataset.p],best=null,bs=1e12,o=O[pn.dataset.p];if(f&&o&&o[i]!=null&&win(pn)&&win(pn).contains(e))return L[o[i]]+' '+f[o[i]+2][0];if(!f||!win(pn)||!win(pn).contains(e))return null;for(var j=0;j<3;j++){var s=spot(pn,f[j+2][2]);if(s&&(s.contains(e)||e.contains(s))){var r=s.getBoundingClientRect(),z=r.width*r.height;if(z<bs){bs=z;best=L[j]+' '+f[j+2][0]}}}return best};
 document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var f=F[pn.dataset.p];if(!f)return;
  var d=mk('section','fx'),h=mk('p','fx-who'),ol=mk('ul','fx-l');d.setAttribute('aria-label','제공한 기능');h.appendChild(mk('b','',f[0]));h.appendChild(mk('span','',f[1]));d.appendChild(h);
+ function go(j){var x=f[j+2],k=pn.dataset.p,n=typeof x[3]==='number',say=C[k][j];
+  window.__coach(pn,{t:L[j]+' '+x[0],a:say[0],z:say[1]||x[1],s:n?window.__bxRows[k][x[3]][3]:x[3]||[],q:n?(window.__bxQ[k]||[])[x[3]]||0:0,area:x[2],res:(R[k]||[])[j]||'',i:j,of:3,prev:j?function(){go(j-1)}:null,next:j<2?function(){go(j+1)}:null,li:ol.children[j]})}
+ var st=mk('button','fx-st','A부터 따라가 보기');st.type='button';st.addEventListener('click',function(ev){ev.stopPropagation();go(0)});h.appendChild(st);
  f.slice(2).forEach(function(x,j){var li=mk('li'),t=mk('p','fx-n'),b=mk('button','fx-go',x[3]===null?'자리 보기':'화면에서 보기');t.appendChild(mk('i','',L[j]));t.appendChild(mk('b','',x[0]));li.appendChild(t);li.appendChild(mk('p','fx-d',x[1]));b.type='button';b.setAttribute('aria-label',x[0]+' '+b.textContent);li.appendChild(b);
   li.addEventListener('mouseenter',function(){area(pn,j)});li.addEventListener('mouseleave',function(){area(pn,null)});b.addEventListener('focus',function(){area(pn,j)});b.addEventListener('blur',function(){area(pn,null)});
-  b.addEventListener('click',function(ev){ev.stopPropagation();area(pn,null);d.querySelectorAll('li.on').forEach(function(o){o.classList.remove('on')});li.classList.add('on');
-   var rows=window.__bxRows[pn.dataset.p],row=typeof x[3]==='number'?rows[x[3]].slice():[x[0],x[1],'',x[3]||[]];row[4]=L[j]+' '+x[0];row[5]=x[3]===null?x[2]:null;window.__bxRun(pn,row,li)});
+  b.addEventListener('click',function(ev){ev.stopPropagation();area(pn,null);go(j)});
   ol.appendChild(li)});
  d.appendChild(ol);var rk=pn.querySelector(':scope>.rk'),ru=rk&&rk.querySelector('.rk-a p');
  if(ru){var rp=mk('p','fx-r');rp.appendChild(mk('b','','이렇게 정했습니다'));rp.appendChild(mk('span','',ru.textContent));d.appendChild(rp)}
  if(rk){rk.insertAdjacentElement('beforebegin',d);rk.hidden=true}else pn.insertBefore(d,pn.firstChild);pn.classList.add('has-fx');if(parseFloat(getComputedStyle(pn).paddingLeft)<8)pn.classList.add('fx-p');var ph=pn.querySelector(':scope>.p-hd');if(ph&&!ph.textContent.trim())ph.style.display='none'});
 function all(){document.querySelectorAll('.frame .panel.has-fx').forEach(function(pn){var on=shown(win(pn));pn.classList.toggle('fx-off',!on);if(on){var r=pn.getBoundingClientRect();if(r.bottom>-200&&r.top<innerHeight+200)pins(pn)}})}
-all();setInterval(all,250);addEventListener('resize',all)
+all();setInterval(all,250);addEventListener('resize',all);var tk=0;document.addEventListener('scroll',function(e){if(e.target!==document&&!tk)tk=requestAnimationFrame(function(){tk=0;all()})},true)
 })();
