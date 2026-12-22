@@ -1731,7 +1731,7 @@ var B={
  ['「반영」을 누름','반영됨으로 바뀜','하나라도 통과하지 못했으면 눌리지 않음',['[data-fx]?','[data-do=guide]','[data-do=reason]','[data-do=name]','[data-mg]:enabled?']]],
 'ax:3':[
  ['「화면 목적」을 채움','「빠진 칸」이 없어지고 「AI에 시키기」가 열림','필수 칸이 하나라도 비면 눌리지 않음',['[data-rst]?','[data-f=goal].miss [data-ex]']],
- ['모르는 「누가」를 비워 둠','지시문에 (미확정)으로 적힘','AI가 담당자를 지어 넣지 않음',['[data-f=who] input:placeholder-shown?','[data-ex=who]']],
+ ['모르는 「누가」를 비워 둠','지시문에 (미확정)으로 적힘','AI가 담당자를 지어 넣지 않음',['[data-f=who]:has(input:placeholder-shown) [data-ex]?','[data-ex=who]']],
  ['「AI에 시키기」를 누름','화면 설계서 초안을 받음','(미확정)은 미결 모아보기에 올라감',['[data-f=goal].miss [data-ex]?','[data-send]:enabled']]],
 'qa:flow':[
  ['「없음 (선개발)」으로 바꿈','「기획서 작성」 단계가 끼어듦','기획서가 생기기 전에는 동작을 검사하지 않음',['[data-qh="1"]','[data-qh="0"]']],
@@ -1766,7 +1766,7 @@ function soft(l){if(calm.matches||l.length>900)return;l.forEach(function(e){if(e
 document.addEventListener('click',function(e){var w=e.isTrusted&&e.target.closest&&e.target.closest('.pr-win');if(!w||calm.matches)return;var m=snap(w);setTimeout(function(){if(w.isConnected)soft(diff(w,m))},0)},true);
 function mkc(){if(CO)return;function n(c){var e=document.createElement('div');e.className=c;document.body.appendChild(e);return e}
  CO={cur:n('co-cur'),b:n('co-b')};CO.cur.innerHTML='<svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 2v18.2l4.7-4.4 3 7.3 3.6-1.5-3-7.1h6.5z" fill="#151a22" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
- CO.b.setAttribute('role','dialog');CO.b.setAttribute('aria-label','기능 안내');CO.b.innerHTML='<i class="co-ar"></i><p class="co-t"></p><div class="co-r"><em class="co-k"></em><p class="co-x" role="status"></p></div><div class="co-r co-w"><em class="co-k">목적</em><p class="co-y"></p></div><button type="button" class="co-go" data-co="g">직접 눌러서 보여 주기</button><div class="co-f"><span></span><button type="button" data-co="x">닫기</button><button type="button" data-co="p">이전</button><button type="button" data-co="n">다음</button></div>'}
+ CO.b.setAttribute('role','dialog');CO.b.setAttribute('aria-label','기능 안내');CO.b.innerHTML='<i class="co-ar"></i><p class="co-t"></p><div class="co-d" role="status"></div><button type="button" class="co-go" data-co="g">대신 눌러 주기</button><div class="co-f"><span></span><button type="button" data-co="x">닫기</button><button type="button" data-co="p">이전</button><button type="button" data-co="n">다음</button></div>'}
 /* 비출 자리(rect 목록의 합), 창 안 좌표 */
 function rect(w,l){var W=w.getBoundingClientRect(),a=[1e9,1e9,-1e9,-1e9];l.forEach(function(e){if(!e.isConnected)return;var r=e.getBoundingClientRect(),s=e.closest('.app-body'),S=s?s.getBoundingClientRect():W;if(!r.width||!r.height)return;var t=Math.max(r.top,S.top),b=Math.min(r.bottom,S.bottom);if(b-t<2)return;a[0]=Math.min(a[0],r.left);a[1]=Math.min(a[1],t);a[2]=Math.max(a[2],r.right);a[3]=Math.max(a[3],b)});
  if(a[2]<0&&a[0]===1e9)return null;return {l:Math.max(W.left,a[0]-6),t:Math.max(W.top,a[1]-6),r:Math.min(W.right,a[2]+6),b:Math.min(W.bottom,a[3]+6)}}
@@ -1780,9 +1780,13 @@ function bubble(r,jump){var b=CO.b,w=b.offsetWidth,h=b.offsetHeight,cx=(r.l+r.r)
  c.forEach(function(p,i){var x=p[1],y=p[2],s=i*4;if(x<8||x+w>vw-8||y<top||y+h>innerHeight-8)s+=i===4?0:5000;if(i===4)s+=400;if(s<bs){bs=s;best=p}});
  if(jump)b.style.transition='none';b.dataset.s=best[0];b.style.left=best[1]+scrollX+'px';b.style.top=best[2]+scrollY+'px';
  b.style.setProperty('--ar',(best[0]==='b'||best[0]==='t'?cl(cx-best[1],18,w-18):cl(cy-best[2],18,h-18))+'px');if(jump){void b.offsetWidth;b.style.transition=''}b.classList.add('on')}
-/* 기능 설명이면 「기능 / 목적」, 눌러 보는 중이면 「동작 / 목적」 두 줄. 동작 정리 표에서 열면 한 줄 */
-function say(t,x,o,intro){var b=CO.b,p=b.querySelector('.co-x');b.classList.toggle('plain',!o.why);b.querySelector('.co-k').textContent=intro?'기능':'동작';b.querySelector('.co-y').textContent=o.why?o.why[1]:'';b.querySelector('.co-go').hidden=!intro||!o.s;b.querySelector('.co-t').textContent=t;if(p.textContent!==x){p.textContent=x;if(!calm.matches&&p.animate)p.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'})}
- b.querySelector('.co-f span').textContent=o.of?o.i+1+' / '+o.of:'';var P=b.querySelector('[data-co=p]'),N=b.querySelector('[data-co=n]');P.hidden=!o.prev;N.hidden=!o.of;N.textContent=o.next?'다음':'끝내기'}
+/* 말풍선 채우기. rows: [이름, 글 | 차례 목록, 지금 몇 번째, 강조] */
+function fill(t,rows,o,go){var b=CO.b,d=b.querySelector('.co-d'),k=JSON.stringify([t,rows]);b.classList.toggle('plain',!o.of);b.querySelector('.co-t').textContent=t;
+ if(d.dataset.k!==k){d.dataset.k=k;d.innerHTML='';rows.forEach(function(r){if(!r[1]||!r[1].length)return;var w=document.createElement('div'),e=document.createElement('em'),x;w.className='co-r'+(r[3]?' co-w':'');e.className='co-k';e.textContent=r[0];w.appendChild(e);
+  if(typeof r[1]==='string'){x=document.createElement('p');x.textContent=r[1]}else{x=document.createElement('ol');if(r[1].length<2)x.className='co-one';r[1].forEach(function(q,i){var l=document.createElement('li');l.textContent=q;if(r[2]!=null)l.className=i<r[2]?'did':i===r[2]?'cur':'';x.appendChild(l)})}
+  w.appendChild(x);d.appendChild(w)});if(!calm.matches&&d.animate)d.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'})}
+ b.querySelector('.co-go').hidden=!go;b.querySelector('.co-f span').textContent=o.of?o.i+1+' / '+o.of:'';var P=b.querySelector('[data-co=p]'),N=b.querySelector('[data-co=n]');P.hidden=!o.prev;N.hidden=!o.of;N.textContent=o.nl||(o.next?'다음':'끝내기')}
+function say(t,x,o,ph,i){if(!o.how)return fill(t,[['',x]],o);if(ph==='z')return fill(t,[['결과',x,null,true],['정한 것',o.rule]],o);fill(t,[['사용법',o.how,o.nth||0,true]],o,ph==='try')}
 function settle(){return new Promise(function(k){var y=-1,n=0,t=0;(function f(){var v=scrollY;n=v===y?n+1:0;y=v;if(n>4||++t>90)k();else requestAnimationFrame(f)})()})}
 /* 자리가 화면 밖이면 한 번만 부드럽게 옮김 */
 async function bring(w,e){var s=e.closest('.app-body'),how=calm.matches?'auto':'smooth';if(s&&s.scrollHeight>s.clientHeight+2){var S=s.getBoundingClientRect(),q=e.getBoundingClientRect();if(q.top<S.top+8||Math.min(q.bottom,q.top+160)>S.bottom-8){s.scrollTo({top:s.scrollTop+q.top-S.top-S.height*.3,behavior:how});await wait(calm.matches?20:420)}}
@@ -1793,47 +1797,70 @@ function cursor(e,first,w){var r=hit(e).getBoundingClientRect(),c=CO.cur,x=r.lef
  if(first){var W=w.getBoundingClientRect();c.style.transition='none';c.style.transform='translate('+(Math.min(x+150,W.right+scrollX-40))+'px,'+(y+110)+'px)';void c.offsetWidth;c.style.transition=''}
  var d=calm.matches?0:first?620:460;c.style.transitionDuration=d+'ms,200ms';c.classList.add('on');c.style.transform='translate('+x+'px,'+y+'px)';return wait(d+90)}
 function fire(e,v){if(v!=null){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}else e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}))}
-function stop(){run++;window.__bxPlay=0;if(hold){var y=hold.w.querySelector(':scope>.co-ly');if(y)y.classList.remove('on')}hold=null;if(CO){CO.b.classList.remove('on');CO.cur.classList.remove('on')}document.querySelectorAll('.bx tr.play,.fx li.on').forEach(function(t){t.classList.remove('play','on')})}
-function wire(pn,o){CO.b.onclick=function(ev){var k=ev.target.dataset.co;ev.stopPropagation();if(!k)return;if(k==='g')return coach(pn,o);if(k==='p')return o.prev();if(k==='n'&&o.next)return o.next();if(k==='x')window.__coMute=true;stop();var f=o.li.querySelector('button');if(f)f.focus({preventScroll:true})}}
-/* 기능 자리를 비추고 무엇을 왜 넣었는지 말함. auto면 화면을 옮기거나 초점을 가져가지 않음 */
-async function show(pn,o,auto){var w=win(pn),again=hold&&hold.w===w,i,v,e;if(hold&&!again)stop();run++;var me=run;mkc();window.__bxPlay=1;delete pn.dataset.bxr;
- document.querySelectorAll('.bx tr.play,.fx li.on').forEach(function(t){t.classList.remove('play','on')});o.li.classList.add('on');
- var co=getComputedStyle(pn).getPropertyValue('--c').trim()||'#2f55a4';CO.b.style.setProperty('--co',co);CO.cur.style.setProperty('--co',co);w.style.setProperty('--co',co);wire(pn,o);CO.cur.classList.remove('on');
- e=look(w,o.area);
- if(!e)for(i=0;i<(o.s||[]).length&&!e;i++){v=o.s[i].replace(/\?$/,'').split('=>');var g=look(w,v[0]);if(g){fire(g,v[1]);await wait(30);if(me!==run)return}e=look(w,o.area)}
- if(e&&!auto){await bring(w,e);if(me!==run)return;e=look(w,o.area)||e}
- hold={w:w,l:[e||w],at:e||w,auto:auto};say(o.t,o.why[0],o,true);light(!again);w.querySelector(':scope>.co-ly').classList.toggle('bare',!!auto);
- pn.dataset.bxr=e?'ok':'miss';if(!auto)CO.b.querySelector('[data-co=n]').focus({preventScroll:true})}
+function stop(){run++;expect=null;window.__bxPlay=0;if(hold){var y=hold.w.querySelector(':scope>.co-ly');if(y)y.classList.remove('on')}hold=null;if(CO){CO.b.classList.remove('on');CO.cur.classList.remove('on')}document.querySelectorAll('.bx tr.play,.fx li.on').forEach(function(t){t.classList.remove('play','on')})}
+function wire(pn,o){CO.b.onclick=function(ev){var k=ev.target.dataset.co;ev.stopPropagation();if(!k)return;if(k==='g'){o.from=expect?expect.i:o.q||0;return coach(pn,o)}if(k==='p')return o.prev();if(k==='n'&&o.next)return o.next();if(k==='x')window.__coMute=true;stop();var f=o.li&&o.li.querySelector('button');if(f)f.focus({preventScroll:true})}}
+function prep(pn,o){var w=win(pn),again=hold&&hold.w===w;if(hold&&!again)stop();run++;expect=null;mkc();window.__bxPlay=1;delete pn.dataset.bxr;
+ document.querySelectorAll('.bx tr.play,.fx li.on').forEach(function(t){t.classList.remove('play','on')});if(o.li)o.li.classList.add('on');
+ var co=getComputedStyle(pn).getPropertyValue('--c').trim()||'#2f55a4';[CO.b,CO.cur,w].forEach(function(e){e.style.setProperty('--co',co)});wire(pn,o);CO.cur.classList.remove('on');return again}
+function mode(w,c){var y=w.querySelector(':scope>.co-ly');if(y){y.classList.toggle('bare',c==='bare');y.classList.toggle('try',c==='try')}}
+/* 말풍선이 비춘 자리를 많이 가리면 자리를 위로 올려 아래에 놓음 */
+async function clear(){var r=hold&&rect(hold.w,hold.l),b=CO.b,x=parseFloat(b.style.left)-scrollX,y=parseFloat(b.style.top)-scrollY,bw=b.offsetWidth,h=b.offsetHeight,me=run;if(!r)return;
+ var o=Math.max(0,Math.min(x+bw,r.r)-Math.max(x,r.l))*Math.max(0,Math.min(y+h,r.b)-Math.max(y,r.t));if(o<(r.r-r.l)*(r.b-r.t)*.3||r.b-r.t+h+110>innerHeight)return;
+ scrollBy({top:r.t-78,behavior:calm.matches?'auto':'smooth'});if(!calm.matches)await settle();if(me===run&&hold)light()}
+function next(){CO.b.querySelector('[data-co=n]').focus({preventScroll:true})}
+/* 설명하는 장: 자리를 비추고 rows를 말함. auto면 화면을 옮기거나 초점을 가져가지 않음 */
+async function show(pn,o,auto){var again=prep(pn,o),me=run,w=win(pn),i,v,g,e=look(w,o.area);
+ if(!e)for(i=0;i<(o.s||[]).length&&!e;i++){v=o.s[i].replace(/\?$/,'').split('=>');g=look(w,v[0]);if(g){fire(g,v[1]);await wait(30);if(me!==run)return}e=look(w,o.area)}
+ if(e&&!auto){await bring(w,o.whole?w:e);if(me!==run)return;e=look(w,o.area)||e}
+ hold={w:w,l:[e||w],at:e||w,auto:auto};fill(o.t,o.rows,o);light(!again);mode(w,auto?'bare':'');if(!auto){await clear();if(me!==run)return}pn.dataset.bxr=e?'ok':'miss';if(!auto)next()}
+/* 따라 하는 장: 누를 자리를 비추고, 보는 사람이 직접 누르면 다음 차례로 넘어감 */
+var expect=null;
+async function follow1(pn,o){var again=prep(pn,o),me=run,w=win(pn),S=o.s,i,v,e,opt,x,m,tgt;
+ function parse(q){opt=/\?$/.test(q);if(opt)q=q.slice(0,-1);v=q.split('=>');e=look(w,v[0])}
+ for(i=0;i<Math.min(o.q||0,S.length);i++){parse(S[i]);if(e){fire(e,v[1]);await wait(30);if(me!==run)return}}
+ o.nth=-1;for(;i<S.length;i++){parse(S[i]);if(!e){if(opt)continue;return miss(pn,o,w)}o.nth++;
+  await bring(w,hit(e));if(me!==run)return;e=look(w,v[0])||e;tgt=hit(e);hold={w:w,l:[tgt],at:tgt,tr:v[0]};say(o.t,'',o,'try',i);light(!again&&!m);mode(w,'try');pn.dataset.bxr='wait';
+  x=await new Promise(function(k){expect={i:i,q:v[0],v:v[1],w:w,e:e,go:k}});if(me!==run)return;m=x;delete pn.dataset.bxr;
+  if(v[1]!=null&&e.tagName==='INPUT'){o.from=i;return coach(pn,o)}
+  await wait(i<S.length-1?160:calm.matches?0:300);if(me!==run)return}
+ if(!m)return miss(pn,o,w);await done(pn,o,w,m,tgt,me)}
+function miss(pn,o,w){hold={w:w,l:[w],at:w};mode(w,'');var h=o.how;o.how=null;say(o.t,'지금 화면에는 이 자리가 없습니다. 새로고침하면 처음 상태에서 볼 수 있습니다.',o);o.how=h;light(true);if(o.li)o.li.classList.remove('seen');pn.dataset.bxr='miss';if(o.of)next()}
+/* 누른 뒤: 바뀐 자리를 비추고 결과를 말함 */
+async function done(pn,o,w,m,tgt,me){expect=null;var d=diff(w,m),oth=d.filter(function(x){return !(tgt&&tgt.isConnected&&tgt.contains(x))});if(o.res){var rr=look(w,o.res);if(rr)oth=[rr]}if(oth.length)d=oth;
+ if(d.length){await bring(w,d[0]);if(me!==run)return;hold={w:w,l:d,at:tgt&&tgt.isConnected?tgt:d[0]}}else hold={w:w,l:hold.l,at:hold.at};
+ mode(w,'');say(o.t,o.z,o,'z');light();var bb=CO.b.getBoundingClientRect(),pt=CO.cur.getBoundingClientRect();if(pt.left<bb.right+8&&pt.right>bb.left-8&&pt.top<bb.bottom+8&&pt.bottom>bb.top-8)CO.cur.classList.remove('on');
+ if(o.li)o.li.classList.add('seen');pn.dataset.bxr='ok';CO.b.querySelector(o.of?'[data-co=n]':'[data-co=x]').focus({preventScroll:true})}
+function got(e,change){if(!expect||!e.isTrusted)return;var x=expect,t=x.e.isConnected?x.e:look(x.w,x.q);if(!t||!(hit(t).contains(e.target)||t.contains(e.target)))return;if((x.v!=null&&t.tagName==='SELECT')!==change||change&&t.value!==x.v)return;expect=null;var m=snap(x.w);setTimeout(function(){x.go(m)},0)}
+document.addEventListener('click',function(e){got(e,false)},true);document.addEventListener('change',function(e){got(e,true)},true);
+/* 따라 하는 중에 다른 곳을 눌러도 누를 자리를 다시 비춤 */
+document.addEventListener('click',function(e){if(!expect||!hold||!hold.tr||!e.isTrusted||!hold.w.contains(e.target))return;var x=expect;setTimeout(function(){if(expect!==x||!hold)return;var t=look(x.w,x.q);if(!t)return stop();hold.l=[hit(t)];hold.at=hit(t);light()},120)});
 /* o: {t 제목, a 누르기 전 말, z 누른 뒤 말, s 누를 자리, q 조용히 되돌릴 단계 수, area 비출 자리, i, of, prev, next, li} */
 async function coach(pn,o){var again=hold&&hold.w===win(pn),w=win(pn);run++;var me=run;mkc();window.__bxPlay=1;delete pn.dataset.bxr;
  if(hold&&!again)stop(),me=run,window.__bxPlay=1;
- var ly0=w.querySelector(':scope>.co-ly');if(ly0)ly0.classList.remove('bare');
- document.querySelectorAll('.bx tr.play,.fx li.on').forEach(function(t){t.classList.remove('play','on')});o.li.classList.add(o.li.tagName==='TR'?'play':'on');
- var co=getComputedStyle(pn).getPropertyValue('--c').trim()||'#2f55a4';CO.b.style.setProperty('--co',co);CO.cur.style.setProperty('--co',co);w.style.setProperty('--co',co);
+ document.querySelectorAll('.bx tr.play,.fx li.on').forEach(function(t){t.classList.remove('play','on')});if(o.li)o.li.classList.add(o.li.tagName==='TR'?'play':'on');
+ var co=getComputedStyle(pn).getPropertyValue('--c').trim()||'#2f55a4';CO.b.style.setProperty('--co',co);CO.cur.style.setProperty('--co',co);w.style.setProperty('--co',co);expect=null;mode(w,'');
  wire(pn,o);
  var S=o.s||[],i,q,v,e,opt,m=null,ok=true,first=!again||!CO.cur.classList.contains('on'),tgt=null;
  function parse(x){opt=/\?$/.test(x);if(opt)x=x.slice(0,-1);v=x.split('=>');e=look(w,v[0])}
- for(i=0;i<Math.min(o.q||0,S.length);i++){parse(S[i]);if(e){fire(e,v[1]);await wait(30);if(me!==run)return}}
+ if(o.from!=null){i=o.from;o.from0=i;delete o.from}else for(i=0;i<Math.min(o.q||0,S.length);i++){parse(S[i]);if(e){fire(e,v[1]);await wait(30);if(me!==run)return}}
  if(!S.length){e=look(w,o.area);if(e){await bring(w,e);if(me!==run)return;CO.cur.classList.remove('on');hold={w:w,l:[e],at:e};say(o.t,o.z,o);light(!again)}else ok=false}
- for(;i<S.length;i++){parse(S[i]);if(!e){if(opt)continue;ok=false;break}
-  await bring(w,hit(e));if(me!==run)return;e=look(w,v[0])||e;tgt=hit(e);hold={w:w,l:[tgt],at:tgt};say(o.t,o.a,o);light(!again&&first);if(first&&!calm.matches)await wait(again?80:260);if(me!==run)return;
+ for(;i<S.length;i++){parse(S[i]);if(!e){if(opt)continue;ok=false;break}if(o.how){if(o.from0===i)delete o.from0;else o.nth++}
+  await bring(w,hit(e));if(me!==run)return;e=look(w,v[0])||e;tgt=hit(e);hold={w:w,l:[tgt],at:tgt};say(o.t,o.a,o,'a',i);light(!again&&first);if(first&&!calm.matches)await wait(again?80:260);if(me!==run)return;
   await cursor(e,first,w);first=false;if(me!==run)return;
   if(!calm.matches){CO.cur.classList.remove('tap');void CO.cur.offsetWidth;CO.cur.classList.add('tap');await wait(170);if(me!==run)return}
   e=look(w,v[0])||e;m=snap(w);
   if(v[1]!=null&&e.tagName==='INPUT'&&e.type!=='checkbox'&&!calm.matches){for(var c=1;c<=v[1].length;c++){e=look(w,v[0])||e;e.value=v[1].slice(0,c);e.dispatchEvent(new Event('input',{bubbles:true}));await wait(45);if(me!==run)return}e=look(w,v[0])||e;e.dispatchEvent(new Event('change',{bubbles:true}))}else fire(e,v[1]);
   await wait(0);if(me!==run)return;soft(diff(w,m));await wait(calm.matches?0:i<S.length-1?300:420);if(me!==run)return}
- if(S.length&&ok&&m){var d=diff(w,m),oth=d.filter(function(x){return !(tgt&&tgt.isConnected&&tgt.contains(x))});if(o.res){var rr=look(w,o.res);if(rr)oth=[rr]}if(oth.length)d=oth;if(d.length){await bring(w,d[0]);if(me!==run)return;hold={w:w,l:d,at:tgt&&tgt.isConnected?tgt:d[0]}}
-  say(o.t,o.z,o);light();var bb=CO.b.getBoundingClientRect(),pt=CO.cur.getBoundingClientRect();if(pt.left<bb.right+8&&pt.right>bb.left-8&&pt.top<bb.bottom+8&&pt.bottom>bb.top-8)CO.cur.classList.remove('on')}
- if(!ok){hold={w:w,l:[w],at:w};say(o.t,'지금 화면에는 이 자리가 없습니다. 새로고침하면 처음 상태에서 볼 수 있습니다.',o);light(true)}
- o.li.classList.toggle('seen',ok);pn.dataset.bxr=ok?'ok':'miss';var nx=CO.b.querySelector(o.of?'[data-co=n]':'[data-co=x]');nx.focus({preventScroll:true})}
-document.addEventListener('pointerdown',function(e){if(hold&&e.isTrusted&&!e.target.closest('.co-b,.fx-go,.fx-st,.fx-pin,.bx button'))stop()},true);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&hold){window.__coMute=true;stop()}});
+ if(!ok)return miss(pn,o,w);if(S.length&&m)return done(pn,o,w,m,tgt,me);
+ if(o.li)o.li.classList.add('seen');pn.dataset.bxr='ok';CO.b.querySelector(o.of?'[data-co=n]':'[data-co=x]').focus({preventScroll:true})}
+document.addEventListener('pointerdown',function(e){if(hold&&e.isTrusted&&!(hold.tr&&expect&&hold.w.contains(e.target))&&!e.target.closest('.co-b,.fx-go,.fx-st,.fx-pin,.bx button'))stop()},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(hold||window.__bxPlay)){window.__coMute=true;stop()}});
 var tick=0;function follow(){if(hold&&!tick)tick=requestAnimationFrame(function(){tick=0;light(true)})}
 document.addEventListener('scroll',function(e){if(e.target!==document)follow()},true);addEventListener('resize',follow);
 /* 조용히 되돌리는 앞 단계 수 */
 var Q={'exem:dash':[1],'exem:mon':[0,1,2],'exem:e2e':[1],'exem:ses':[1,1,1],'exem:agent':[3,3,2],'cmp:overview':[1,1],'cmp:inv':[1,1],'ai-assistant:1':[2,2,1],'inc:app':[3,3,2],'inc:spec':[2,2],'strategy:0':[1,1],'strategy:1':[1],'ax:0':[2,1,1],'ax:2':[0,1,4],'ax:3':[1,1,1],'qa:flow':[1],'qa:result':[3,1,1],'qa:sheet':[0,1]};
 function play(pn,row,tr){var k=pn.dataset.p,n=B[k].indexOf(row);coach(pn,{t:row[0],a:row[0],z:row[1]+(row[2]?'. '+row[2]:'')+'.',s:row[3],q:(Q[k]||[])[n]||0,li:tr})}
-window.__bxQ=Q;window.__coach=coach;window.__coShow=show;window.__coHold=function(){return hold};
+window.__bxQ=Q;window.__coach=coach;window.__coShow=show;window.__coTry=follow1;window.__coHold=function(){return hold};
 window.__bxRows=B;window.__coStop=stop;
 function sync(){document.querySelectorAll('.bx').forEach(function(x){var w=win(x.parentNode),on=!!w&&getComputedStyle(w).display!=='none';x.hidden=!on;x.parentNode.classList.toggle('has-bx',on)})}
 document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var rows=B[pn.dataset.p],w=win(pn);if(!rows||!w)return;
@@ -1862,10 +1889,11 @@ var F={
  ['업무 연결 보기','대상을 누르면 상세가 옆에 열립니다. 연결을 끊으면 맵, 목록, 상세에 같은 상태가 표시됩니다.','.bm-stage',0],
  ['연결선 지표 바꾸기','호출량이나 SQL 수행 수처럼 보고 싶은 값을 골라 선 위에서 바로 읽습니다.','[data-bm=em]',1],
  ['권한에 맞게 보기','상세 권한이 없는 사람도 맵은 볼 수 있고, 상세 정보만 가려집니다.','.bm-perm',2]],
-'exem:e2e':['운영자','느린 거래 하나를 따라가며 어느 구간에서 늦어졌는지 찾습니다.',
+'exem:e2e':['운영자',
+ '느린 거래 하나를 따라가며 어느 구간에서 늦어졌는지 찾습니다.',
+ ['접속 환경 바꾸기','브라우저로 들어온 거래와 모바일 앱으로 들어온 거래를 바꿔 봅니다.','.e2-seg',2],
  ['거래를 한 줄로 보기','사용자 화면부터 웹서버, WAS, DB까지 이어서 봅니다. 구간을 누르면 아래에 그 구간의 값이 나옵니다.','.e2-path',0],
- ['다른 제품으로 이동','다른 제품이 수집한 구간은 점선으로 보입니다. 누르면 그 제품 화면으로 가는 버튼이 나옵니다.','[data-id=d2]',1],
- ['접속 환경 바꾸기','브라우저로 들어온 거래와 모바일 앱으로 들어온 거래를 바꿔 봅니다.','.e2-seg',2]],
+ ['다른 제품으로 이동','다른 제품이 수집한 구간은 점선으로 보입니다. 누르면 그 제품 화면으로 가는 버튼이 나옵니다.','[data-id=d2]',1]],
 'exem:rum':['운영자','느린 애플리케이션을 찾고, 어느 구간이 느린지 확인합니다.',
  ['느린 순서로 보기','평균 로드 시간이 긴 애플리케이션부터 보입니다. 4초 이상은 강조됩니다.','.rm-rank',0],
  ['구간별 시간 보기','캐싱부터 렌더링까지 나눠 보여 줘, 시간을 많이 쓴 구간을 바로 찾습니다.','.rm-det',['li.rm-it:nth-child(3) button']],
@@ -1882,10 +1910,11 @@ var F={
  ['클라우드 바꿔 보기','AWS, vSphere, 쿠버네티스를 같은 순서로 봅니다. 리전이 없으면 그 단계는 건너뜁니다.','.cm-pfs',0],
  ['위험한 자원 찾기','상태를 누르면 어느 자원에 위험이 몇 개 있는지 바로 보입니다.','.cm-stats',1],
  ['사용률 높은 자원 보기','사용률이 위험한 자원이 위에 있어 먼저 볼 대상을 정할 수 있습니다.','.cs-card:has(.cm-top)',null]],
-'cmp:inv':['쿠버네티스 운영자','맡은 업무가 쓰는 자원을 찾고 서로 어떻게 이어지는지 봅니다.',
+'cmp:inv':['쿠버네티스 운영자',
+ '맡은 업무가 쓰는 자원을 찾고 서로 어떻게 이어지는지 봅니다.',
  ['업무로 찾기','업무를 고르면 그 업무의 자원만 모입니다. 라벨이 없는 자원은 「미분류」에서 찾습니다.','.cm-lbs',2],
- ['관계도를 두고 자원 보기','네임스페이스를 눌러도 관계도는 그대로이고, 오른쪽에 연결된 자원만 바뀝니다.','.cm-pn',0],
- ['클러스터별로 구분','이름이 같은 자원도 어느 클러스터의 것인지 헷갈리지 않습니다.','.cm-cls',1]],
+ ['클러스터별로 구분','이름이 같은 자원도 어느 클러스터의 것인지 헷갈리지 않습니다.','.cm-cls',1],
+ ['관계도를 두고 자원 보기','네임스페이스를 눌러도 관계도는 그대로이고, 오른쪽에 연결된 자원만 바뀝니다.','.cm-pn',0]],
 'cmp:account':['두 제품을 쓰는 사용자','계정을 한 번 연결해 두 제품을 오가며 씁니다.',
  ['내 계정에 맞는 절차','가진 계정에 따라 연결이나 가입 가운데 필요한 단계만 나옵니다.','.cm-lsel',1],
  ['본인 확인은 한 번','처음 연결할 때만 본인 확인을 하고, 다음부터는 바로 들어갑니다.','.cm-steps',0],
@@ -1914,21 +1943,24 @@ var F={
  ['번호로 설명 찾기','화면 위 번호를 누르면 오른쪽에 그 기능의 설명이 표시됩니다.','.sp-frame',0],
  ['규칙 모아 보기','이 화면이 지키는 규칙만 따로 모아 봅니다.','.sd-tabs',1],
  ['기능 ID로 찾기','화면 세 장에 쓰인 기능을 ID와 함께 한 목록에서 봅니다.','[data-doc="1"]',2]],
-'strategy:0':['기획팀','고객이 지켜야 하는 의무 가운데 제품에 아직 없는 기능을 찾습니다.',
+'strategy:0':['기획팀',
+ '고객이 지켜야 하는 의무 가운데 제품에 아직 없는 기능을 찾습니다.',
  ['고객별로 보기','공공, 금융, 민간을 고르면 그 고객에게 해당하는 의무만 또렷하게 보입니다.','.x-seg3',0],
- ['없는 기능만 보기','「없음」을 누르면 새로 만들어야 하는 항목만 남습니다.','.seg',1],
- ['한 줄에서 비교','의무와 그 의무에 답하는 기능을 같은 줄에 놓아, 근거를 따로 찾지 않아도 됩니다.','.x-tblw',null]],
-'strategy:1':['기획팀','제품 방향 다섯 안을 비교해 먼저 할 것과 나중에 할 것을 정합니다.',
+ ['한 줄에서 비교','의무와 그 의무에 답하는 기능을 같은 줄에 놓아, 근거를 따로 찾지 않아도 됩니다.','.x-tblw',null],
+ ['없는 기능만 보기','「없음」을 누르면 새로 만들어야 하는 항목만 남습니다.','.seg',1]],
+'strategy:1':['기획팀',
+ '제품 방향 다섯 안을 비교해 먼저 할 것과 나중에 할 것을 정합니다.',
  ['같은 기준으로 비교','방향을 누르면 세 기준의 높고 낮음이 바로 보입니다.','.x-dmet',0],
- ['미룬 이유 확인','먼저 할 방향뿐 아니라 미룬 방향도 이유와 함께 봅니다.','.x-tblw',1],
- ['비어 있는 자리 보기','경쟁 제품이 하지 않는 영역과 우리 제품이 갈 방향을 그림에서 봅니다.','.goal',null]],
+ ['비어 있는 자리 보기','경쟁 제품이 하지 않는 영역과 우리 제품이 갈 방향을 그림에서 봅니다.','.goal',null],
+ ['미룬 이유 확인','먼저 할 방향뿐 아니라 미룬 방향도 이유와 함께 봅니다.','.x-tblw',1]],
 'strategy:2':['기획팀','어떤 조건을 채워야 다음 단계로 가는지 미리 정해 둡니다.',
  ['조건을 채우면 열기','넘어갈 조건을 채우기 전에는 다음 단계가 잠겨 있습니다.','.x-gate',0],
  ['첫 3개월 할 일 보기','인터뷰, 시안 확인, 파일럿처럼 만들기 전에 확인할 일을 달마다 봅니다.','.x-tl',null],
  ['멈출 때도 정해 두기','3개월 뒤 검증 결과를 보고 계속할지, 고칠지, 멈출지 정합니다.','.x-tl .end',null]],
-'ax:0':['기획자','공통 정책이 바뀌어도 기획서를 하나씩 고치지 않습니다.',
- ['규칙 한 번에 바꾸기','공통 정책의 값을 바꾸면 그 규칙을 쓰는 기획서에 함께 반영됩니다.','.prules .seg',0],
+'ax:0':['기획자',
+ '공통 정책이 바뀌어도 기획서를 하나씩 고치지 않습니다.',
  ['규칙 번호로 찾기','기획서의 번호를 누르면 어떤 규칙인지, 어느 기획서가 함께 쓰는지 표시됩니다.','.pdocs',['[data-rst]?','a.pref']],
+ ['규칙 한 번에 바꾸기','공통 정책의 값을 바꾸면 그 규칙을 쓰는 기획서에 함께 반영됩니다.','.prules .seg',0],
  ['잘못 적은 번호 찾기','검토를 요청하면 없는 번호를 적은 기획서와 줄을 알려 줍니다.','[data-act=check]',1]],
 'ax:1':['기획자','AI가 정리한 항목 가운데 사람이 정해야 할 것만 결정합니다.',
  ['정할 것만 골라 받기','항목마다 「사람 결정 필요」와 「AI 판단안」이 붙어 있어 볼 것부터 봅니다.','.hitems',0],
@@ -1970,9 +2002,9 @@ var P={
 'exem:biz':[['업무에 연결된 대상과 그 상태를 맵 한 장에 놓았습니다. 누르면 상세가 옆에 열립니다.','장애가 어디까지 이어지는지 화면을 옮기지 않고 읽게 했습니다.'],
  ['연결선에 표시할 지표를 고릅니다.','대상 사이에 호출이 얼마나 오가는지 상세를 열지 않고 비교하게 했습니다.'],
  ['상세 권한이 있는 사람과 없는 사람의 화면을 바꿔 봅니다.','권한이 없어도 영향 범위는 알 수 있게 맵은 두고 상세만 막았습니다.']],
-'exem:e2e':[['같은 거래로 이어진 구간을 사용자 화면부터 DB까지 한 줄로 놓았습니다.','따로 보면 알 수 없던 「어느 구간에서 느려졌나」를 한눈에 찾게 했습니다.'],
- ['다른 제품이 수집한 구간은 점선 카드와 제품 이름으로 표시합니다.','누가 수집한 데이터인지 헷갈리지 않고, 상세는 그 제품 화면에서 보게 했습니다.'],
- ['접속 환경을 브라우저와 모바일 앱으로 바꿉니다.','접속 환경마다 데이터를 모으는 제품이 달라 첫 구간을 나눠 보게 했습니다.']],
+'exem:e2e':[['접속 환경을 브라우저와 모바일 앱으로 바꿉니다.','접속 환경마다 데이터를 모으는 제품이 달라 첫 구간을 나눠 보게 했습니다.'],
+ ['같은 거래로 이어진 구간을 사용자 화면부터 DB까지 한 줄로 놓았습니다.','따로 보면 알 수 없던 「어느 구간에서 느려졌나」를 한눈에 찾게 했습니다.'],
+ ['다른 제품이 수집한 구간은 점선 카드와 제품 이름으로 표시합니다.','누가 수집한 데이터인지 헷갈리지 않고, 상세는 그 제품 화면에서 보게 했습니다.']],
 'exem:rum':[['애플리케이션을 평균 로드 시간이 긴 순서로 놓고 4초 이상은 강조합니다.','운영자가 가장 먼저 찾는 느린 애플리케이션이 바로 보이게 했습니다.'],
  ['페이지 로드 시간을 캐싱부터 렌더링까지 구간별 막대로 나눴습니다.','어느 구간이 시간을 가장 많이 쓰는지 바로 찾게 했습니다.'],
  ['애플리케이션 그룹으로 순위를 거릅니다.','맡은 그룹 안에서 느린 것부터 볼 수 있게 했습니다.']],
@@ -1986,8 +2018,8 @@ var P={
  ['자원 상태를 위험, 확인 필요, 정상, 측정 불가 네 가지로 보여 줍니다.','플랫폼마다 다르던 상태 이름을 맞춰 위험한 자원부터 찾게 했습니다.'],
  ['사용률이 높은 자원을 위에서부터 보여 줍니다.','목록을 다 열지 않고 먼저 볼 자원을 정하게 했습니다.']],
 'cmp:inv':[['업무 라벨 목록입니다. 고르면 그 업무가 쓰는 자원만 모입니다.','운영자는 자원을 기술 단위가 아니라 업무 단위로 찾기 때문입니다.'],
- ['네임스페이스를 누르면 관계도는 그대로 있고 오른쪽 패널만 바뀝니다.','관계도까지 바뀌면 보던 곳을 놓치게 되어 패널만 바꿨습니다.'],
- ['라벨이 같아도 클러스터마다 따로 그립니다.','합치면 어느 클러스터의 자원인지 알 수 없어서 나눠 두었습니다.']],
+ ['라벨이 같아도 클러스터마다 따로 그립니다.','합치면 어느 클러스터의 자원인지 알 수 없어서 나눠 두었습니다.'],
+ ['네임스페이스를 누르면 관계도는 그대로 있고 오른쪽 패널만 바뀝니다.','관계도까지 바뀌면 보던 곳을 놓치게 되어 패널만 바꿨습니다.']],
 'cmp:account':[['가진 계정에 따라 연동 절차를 네 가지로 나눴습니다.','두 제품을 함께 쓰는 곳도, 따로 쓰는 곳도 있어 필요한 단계만 거치게 했습니다.'],
  ['본인 확인은 두 제품을 처음 연결할 때 한 번만 합니다.','오갈 때마다 다시 인증하지 않게 했습니다.'],
  ['ID, 비밀번호, 이메일, 이름만 두 제품에서 맞춥니다.','수정은 계정을 만든 제품에서만 하게 해 원본이 늘 한 곳에 있게 했습니다.']],
@@ -2010,16 +2042,16 @@ var P={
  ['화면 설명과 정책을 탭으로 나눠 정책만 모아 봅니다.','이 화면에서 지켜야 할 규칙을 빠뜨리지 않게 했습니다.'],
  ['화면 세 장에 쓰인 기능을 ID와 함께 한 목록에 모았습니다.','화면과 정의서가 서로 다른 말을 하지 않게 했습니다.']],
 'strategy:0':[['공공, 금융, 민간 가운데 고객을 고릅니다.','고객마다 지켜야 하는 의무가 달라 해당하는 것만 보게 했습니다.'],
- ['지금 기능이 있음, 일부, 없음 가운데 어디인지 거릅니다.','새로 만들어야 할 기능이 어디에 몰려 있는지 찾으려고 했습니다.'],
- ['의무 조항과 지금 CMP 기능을 같은 줄에 놓았습니다.','고객이 살 이유를 홍보 문구가 아니라 의무 조항에서 찾으려고 했습니다.']],
+ ['의무 조항과 지금 CMP 기능을 같은 줄에 놓았습니다.','고객이 살 이유를 홍보 문구가 아니라 의무 조항에서 찾으려고 했습니다.'],
+ ['지금 기능이 있음, 일부, 없음 가운데 어디인지 거릅니다.','새로 만들어야 할 기능이 어디에 몰려 있는지 찾으려고 했습니다.']],
 'strategy:1':[['다섯 방향을 살 이유, 콘솔로 불가, 경쟁 빈칸 세 기준으로 봅니다.','느낌이 아니라 같은 기준으로 방향을 고르려고 했습니다.'],
- ['중심으로 갈 방향과 미룬 방향을 이유와 함께 적었습니다.','무엇을 왜 나중에 하는지도 팀이 같이 알게 했습니다.'],
- ['경쟁 제품과 우리 제품의 자리를 두 축에 놓았습니다.','다른 제품이 하지 않는 영역이 어디인지 보여 주려고 했습니다.']],
+ ['경쟁 제품과 우리 제품의 자리를 두 축에 놓았습니다.','다른 제품이 하지 않는 영역이 어디인지 보여 주려고 했습니다.'],
+ ['중심으로 갈 방향과 미룬 방향을 이유와 함께 적었습니다.','무엇을 왜 나중에 하는지도 팀이 같이 알게 했습니다.']],
 'strategy:2':[['조건을 채워야 다음 단계가 열립니다.','앞 단계가 확인되지 않았는데 다음 기능부터 만들지 않게 했습니다.'],
  ['첫 3개월은 인터뷰, 시안 확인, 파일럿 순서로 놓았습니다.','만들기 전에 필요한 기능인지부터 확인하려고 했습니다.'],
  ['3개월 뒤에 계속, 수정, 중단 가운데 하나를 정합니다.','시작할 때 멈추는 때도 함께 정해 두려고 했습니다.']],
-'ax:0':[['공통 정책의 값을 한 곳에서 바꿉니다.','정책이 바뀔 때마다 기획서를 하나씩 고치지 않게 했습니다.'],
- ['기획서에는 정책 문장 대신 규칙 번호만 적습니다.','같은 규칙이 기획서마다 다르게 적히지 않게 했습니다.'],
+'ax:0':[['기획서에는 정책 문장 대신 규칙 번호만 적습니다.','같은 규칙이 기획서마다 다르게 적히지 않게 했습니다.'],
+ ['공통 정책의 값을 한 곳에서 바꿉니다.','정책이 바뀔 때마다 기획서를 하나씩 고치지 않게 했습니다.'],
  ['검토를 요청하면 없는 규칙 번호를 찾아 줍니다.','사람이 번호를 일일이 맞춰 보지 않게 했습니다.']],
 'ax:1':[['항목마다 「사람 결정 필요」와 「AI 판단안」을 붙였습니다.','사람이 모든 항목을 다 읽지 않고 정할 것부터 보게 했습니다.'],
  ['사람에게 넘기는 조건 네 가지입니다. 걸린 조건이 표시됩니다.','원문에 없는 사실이나 보안, 과금 같은 일을 AI가 정하지 않게 했습니다.'],
@@ -2043,20 +2075,134 @@ var P={
  ['고친 문구도 쓰는 동안 같은 규칙으로 다시 점검합니다.','고치다가 새로 틀리는 일을 막으려고 했습니다.'],
  ['정책에 없는 표현은 「보류」로 두고 결정표에 모읍니다.','혼자 정하지 않고 팀이 정한 뒤 고치게 했습니다.']]
 };
+/* 따라 하기: 탭마다 [용어 뜻, 사용법(누르는 차례), 정한 것]×3. 순서는 F의 A, B, C와 같음 */
+var U={
+'exem:dash':[['위젯: 대시보드에 놓는 차트나 숫자 한 칸',['오른쪽 위 「11/14 하루」를 누르세요.'],'기간을 직접 지정한 위젯은 바뀌지 않습니다. 전후를 나란히 비교할 때 씁니다.'],
+ ['변수: 여러 위젯이 함께 쓰는 조건',['「서버」를 눌러 db-web-02를 고르세요.'],'변수를 쓰지 않고 서버를 직접 지정한 위젯은 그대로 둡니다.'],
+ ['',['「공유」를 누르세요.'],'지금 화면 그대로 보낼지, 대시보드 기본값으로 보낼지 고를 수 있습니다.']],
+'exem:mon':[['인스턴스: 실행 중인 DB 하나',['맨 위 알람의 「바로 열기」를 누르세요.'],'상세는 DB 종류가 달라도 기본 정보, 알람, 지표, 로그 순서로 나옵니다.'],
+ ['',['요약에서 「주의」를 누르세요.'],'목록만 거르고 맵은 전체를 그대로 보여 줍니다.'],
+ ['',['DB 종류에서 Oracle을 눌러 끄세요.'],'끄지 않은 종류의 DB는 그대로 남습니다.']],
+'exem:biz':[['blocked: 연결이 끊긴 상태',['맵에서 pay-db를 누르세요.','옆에 열린 상세에서 「연결 끊기」를 누르세요.'],'맵, 목록, 상세의 상태는 늘 함께 바뀝니다.'],
+ ['SQL 수행 수: DB에 요청한 명령이 실행된 횟수',['연결선 지표를 「SQL 수행 수」로 바꾸세요.'],'값이 없는 선은 비워 두지 않고 「해당 없음」이라고 적습니다.'],
+ ['',['「상세 권한 있음」을 눌러 끄세요.','맵에서 order-was를 누르세요.'],'권한이 없으면 상세는 열지 않고 이유를 알려 줍니다.']],
+'exem:e2e':[['거래: 사용자의 요청 하나가 처리되는 전체 과정',['「모바일 앱」을 누르세요.'],'맨 앞 구간만 바뀌고 뒤쪽 구간은 그대로입니다.'],
+ ['WAS: 업무 로직을 처리하는 서버',['WAS 구간의 /api/order를 누르세요.'],'같은 거래 ID로 이어지는 구간만 한 줄에 놓습니다.'],
+ ['점선 카드: 다른 제품이 수집한 구간',['점선으로 된 pay-db를 누르세요.'],'우리 제품에 없는 값은 만들어 보여 주지 않고 그 제품 화면으로 보냅니다.']],
+'exem:rum':[['로드 시간: 페이지를 열어 화면이 다 나올 때까지 걸린 시간',['순위에서 두 번째 admin-portal을 누르세요.'],'평균 4초 이상이면 강조합니다. 순위는 그대로 두고 오른쪽만 바뀝니다.'],
+ ['렌더링: 받아 온 내용을 화면에 그리는 구간',['순위에서 세 번째 order-web을 누르세요.'],'구간을 막대 하나로 이어, 길이가 곧 비율로 읽힙니다.'],
+ ['그룹: 업무별로 묶어 둔 애플리케이션',['그룹에서 「내부 업무」를 눌러 끄세요.'],'켜 둔 그룹만으로 순위를 다시 매깁니다.']],
+'exem:ses':[['세션: 사용자가 들어와서 나갈 때까지의 기록',['사용자, 접속 시간, 브라우저와 OS를 차례로 읽으세요.'],''],
+ ['이벤트: 세션 동안 일어난 일 하나',['「성능 이벤트」를 눌러 끄세요.'],'갈래를 꺼도 남은 이벤트의 시간 순서는 바뀌지 않습니다.'],
+ ['',['「흐름」을 누르세요.'],'표와 흐름 모두 먼저 일어난 일이 위에 옵니다.']],
+'exem:agent':[['에이전트: 서버에 설치해 상태를 수집하는 프로그램',['플랫폼에서 「DB」를 누르세요.'],'플랫폼으로 걸러도 버전과 상태 값은 바뀌지 않습니다.'],
+ ['',['상태가 오류인 pg-agent를 누르세요.'],'이력, 패치 결과, 로그를 한 자리에서 보게 했습니다.'],
+ ['패치: 새 버전으로 바꾸는 일',['패치할 대상을 눌러 고르세요.','「패치」를 누르세요.'],'확인을 누르기 전에는 패치하지 않습니다.']],
+'cmp:overview':[['리전: 클라우드 서버가 모여 있는 지역',['「AWS」를 누르세요.'],'vSphere와 쿠버네티스는 리전이 없어 그 단계를 건너뜁니다.'],
+ ['측정 불가: 값을 받지 못해 상태를 알 수 없는 자원',['상태 카드 「위험」을 누르세요.'],'걸러도 위쪽 상태별 개수는 그대로 둬 전체를 잊지 않게 했습니다.'],
+ ['사용률: 가진 용량 가운데 쓰고 있는 비율',['맨 윗줄부터 읽으세요. 위에 있을수록 많이 쓰는 자원입니다.'],'']],
+'cmp:inv':[['업무 라벨: 자원에 붙인 업무 이름표',['라벨에서 「미분류」를 누르세요.'],'라벨이 없는 자원도 숨기지 않고 「미분류」에 모읍니다.'],
+ ['클러스터: 쿠버네티스 서버를 묶은 단위',['클러스터 B에 있는 billing-api를 누르세요.'],'이름이 같아도 클러스터가 다르면 합치지 않습니다.'],
+ ['네임스페이스: 클러스터 안에서 자원을 나누는 구역',['billing-batch를 누르세요.'],'관계도는 움직이지 않고 오른쪽 패널만 바뀝니다.']],
+'cmp:account':[['',['「두 제품 모두 계정 없음」을 누르세요.'],'이메일로 상대 제품의 계정을 찾아 네 갈래로 나눕니다.'],
+ ['계정 연결: 두 제품의 계정을 한 사람의 것으로 잇는 일',['「두 제품에 계정, 연결 전」을 누르세요.','「다음」을 누르세요.'],'본인 확인은 처음 연결할 때 한 번만 합니다.'],
+ ['계정 원본: 계정을 처음 만든 제품의 정보',['어떤 값을 맞추고 어디서 고치는지 위에서부터 읽으세요.'],'']],
+'ai-assistant:0':[['',['「지난주 CPU 사용률」 질문을 누르세요.'],'조회와 초안은 채팅에서 바로 답합니다.'],
+ ['VM: 클라우드에 만든 가상 서버',['「이 VM들 한꺼번에 지워 줘」를 누르세요.','답에 있는 「가상 머신 목록으로 이동」을 누르세요.'],'삭제와 일괄 변경은 채팅에서 실행하지 않습니다.'],
+ ['',['「주간 리포트 만들어 줘」를 누르세요.'],'AI용 권한을 새로 만들지 않고 사용자가 가진 권한으로 저장합니다.']],
+'ai-assistant:1':[['',['위젯을 만들 자원을 하나 고르세요.'],'미리 보고 고르기 전에는 위젯을 만들지 않습니다.'],
+ ['수신자: 리포트를 받는 사람',['「리포트 생성 화면 열기」를 누르세요.','받는 사람을 고르세요.','「저장」을 누르세요.'],'AI가 채운 칸은 「AI 채움」으로 표시합니다.'],
+ ['',['「리포트 생성 화면 열기」를 누르세요.','받는 사람을 비워 둔 채 「저장」을 누르세요.'],'받는 사람이 없으면 저장하지 않습니다.']],
+'ai-assistant:2':[['보류: 아직 판정하지 않고 두는 것',['「새로 만든 VM」을 누르세요.'],'첫 단계에서 정해지면 다음 단계는 보지 않습니다.'],
+ ['장기 미사용: 오래 꺼져 있는 상태',['「오래 꺼진 VM」을 누르세요.'],'상태만으로 정해지면 CPU와 네트워크는 보지 않습니다.'],
+ ['유휴: 켜져 있지만 하는 일이 거의 없는 상태',['「네트워크 있는 VM」을 누르세요.'],'확실하지 않으면 확정하지 않고 「의심」으로 둡니다.']],
+'ai-assistant:3':[['',['막대가 긴 기능부터 읽으세요. 고객이 많이 꼽은 순서입니다.'],''],
+ ['되묻기: 답을 받은 뒤 이어서 다시 묻는 것',['답을 못 찾은 이유를 묻는 버튼을 누르세요.'],'「답했는가」가 아니라 「이유를 말하는가」로 채점했습니다.'],
+ ['',['「왜?」 버튼을 누르세요.'],'한 단어로 물었을 때도 같은 기준으로 채점했습니다.']],
+'inc:app':[['처리 기한: 장애를 끝내야 하는 시각',['「기한 초과」를 누르세요.'],'한 장애는 초과, 임박, 준수 가운데 한 곳에만 셉니다.'],
+ ['심각도: 장애가 서비스에 주는 영향의 크기',['「+ 인시던트 등록」을 누르세요.'],'기한은 등록한 시각이 아니라 실제 발생 시각부터 셉니다.'],
+ ['',['「전체 조회」를 누르세요.'],'통계와 끝난 장애는 첫 화면에 섞지 않습니다.']],
+'inc:spec':[['기능 ID: 기능마다 하나씩 붙인 번호',['화면 위의 번호 5를 누르세요.'],'번호를 눌러도 화면의 처리 상태는 바뀌지 않습니다.'],
+ ['',['오른쪽 위 「규칙」을 누르세요.'],'규칙은 화면 설명에 섞지 않고 따로 모아 둡니다.'],
+ ['기능 정의서: 기능이 언제 어떻게 동작하는지 적은 문서',['「기능 정의서」를 누르세요.'],'화면 설계서와 기능 정의서는 같은 ID를 씁니다.']],
+'strategy:0':[['',['고객에서 「금융」을 누르세요.'],'해당하지 않는 의무는 지우지 않고 「해당 없음」으로 남깁니다.'],
+ ['의무 조항: 법령과 고시에서 꼭 하라고 정한 내용',['왼쪽 의무와 같은 줄의 기능을 이어서 읽으세요.'],''],
+ ['',['「없음」을 누르세요.'],'나머지 줄은 흐리게 남겨 전체에서 얼마나 되는지 보이게 했습니다.']],
+'strategy:1':[['콘솔로 불가: 클라우드 회사의 기본 화면으로는 할 수 없는 일',['표에서 「등급 운영과 증빙」을 누르세요.'],'세 기준이 모두 높은 하나만 중심 방향으로 정했습니다.'],
+ ['',['우리 제품의 자리와 그 둘레의 경쟁 제품을 비교해 보세요.'],''],
+ ['후순위: 버리지 않고 뒤로 미룬 안',['표에서 「범용 통합 콘솔」을 누르세요.'],'고르지 않은 안도 지우지 않고 이유와 함께 남깁니다.']],
+'strategy:2':[['',['1단계의 「대표 시나리오 완주」를 눌러 체크하세요.'],'2단계가 열려도 3단계는 잠겨 있습니다. 한 단계씩만 엽니다.'],
+ ['파일럿: 일부 고객과 먼저 써 보는 시험',['왼쪽부터 달마다 할 일을 읽으세요.'],''],
+ ['',['마지막 칸에서 3개월 뒤에 정할 세 가지를 확인하세요.'],'']],
+'ax:0':[['규칙 번호: 공통 정책의 문장마다 붙인 번호',['기획서에 적힌 규칙 번호를 누르세요.'],'기획서에는 문장을 옮기지 않고 번호만 적습니다.'],
+ ['공통 정책: 모든 기획서가 함께 지키는 규칙',['조회 건수 상한에서 「5천 건」을 누르세요.'],'값은 공통 정책 한 곳에서만 고칩니다.'],
+ ['',['「검토 요청」을 누르세요.'],'없는 번호가 남아 있으면 검토 요청을 보내지 않습니다.']],
+'ax:1':[['AI 판단안: AI가 고르고 팀의 확인을 기다리는 안',['첫 번째 항목 「알림 보관…」을 누르세요.'],'조건에 걸리지 않은 항목도 팀이 확인하기 전에는 확정이 아닙니다.'],
+ ['확정 규칙: 팀이 이미 정해 둔 내용',['「지난 회의에서 정한 권한…」을 누르세요.'],'네 조건 가운데 하나라도 걸리면 사람이 정합니다.'],
+ ['(미확정): 아직 정하지 않았다는 표시',['정할 항목을 누르세요.','안을 하나 고르세요.'],'보류하면 (미확정)으로 남아 잊지 않습니다.']],
+'ax:2':[['',['「사용 안내에서 찾기」를 누르세요.'],'작성자가 아닌 팀원이 직접 해 봅니다.'],
+ ['비활성 사유: 버튼이 왜 눌리지 않는지 알려 주는 문구',['「비활성 사유가 적혀 있음」을 눌러 끄세요.','「승인」에 마우스를 올려 보는 자리를 누르세요.'],'하나라도 실패하면 반영하지 않습니다.'],
+ ['반영: 바뀐 기획서를 팀의 기준 문서에 합치는 일',['「반영」을 누르세요.'],'고치면 실패한 항목은 처음부터 다시 봅니다.']],
+'ax:3':[['지시문: AI에 시킬 때 보내는 글',['「화면 목적」 칸의 예시를 눌러 채우세요.'],'필수 칸이 하나라도 비면 「AI에 시키기」가 눌리지 않습니다.'],
+ ['(미확정): 아직 정하지 않았다는 표시',['「누가」 칸의 버튼을 눌러 비우세요.'],'빈칸은 AI가 채우지 않고 사람이 나중에 정합니다.'],
+ ['미결: 아직 정하지 않아 남아 있는 일',['「AI에 시키기」를 누르세요.'],'(미확정)으로 적힌 값은 미결 목록에 모읍니다.']],
+'qa:flow':[['선개발: 기획서보다 화면을 먼저 만든 경우',['「없음 (선개발)」을 누르세요.'],'기획서가 없으면 동작 검사보다 기획서 작성이 먼저입니다.'],
+ ['',['「수집 · 검사」 단계를 누르세요.'],'담당, 산출물, 끝나는 조건을 단계마다 정했습니다.'],
+ ['차수: 검사하고 고치는 한 바퀴',['「검증」 단계를 누르세요.','첫 번째 기준을 눌러 체크하세요.','두 번째 기준을 체크하세요.','세 번째 기준을 체크하세요.','네 번째 기준을 체크하세요.'],'하나라도 못 채우면 같은 차수를 다시 돌립니다.']],
+'qa:run':[['',['점검 범위에서 「권한」을 누르세요.'],'한 범위를 여러 검사가 함께 볼 수도 있습니다.'],
+ ['오탐: 결함이 아닌데 결함으로 잡힌 것',['「검사 실행」을 누르세요.'],'앞 묶음이 끝나야 다음 묶음을 시작하고, 후보는 다시 실행해 오탐을 뺍니다.'],
+ ['',['「API · 데이터」 검사를 누르세요.'],'검사마다 보는 것과 남기는 것을 나눠 겹치지 않게 했습니다.']],
+'qa:result':[['기획 차이: 화면이 기획서와 다르게 만들어진 것',['「개선 제안」을 누르세요.','공통 정책을 어긴 경우를 고르세요.'],'한 항목은 한 곳에만 둡니다.'],
+ ['재발: 고친 결함이 다시 나온 상태',['「개발이 고치기 시작」을 누르세요.','「개발이 수정 완료」를 누르세요.','「수정 확인에서 실패」를 누르세요.'],'실패하면 닫지 않고 고치는 단계로 되돌립니다.'],
+ ['',['「결정 필요」를 누르세요.','「추천대로」를 누르세요.'],'기준을 먼저 고친 다음에 개발을 요청합니다.']],
+'qa:sheet':[['',['분홍색 줄을 누르세요.'],'자동 점검은 후보만 찾고, 틀렸는지는 사람이 정합니다.'],
+ ['',['「수정」을 누르세요.','입력 칸을 누르면 고친 예시가 들어갑니다.'],'고친 문구가 규칙에 또 걸리면 통과시키지 않습니다.'],
+ ['결정표: 팀이 정해야 할 것을 모아 둔 표',['판단할 줄을 누르세요.','「보류」를 누르세요.'],'정책이 없는 표현은 혼자 정하지 않습니다.']]
+};
+/* 처음 보는 사람을 위한 배경: 탭마다 [무슨 화면인지, 예시 상황, 따라 하고 나면 알게 되는 것] */
+var I={
+'exem:dash':['서버와 DB가 잘 돌아가는지 차트로 모아 보는 화면입니다.','11월 14일에 서비스가 느려졌다는 연락을 받았습니다. 그날 무슨 일이 있었는지 찾아봅니다.','날짜와 서버만 바꾸면 화면 하나로 그날의 상태를 보고, 동료에게 그대로 보낼 수 있습니다.'],
+'exem:mon':['회사가 쓰는 여러 DB의 상태를 한곳에서 지켜보는 화면입니다.','DB 여러 대 가운데 한 대에서 위험 알람이 울렸습니다. 어느 DB인지, 왜 그런지 찾아봅니다.','급한 알람부터 열고, 상태와 종류로 좁히면 봐야 할 DB만 남습니다.'],
+'exem:biz':['주문, 결제 같은 업무가 어떤 서버와 DB로 이어지는지 그린 지도입니다.','결제 DB를 잠시 끊어야 합니다. 끊으면 어느 업무까지 영향을 받는지 먼저 확인합니다.','어디가 끊겼고 어디까지 이어지는지 지도 한 장에서 알 수 있습니다.'],
+'exem:e2e':['사용자가 누른 요청 하나가 서버와 DB를 거쳐 가는 길을 보여 주는 화면입니다.','고객이 주문 버튼을 눌렀는데 한참 걸렸다고 합니다. 어느 구간에서 늦어졌는지 따라가 봅니다.','길 위의 구간마다 걸린 시간을 비교해 늦어진 곳을 찾을 수 있습니다.'],
+'exem:rum':['사용자 브라우저에서 웹 페이지가 얼마나 빨리 열리는지 보는 화면입니다.','페이지가 늦게 뜬다는 문의가 늘었습니다. 어떤 서비스가 느린지, 왜 느린지 찾아봅니다.','느린 서비스를 순위로 찾고, 그 안에서 시간을 많이 쓴 구간까지 알 수 있습니다.'],
+'exem:ses':['사용자 한 명이 들어와서 무엇을 눌렀고 어떤 오류를 만났는지 보는 기록입니다.','한 고객이 결제가 안 된다고 문의했습니다. 그 고객이 겪은 일을 처음부터 따라가 봅니다.','어떤 환경에서 무엇을 하다가 오류가 났는지 알면 같은 문제를 다시 만들어 볼 수 있습니다.'],
+'exem:agent':['여러 서버에 설치한 수집 프로그램(에이전트)을 관리하는 화면입니다.','DB 서버 한 대의 에이전트가 오류로 멈췄습니다. 이유를 확인하고 새 버전으로 올립니다.','서버마다 접속하지 않고 한 목록에서 이유를 보고 버전을 올릴 수 있습니다.'],
+'cmp:overview':['AWS, vSphere처럼 여러 클라우드를 한 제품에서 관리하는 첫 화면입니다.','회사가 클라우드를 세 가지 쓰고 있습니다. 오늘 문제가 있는 자원이 어디에 있는지 찾아봅니다.','클라우드가 달라도 같은 순서로 들어가 위험한 자원부터 볼 수 있습니다.'],
+'cmp:inv':['클라우드에서 돌아가는 프로그램과 서버가 서로 어떻게 이어졌는지 보는 화면입니다.','결제 업무를 맡았습니다. 이 업무가 어떤 자원을 쓰고 있는지 찾아봅니다.','업무 이름에서 시작해 어느 클러스터의 무슨 자원인지까지 좁힐 수 있습니다.'],
+'cmp:account':['같은 회사의 두 제품을 계정 하나로 쓰게 이어 주는 화면입니다.','두 제품에 따로 가입해 아이디가 두 개입니다. 하나로 이어서 쓰려고 합니다.','사람마다 가진 계정이 달라도, 필요한 단계만 거쳐 연결할 수 있습니다.'],
+'ai-assistant:0':['클라우드 관리 화면에서 AI에게 말로 묻고 부탁하는 채팅입니다.','서버 사용률이 궁금하고, 안 쓰는 서버도 정리하고 싶습니다. AI에게 차례로 부탁해 봅니다.','묻는 일은 AI가 바로 답하고, 되돌리기 어려운 일은 사람이 원래 화면에서 합니다.'],
+'ai-assistant:1':['차트 모음과 정기 보고서를 AI와 이야기하며 만드는 화면입니다.','매주 월요일에 서버 상태를 보고서로 받고 싶습니다. AI에게 만들어 달라고 해 봅니다.','AI가 초안을 채워 주고, 누구에게 보낼지는 사람이 골라 저장합니다.'],
+'ai-assistant:2':['켜 두고 쓰지 않는 가상 서버(VM)를 어떻게 골라내는지 보여 주는 화면입니다.','쓰지 않는 VM에도 비용이 나갑니다. 정리해도 되는 VM인지 하나씩 판정해 봅니다.','CPU 하나만 보지 않고 세 단계로 확인해, 일하고 있는 서버를 잘못 지우지 않습니다.'],
+'ai-assistant:3':['AI가 답하지 못할 때 어떻게 말하는지 시험한 기록입니다.','AI에게 물었더니 「정보 없음」이라고만 합니다. 다르게 되물으면 나아지는지 해 봅니다.','길게 물으면 이유를 말하지만 「왜?」라고만 물으면 막혔습니다. 고칠 곳을 찾은 결과입니다.'],
+'inc:app':['서비스 장애가 나면 등록하고, 정한 시간 안에 처리하는지 관리하는 화면입니다.','출근했더니 처리 중인 장애가 여러 건입니다. 무엇부터 해야 하는지 고릅니다.','기한을 넘긴 장애부터 처리하고, 새 장애는 언제까지 끝내야 하는지 바로 알 수 있습니다.'],
+'inc:spec':['개발자와 디자이너가 보고 만드는 기획 문서입니다. 왼쪽이 화면, 오른쪽이 설명입니다.','개발자가 「처리 완료」 버튼은 언제 눌리는지 물었습니다. 문서에서 답을 찾아봅니다.','버튼의 번호만 따라가면 기능 설명과 규칙, 기능 ID까지 이어집니다.'],
+'strategy:0':['법으로 지켜야 하는 일과 우리 제품이 할 수 있는 일을 나란히 비교한 표입니다.','금융 회사에 제품을 제안하려고 합니다. 꼭 필요한데 아직 없는 기능을 찾아봅니다.','비어 있는 기능이 등급, 복구, 훈련 증빙에 몰려 있어 제품 방향의 근거가 됐습니다.'],
+'strategy:1':['제품이 나아갈 방향 다섯 가지를 비교해 하나를 고른 자료입니다.','다섯 가지를 모두 할 수는 없습니다. 무엇을 먼저 하고 무엇을 미룰지 정합니다.','세 기준이 모두 높은 「등급 운영과 증빙」을 중심으로 정하고 나머지는 순서를 미뤘습니다.'],
+'strategy:2':['고른 방향을 언제, 무엇을 확인하며 만들지 정한 계획입니다.','한꺼번에 다 만들었다가 필요 없는 기능이 되면 안 됩니다. 단계마다 확인할 조건을 정합니다.','조건을 채워야 다음 단계로 가고, 3개월 뒤에 계속할지 멈출지 정합니다.'],
+'ax:0':['기획팀이 함께 지키는 규칙을 한곳에 모아 둔 문서 저장소입니다.','목록에서 한 번에 조회하는 건수를 1만 건에서 5천 건으로 바꾸기로 했습니다. 기획서 여러 개를 고쳐야 합니다.','규칙 한 곳만 고치면 되고, 번호를 잘못 적은 기획서는 검사가 찾아 줍니다.'],
+'ax:1':['AI가 기획 문서를 정리하다가 사람에게 물어봐야 할 것만 넘겨주는 화면입니다.','문서마다 내용이 서로 다른 곳이 다섯 군데 나왔습니다. 사람이 정할 것과 AI가 정할 것을 나눕니다.','중요한 결정만 사람이 하고, 정한 내용은 규칙으로 남아 다시 묻지 않습니다.'],
+'ax:2':['바뀐 기획서를 팀 문서에 합치기 전에, 다른 팀원이 직접 해 보는 확인표입니다.','동료가 기획서를 고쳤습니다. 정말 문제없는지 읽기만 하지 않고 직접 해 봅니다.','세 가지를 모두 통과해야 합쳐지므로, 안 되는 기획서가 섞이지 않습니다.'],
+'ax:3':['AI에게 화면을 그려 달라고 하기 전에 채우는 기획서 양식입니다.','새 화면의 기획서를 AI에 맡기려고 합니다. 무엇을 정해 줘야 하는지 칸을 채워 봅니다.','꼭 필요한 것은 시키기 전에 채우고, 모르는 것은 모른다고 남길 수 있습니다.'],
+'qa:flow':['메뉴 하나를 점검하고 고쳐서 끝낼 때까지의 순서표입니다.','기획서 없이 먼저 개발된 메뉴를 맡았습니다. 어디서부터 정리할지 순서를 봅니다.','기획서부터 만들고, 정한 기준을 모두 채워야 한 바퀴가 끝납니다.'],
+'qa:run':['AI 에이전트가 메뉴 하나를 일곱 가지로 나눠 검사하는 화면입니다.','새로 만든 메뉴를 내보내기 전입니다. 권한은 괜찮은지, 데이터는 맞는지 검사합니다.','버튼 한 번으로 일곱 검사가 차례로 돌고, 검사마다 남긴 결과를 볼 수 있습니다.'],
+'qa:result':['검사에서 나온 문제를 종류별로 나눠 맡을 사람에게 보내는 화면입니다.','검사 결과가 나왔습니다. 개발이 고칠 것과 기획팀이 정할 것이 섞여 있어 나눠 봅니다.','문제마다 갈 곳이 하나로 정해지고, 고쳤는지 확인해야 닫힙니다.'],
+'qa:sheet':['화면에 나오는 문구를 표 하나에 모아 틀린 표현을 고치는 화면입니다.','같은 뜻인데 화면마다 말이 다릅니다. 규칙에 어긋난 문구를 찾아 고쳐 봅니다.','자동 점검이 찾고, 사람이 고치고, 정하지 못한 것은 팀 결정으로 넘깁니다.']
+};
 var L=['A','B','C'];
 /* 누른 뒤 비출 자리. 비어 있으면 달라진 조각을 찾아 비춤 */
-var R={'ax:3':['.fm-r','.fm-say','.fm-res'],'exem:dash':['.ex-dash','.ex-dash','.ex-shp'],'exem:mon':['','.ex-il','.hxs'],'exem:biz':['.bm-stage','.bm-svg','.bm-toast,.bm-tst,.bm-deny'],'exem:e2e':['.e2-body','.e2-body','.e2-path .e2-c'],'exem:rum':['.rm-det','.rm-rows','.rm-rank'],'exem:ses':['','.rs-out','.rs-out'],'exem:agent':['.ex-ag','','.ex-cf'],'cmp:overview':['.cm-path','.cm-groups',''],'cmp:inv':['.cm-map','.cm-pn','.cm-pn'],'cmp:account':['.cm-lflow','.cm-lflow',''],'ai-assistant:0':['.msgs .msg:last-child','.msgs .msg:last-child','.msgs .msg:last-child'],'ai-assistant:1':['.x-pane','',''],'ai-assistant:2':['.x-st:nth-child(1)','.x-st:nth-child(2)','.x-st:nth-child(3)'],'ai-assistant:3':['','.x-ans','.x-ans'],'inc:app':['.cs-tbl','.x-md','.cs-tbl'],'inc:spec':['.sd-fn.on','.sp-desc','.sp-desc'],'strategy:0':['.x-tblw','.x-tblw',''],'strategy:1':['.x-dmet','.x-dmet',''],'strategy:2':['.x-pc:nth-child(2)','',''],'ax:0':['.pdocs','.prules',''],'ax:1':['.hout','.hr2','.hout'],'ax:2':['.pt:nth-child(1)','.pt:nth-child(2)','.pmerge'],'qa:flow':['.qa-steps','.qa-card','.qa-card'],'qa:run':['.qa-grps','.qa-grps','.qa-card'],'qa:result':['','.qa-ds',''],'qa:sheet':['.qa-pane','.qa-pane','.qa-pane']};
+var R={'ax:3':['.fm-r','.fm-say','.fm-res'],'exem:dash':['.ex-dash','.ex-dash','.ex-shp'],'exem:mon':['','.ex-il','.hxs'],'exem:biz':['.bm-stage','.bm-svg','.bm-toast,.bm-tst,.bm-deny'],'exem:e2e':['.e2-path .e2-c','.e2-body','.e2-body'],'exem:rum':['.rm-det','.rm-rows','.rm-rank'],'exem:ses':['','.rs-out','.rs-out'],'exem:agent':['.ex-ag','','.ex-cf'],'cmp:overview':['.cm-path','.cm-groups',''],'cmp:inv':['.cm-map','.cm-pn','.cm-pn'],'cmp:account':['.cm-lflow','.cm-lflow',''],'ai-assistant:0':['.msgs .msg:last-child','.msgs .msg:last-child','.msgs .msg:last-child'],'ai-assistant:1':['.x-pane','',''],'ai-assistant:2':['.x-st:nth-child(1)','.x-st:nth-child(2)','.x-st:nth-child(3)'],'ai-assistant:3':['','.x-ans','.x-ans'],'inc:app':['.cs-tbl','.x-md','.cs-tbl'],'inc:spec':['.sd-fn.on','.sp-desc','.sp-desc'],'strategy:0':['.x-tblw','','.x-tblw'],'strategy:1':['.x-dmet','','.x-dmet'],'strategy:2':['.x-pc:nth-child(2)','',''],'ax:0':['.prules','.pdocs',''],'ax:1':['.hout','.hr2','.hout'],'ax:2':['.pt:nth-child(1)','.pt:nth-child(2)','.pmerge'],'qa:flow':['.qa-steps','.qa-card','.qa-card'],'qa:run':['.qa-grps','.qa-grps','.qa-card'],'qa:result':['','.qa-ds',''],'qa:sheet':['.qa-pane','.qa-pane','.qa-pane']};
 /* 코치마크 말: 기능마다 [누르기 전, 누른 뒤] */
 var C={
 'exem:dash':[['기간을 「11/14 하루」로 바꿉니다.','위젯 5개가 11월 14일 하루 값으로 바뀌었습니다. 값을 직접 지정한 「전체 알람 수」는 그대로입니다.'],['서버를 db-web-02로 바꿉니다.','서버를 하나만 바꿨는데 위젯 5개가 모두 db-web-02 값으로 바뀌었습니다.'],['「공유」를 누릅니다.','지금 보는 서버와 기간이 링크에 들어 있습니다. 받는 사람은 같은 화면을 봅니다.']],
 'exem:mon':[['맨 위 알람에서 「바로 열기」를 누릅니다.','목록은 그대로 있고, 오른쪽에 그 DB의 알람과 지표, 로그가 열렸습니다.'],['「주의」를 누릅니다.','목록에 주의 상태인 DB 3개만 남았습니다.'],['목록에서 Oracle을 끕니다.','맵과 목록에서 Oracle만 빠졌습니다.']],
 'exem:biz':[['pay-db를 눌러 연결을 끊습니다.','맵, 목록, 상세에 모두 blocked로 표시됩니다. 어느 화면에서 봐도 같은 상태입니다.'],['연결선 지표를 「SQL 수행 수」로 바꿉니다.','DB로 가는 선에 SQL 수행 수가 나옵니다. SQL이 없는 선은 「해당 없음」입니다.'],['상세 권한을 끄고 대상을 누릅니다.','「권한이 없습니다」만 보이고, 상세 정보는 나오지 않습니다.']],
-'exem:e2e':[['WAS 구간 /api/order를 누릅니다.','위쪽 경로는 그대로 두고, 아래에 이 구간에서 걸린 시간이 나왔습니다.'],['점선으로 표시된 pay-db를 누릅니다.','다른 제품이 수집한 구간이라, 그 제품 화면으로 가는 버튼이 나왔습니다.'],['「모바일 앱」을 누릅니다.','맨 앞 구간이 모바일 앱에서 들어온 값으로 바뀌었습니다.']],
+'exem:e2e':[['「모바일 앱」을 누릅니다.','맨 앞 구간이 모바일 앱에서 들어온 값으로 바뀌었습니다.'],['WAS 구간 /api/order를 누릅니다.','위쪽 경로는 그대로 두고, 아래에 이 구간에서 걸린 시간이 나왔습니다.'],['점선으로 표시된 pay-db를 누릅니다.','다른 제품이 수집한 구간이라, 그 제품 화면으로 가는 버튼이 나왔습니다.']],
 'exem:rum':[['두 번째로 느린 admin-portal을 누릅니다.','오른쪽에 admin-portal이 어디서 시간을 썼는지 나왔습니다.'],['order-web을 누릅니다.','캐싱부터 렌더링까지 구간마다 걸린 시간이 나왔습니다. 막대가 긴 곳이 느린 곳입니다.'],['「내부 업무」를 끕니다.','내부 업무 애플리케이션이 빠지고 순위를 다시 매겼습니다.']],
 'exem:ses':[['',''],['「성능 이벤트」를 끕니다.','사용자 이벤트와 브라우저 오류만 남았습니다.'],['「흐름」을 누릅니다.','같은 이벤트를 일어난 순서대로 이어서 보여 줍니다.']],
 'exem:agent':[['플랫폼에서 「DB」를 누릅니다.','DB 에이전트만 남았습니다.'],['오류 상태인 pg-agent를 누릅니다.','상태가 언제 왜 바뀌었는지 오른쪽에 나왔습니다. 패치 결과와 로그도 여기서 봅니다.'],['대상을 고르고 「패치」를 누릅니다.','패치하기 전에 대상의 지금 상태와 실패할 수 있는 대상을 먼저 알려 줍니다.']],
 'cmp:overview':[['AWS로 바꿉니다.','AWS에는 리전이 있어서 리전을 고르는 단계가 생겼습니다. 보는 순서는 같습니다.'],['「위험」을 누릅니다.','자원마다 위험한 개수만 남아, 어디부터 볼지 바로 보입니다.'],['','']],
-'cmp:inv':[['「미분류」를 누릅니다.','업무 라벨이 없는 자원만 모였습니다. 라벨이 없어도 빠뜨리지 않습니다.'],['billing-batch를 누릅니다.','관계도는 그대로이고, 오른쪽에 billing-batch와 연결된 자원이 나왔습니다.'],['클러스터 B의 billing-api를 누릅니다.','이름은 같지만 클러스터 B의 자원만 나왔습니다.']],
+'cmp:inv':[['「미분류」를 누릅니다.','업무 라벨이 없는 자원만 모였습니다. 라벨이 없어도 빠뜨리지 않습니다.'],['클러스터 B의 billing-api를 누릅니다.','이름은 같지만 클러스터 B의 자원만 나왔습니다.'],['billing-batch를 누릅니다.','관계도는 그대로이고, 오른쪽에 billing-batch와 연결된 자원이 나왔습니다.']],
 'cmp:account':[['「두 제품 모두 계정 없음」을 고릅니다.','처음 오는 사용자에게 필요한 가입 단계로 바뀌었습니다.'],['「두 제품에 계정, 연결 전」을 골라 다음으로 갑니다.','이메일로 상대 제품의 계정을 찾았습니다. 본인 확인은 이번 한 번만 합니다.'],['','']],
 'ai-assistant:0':[['지난주 CPU 사용률을 물어봅니다.','채팅에서 바로 답이 나왔습니다.'],['VM을 한꺼번에 지워 달라고 합니다.','AI가 지우지 않고 목록을 열었습니다. 지울 대상은 사용자가 고릅니다.'],['주간 리포트를 만들어 달라고 합니다.','대시보드와 요일, 시각을 채운 초안이 나왔습니다. 저장은 사용자가 합니다.']],
 'ai-assistant:1':[['기준이 될 자원을 고릅니다.','위젯 4개를 추천한 이유와 함께 보여 줍니다.'],['받는 사람만 고르고 저장합니다.','나머지 값은 AI가 채워 둔 그대로 저장됐습니다.'],['받는 사람을 비워 두고 저장합니다.','받는 사람을 고르라고 알려 주고, 저장하지 않습니다.']],
@@ -2064,10 +2210,10 @@ var C={
 'ai-assistant:3':[['',''],['답을 못 찾은 이유를 되묻습니다.','원인을 설명했습니다. 채점표에도 기록됐습니다.'],['「왜?」라고만 되묻습니다.','다시 「정보 없음」이 나왔습니다. 짧게 물으면 막힌다는 것을 찾았습니다.']],
 'inc:app':[['「기한 초과」를 누릅니다.','기한을 넘긴 장애 5건만 남았습니다.'],['「인시던트 등록」을 누릅니다.','심각도와 실제 발생 시각을 넣으면, 처리 기한을 등록하기 전에 보여 줍니다.'],['「전체 조회」를 누릅니다.','처리가 끝난 장애까지 표로 나왔습니다.']],
 'inc:spec':[['화면 위 번호 5를 누릅니다.','오른쪽에 「처리 완료」 버튼의 기능 설명이 표시됐습니다.'],['「규칙」을 누릅니다.','이 화면이 지키는 규칙만 모였습니다.'],['「기능 정의서」를 누릅니다.','화면 세 장에 쓰인 기능이 ID와 함께 한 목록으로 나왔습니다.']],
-'strategy:0':[['고객을 「금융」으로 바꿉니다.','금융에 해당하지 않는 의무는 흐려지고 「해당 없음」이 됐습니다.'],['「없음」을 누릅니다.','지금 제품에 없는 기능만 또렷하게 남았습니다.'],['','']],
-'strategy:1':[['「등급 운영과 증빙」을 누릅니다.','세 기준이 모두 높아 중심 방향으로 정했습니다.'],['후순위인 「범용 통합 콘솔」을 누릅니다.','어느 기준이 낮아서 미뤘는지 보입니다.'],['','']],
+'strategy:0':[['고객을 「금융」으로 바꿉니다.','금융에 해당하지 않는 의무는 흐려지고 「해당 없음」이 됐습니다.'],['',''],['「없음」을 누릅니다.','지금 제품에 없는 기능만 또렷하게 남았습니다.']],
+'strategy:1':[['「등급 운영과 증빙」을 누릅니다.','세 기준이 모두 높아 중심 방향으로 정했습니다.'],['',''],['후순위인 「범용 통합 콘솔」을 누릅니다.','어느 기준이 낮아서 미뤘는지 보입니다.']],
 'strategy:2':[['1단계 조건을 채웁니다.','조건을 채워 2단계가 열렸습니다. 3단계는 아직 잠겨 있습니다.'],['',''],['','']],
-'ax:0':[['조회 건수 상한을 5천 건으로 바꿉니다.','규칙 한 곳만 바꿨는데 이 번호를 쓰는 기획서가 함께 바뀌었습니다.'],['기획서에 적힌 규칙 번호를 누릅니다.','오른쪽에 어떤 규칙인지, 왼쪽에 어느 기획서가 함께 쓰는지 표시됐습니다.'],['「검토 요청」을 누릅니다.','없는 번호를 적은 기획서를 찾아 알려 줍니다.']],
+'ax:0':[['기획서에 적힌 규칙 번호를 누릅니다.','오른쪽에 어떤 규칙인지, 왼쪽에 어느 기획서가 함께 쓰는지 표시됐습니다.'],['조회 건수 상한을 5천 건으로 바꿉니다.','규칙 한 곳만 바꿨는데 이 번호를 쓰는 기획서가 함께 바뀌었습니다.'],['「검토 요청」을 누릅니다.','없는 번호를 적은 기획서를 찾아 알려 줍니다.']],
 'ax:1':[['「알림 보관과 알림 내역 조회 기간이 다름」을 누릅니다.','보관 기간은 사람이 정해야 해서 AI는 의견만 붙였습니다.'],['「지난 회의에서 정한 권한을 바꿔야 맞음」을 누릅니다.','확정된 결정을 뒤집어야 해서 사람에게 넘어왔습니다.'],['항목을 열고 안을 하나 고릅니다.','「확정」으로 바뀌고, 고른 내용이 규칙에 더해집니다.']],
 'ax:2':[['사용 안내에서 바뀐 기능을 찾습니다.','찾아서 끝까지 해 봤고, 첫 번째 기준을 통과했습니다.'],['비활성 사유를 지운 기획서로 다시 해 봅니다.','사유가 없어서 실패했습니다. 옆에서 바로 고칠 수 있습니다.'],['세 가지를 모두 통과하고 「반영」을 누릅니다.','반영됐습니다. 하나라도 실패하면 이 버튼은 눌리지 않습니다.']],
 'ax:3':[['비어 있는 「화면 목적」을 채웁니다.','빠진 칸이 없어져 AI에 시킬 수 있게 됐습니다.'],['담당자를 아직 몰라 「누가」를 비웁니다.','지시문에 (미확정)으로 적혀, AI가 이름을 지어 넣지 않습니다.'],['「AI에 시키기」를 누릅니다.','초안이 나왔고, 정하지 않은 값은 미결 목록으로 갑니다.']],
@@ -2077,6 +2223,7 @@ var C={
 'qa:sheet':[['분홍색 줄을 누릅니다.','왜 걸렸는지 오른쪽에 나왔습니다.'],['「수정」을 고르고 문구를 고칩니다.','고친 문구를 바로 다시 점검했고, 아직 틀린 용어가 남았다고 알려 줍니다.'],['정책에 없는 표현은 「보류」를 누릅니다.','결정표로 넘어갔습니다. 팀이 함께 정합니다.']]
 };
 
+var seen={};
 function win(pn){return pn.querySelector('.pr-win')}
 function shown(e){if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
 function spot(pn,q){var w=win(pn),l=w?w.querySelectorAll(q):[],i;for(i=0;i<l.length;i++)if(shown(l[i]))return l[i];return null}
@@ -2103,14 +2250,24 @@ function area(pn,j){var w=win(pn),a=w&&w.querySelector('.fx-area');if(!a)return;
  if(!e){a.style.display='none';return}var W=w.getBoundingClientRect(),r=e.getBoundingClientRect(),sc=e.closest('.app-body'),b=sc?Math.min(r.bottom,sc.getBoundingClientRect().bottom):r.bottom;
  a.style.cssText='display:block;left:'+(r.left-W.left-4)+'px;top:'+(r.top-W.top-4)+'px;width:'+(r.width+8)+'px;height:'+(b-r.top+8)+'px'}
 /* 안내 꼬리표가 가리키는 자리가 어느 기능인지 */
-var O={'cmp:inv':[1],'cmp:account':[0,1],'ai-assistant:0':[1],'ai-assistant:1':[1,1,2],'ai-assistant:2':[0,2],'ai-assistant:3':[1,1,2],'strategy:1':[0,1,0],'ax:2':[1,0],'ax:3':[0,2],'qa:result':[1,1,1]};
+var O={'cmp:inv':[2],'cmp:account':[0,1],'ai-assistant:0':[1],'ai-assistant:1':[1,1,2],'ai-assistant:2':[0,2],'ai-assistant:3':[1,1,2],'strategy:1':[0,2,0],'ax:2':[1,0],'ax:3':[0,2],'qa:result':[1,1,1]};
 window.__fxOf=function(pn,e,i){var f=F[pn.dataset.p],best=null,bs=1e12,o=O[pn.dataset.p];if(f&&o&&o[i]!=null&&win(pn)&&win(pn).contains(e))return L[o[i]]+' '+f[o[i]+2][0];if(!f||!win(pn)||!win(pn).contains(e))return null;for(var j=0;j<3;j++){var s=spot(pn,f[j+2][2]);if(s&&(s.contains(e)||e.contains(s))){var r=s.getBoundingClientRect(),z=r.width*r.height;if(z<bs){bs=z;best=L[j]+' '+f[j+2][0]}}}return best};
 document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var f=F[pn.dataset.p];if(!f)return;
- var d=mk('section','fx'),h=mk('p','fx-who'),ol=mk('ul','fx-l');d.setAttribute('aria-label','제공한 기능');h.appendChild(mk('b','',f[0]));h.appendChild(mk('span','',f[1]));d.appendChild(h);
- function go(j,auto){var x=f[j+2],k=pn.dataset.p,n=typeof x[3]==='number',say=C[k][j];
-  window.__coShow(pn,{t:L[j]+' '+x[0],why:P[k][j],a:say[0],z:say[1]||x[1],s:n?window.__bxRows[k][x[3]][3]:x[3],q:n?(window.__bxQ[k]||[])[x[3]]||0:0,area:x[2],res:(R[k]||[])[j]||'',i:j,of:3,prev:j?function(){go(j-1)}:null,next:j<2?function(){go(j+1)}:null,li:ol.children[j]},auto)}
+ var d=mk('section','fx'),h=mk('p','fx-who'),ol=mk('ul','fx-l');d.setAttribute('aria-label','제공한 기능');h.appendChild(mk('b','',f[0]));h.appendChild(mk('span','',f[1]));d.appendChild(h);var bg=mk('dl','fx-bg');[['무슨 화면',I[pn.dataset.p][0]],['예시 상황',I[pn.dataset.p][1]]].forEach(function(z){var w=mk('div');w.appendChild(mk('dt','',z[0]));w.appendChild(mk('dd','',z[1]));bg.appendChild(w)});d.appendChild(bg);
+ /* 장: 시작, 기능마다 설명과 따라 하기, 정리 */
+ var k=pn.dataset.p,pg=[[-1]];f.slice(2).forEach(function(x,j){pg.push([j,0]);if(x[3]!==null)pg.push([j,1])});pg.push([3]);
+ function tab(){var t=[].slice.call(pn.closest('.frame').querySelectorAll('.ft')),i=t.findIndex(function(b){return b.dataset.t===k});return i<0?null:t[i+1]||null}
+ function page(n,auto){var q=pg[n],j=q[0],x=f[j+2],o={i:n,of:pg.length,prev:n?function(){page(n-1)}:null,next:n<pg.length-1?function(){page(n+1)}:null,li:ol.children[j]};
+  if(j<0){o.t='먼저, 어떤 화면인가요';o.area='.pr-bar';o.whole=true;o.nl='시작하기';o.rows=[['화면',I[k][0]],['상황',I[k][1],null,true],['순서',f.slice(2).map(function(y){return y[0]})],['사용법','테두리가 깜빡이는 자리를 직접 눌러 보세요. 누르면 다음으로 넘어갑니다.']];return window.__coShow(pn,o,auto)}
+  if(j>2){var nt=tab(),rl=pn.querySelector(':scope>.rk .rk-a p');o.t='정리';o.area='.pr-bar';o.whole=true;o.rows=[['상황',I[k][1]],['결론',I[k][2],null,true],['규칙',rl?rl.textContent:'']];
+   if(nt){o.nl='다음 화면';o.next=function(){nt.click();setTimeout(function(){var z=document.querySelector('.panel[data-p="'+nt.dataset.t+'"]');if(z&&z.__co)z.__co(-1)},120)}}return window.__coShow(pn,o)}
+  var num=typeof x[3]==='number',s=num?window.__bxRows[k][x[3]][3]:x[3],h=U[k][j],nq=0;if(!num)while(s&&/\?$/.test(s[nq]||''))nq++;
+  o.t=L[j]+' '+x[0];o.area=x[2];o.s=s;o.q=num?(window.__bxQ[k]||[])[x[3]]||0:nq;
+  if(!q[1]){o.rows=[['기능',P[k][j][0]],['목적',P[k][j][1],null,true],['용어',h[0]]];if(s===null)o.rows.push(['사용법',h[1]]);else o.nl='따라 하기';return window.__coShow(pn,o)}
+  o.how=h[1];o.rule=h[2];o.a=C[k][j][0];o.z=C[k][j][1];o.res=R[k][j];window.__coTry(pn,o)}
+ function go(j,auto){seen[k]=1;page(j<0?0:pg.findIndex(function(q){return q[0]===j}),auto)}
  pn.__co=go;
- var st=mk('button','fx-st','A부터 따라가 보기');st.type='button';st.addEventListener('click',function(ev){ev.stopPropagation();go(0)});h.appendChild(st);
+ var st=mk('button','fx-st','사용법 따라 하기');st.type='button';st.addEventListener('click',function(ev){ev.stopPropagation();go(-1)});h.appendChild(st);
  f.slice(2).forEach(function(x,j){var li=mk('li'),t=mk('p','fx-n'),b=mk('button','fx-go','화면에서 보기');t.appendChild(mk('i','',L[j]));t.appendChild(mk('b','',x[0]));li.appendChild(t);li.appendChild(mk('p','fx-d',x[1]));var wy=mk('p','fx-w');wy.appendChild(mk('b','','목적'));wy.appendChild(mk('span','',P[pn.dataset.p][j][1]));li.appendChild(wy);b.type='button';b.setAttribute('aria-label',x[0]+' '+b.textContent);li.appendChild(b);
   li.addEventListener('mouseenter',function(){area(pn,j)});li.addEventListener('mouseleave',function(){area(pn,null)});b.addEventListener('focus',function(){area(pn,j)});b.addEventListener('blur',function(){area(pn,null)});
   b.addEventListener('click',function(ev){ev.stopPropagation();area(pn,null);go(j)});
@@ -2119,15 +2276,15 @@ document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var f=F[
  if(ru){var rp=mk('p','fx-r');rp.appendChild(mk('b','','이렇게 정했습니다'));rp.appendChild(mk('span','',ru.textContent));d.appendChild(rp)}
  if(rk){rk.insertAdjacentElement('beforebegin',d);rk.hidden=true}else pn.insertBefore(d,pn.firstChild);pn.classList.add('has-fx');if(parseFloat(getComputedStyle(pn).paddingLeft)<8)pn.classList.add('fx-p');var ph=pn.querySelector(':scope>.p-hd');if(ph&&!ph.textContent.trim())ph.style.display='none'});
 function all(){document.querySelectorAll('.frame .panel.has-fx').forEach(function(pn){var on=shown(win(pn));pn.classList.toggle('fx-off',!on);if(on){var r=pn.getBoundingClientRect();if(r.bottom>-200&&r.top<innerHeight+200)pins(pn)}})}
-/* 프로토타입이 화면에 들어와 멈추면 A부터 저절로 열림. 탭마다 한 번, 닫기를 누르면 그 뒤로는 열지 않음 */
-var seen={},still=0;addEventListener('scroll',function(){still=Date.now()},{passive:true});
+/* 프로토타입이 화면에 들어와 멈추면 사용법 말풍선이 저절로 열림. 탭마다 한 번, 닫기를 누르면 그 뒤로는 열지 않음 */
+var still=0;addEventListener('scroll',function(){still=Date.now()},{passive:true});
 document.addEventListener('pointerdown',function(e){var pn=e.target.closest&&e.target.closest('.pr-win')&&e.target.closest('.panel.has-fx');still=Date.now();if(pn)seen[pn.dataset.p]=1},true);
 function greet(){var h=window.__coHold();if(h&&h.auto){var R=h.w.getBoundingClientRect();if(R.bottom<90||R.top>innerHeight-60)window.__coStop();return}
  if(window.__coMute||h||window.__bxPlay||document.hidden||Date.now()-still<550)return;
  document.querySelectorAll('.frame .panel.has-fx:not(.fx-off)').forEach(function(pn){var k=pn.dataset.p,w=win(pn);if(seen[k]||window.__coHold()||!shown(w))return;
   var W=w.getBoundingClientRect(),vs=Math.min(W.bottom,innerHeight)-Math.max(W.top,60);if(vs<Math.min(W.height*.6,innerHeight*.5))return;
-  var e=spot(pn,F[k][2][2]);if(!e)return;var r=e.getBoundingClientRect(),x=(Math.max(r.left,0)+Math.min(r.right,innerWidth))/2,y=Math.max(r.top,70)+Math.min(r.height,40)/2;
-  if(r.top<66||y>innerHeight-50)return;var t=document.elementFromPoint(x,y);if(!t||!w.contains(t))return;seen[k]=1;pn.__co(0,true)})}
+  var e=w.querySelector('.pr-bar')||w;var r=e.getBoundingClientRect(),x=(Math.max(r.left,0)+Math.min(r.right,innerWidth))/2,y=Math.max(r.top,70)+Math.min(r.height,40)/2;
+  if(r.top<66||y>innerHeight-50)return;var t=document.elementFromPoint(x,y);if(!t||!w.contains(t))return;pn.__co(-1,true)})}
 setInterval(greet,250);
 all();setInterval(all,250);addEventListener('resize',all);var tk=0;document.addEventListener('scroll',function(e){if(e.target!==document&&!tk)tk=requestAnimationFrame(function(){tk=0;all()})},true)
 })();
