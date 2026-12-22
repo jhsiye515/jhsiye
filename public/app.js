@@ -480,6 +480,27 @@ hand:function(r){
     var ud=r.querySelector('[data-undo]');if(ud)ud.onclick=function(){delete it.dec;draw()}}
   draw();
 },
+form:function(r){
+  var N=[['goal','화면 목적',1,'워크스페이스마다 쿼터를 정하고 바꾼다'],['perm','역할별 권한',1,'운영자는 설정, 나머지는 조회만'],['empty','예외와 빈 상태',1,'쿼터가 없으면 「쿼터 미할당」으로 표시'],['copy','안내 문구',1,'저장 끝 「쿼터를 저장했습니다.」']];
+  var Q=[['what','정할 것','두 사람이 같은 쿼터를 동시에 바꿀 때 무엇을 남길지'],['who','누가','기획 담당자'],['when','언제까지','다음 리뷰 전']];
+  var V,L=$(r,'.fm-l'),O=$(r,'.fm-r');
+  function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function f(k,n,req,ph){return '<div class="fm-f" data-f="'+k+'"><label><span>'+n+(req?' <i>필수</i>':'')+'</span><input type="text" data-k="'+k+'" value="'+esc(V[k])+'" placeholder="'+(req?'':'모르면 비워 두세요')+'"></label><button type="button" data-ex="'+k+'"></button></div>'}
+  function form(){L.innerHTML='<p class="ph">쿼터 설정 화면</p>'+N.map(function(x){return f(x[0],x[1],1)}).join('')+'<div class="fm-q"><p class="ph">확인 필요</p>'+Q.map(function(x){return f(x[0],x[1],0)}).join('')+'</div>';btn()}
+  function btn(){N.concat(Q).forEach(function(x){var b=$(L,'[data-ex="'+x[0]+'"]');b.textContent=V[x[0]].trim()?'비우기':'예시 넣기';b.setAttribute('aria-label',x[1]+' '+b.textContent)});
+    N.forEach(function(x){$(L,'[data-f="'+x[0]+'"]').classList.toggle('miss',!V[x[0]].trim())})}
+  function val(k){var t=V[k].trim();return t?esc(t):'<mark>(미확정)</mark>'}
+  function out(){var m=N.filter(function(x){return !V[x[0]].trim()}),u=Q.filter(function(x){return !V[x[0]].trim()}).length;
+    O.innerHTML=(m.length?'<div class="fm-miss"><b>빠진 칸 '+m.length+'</b><p>'+m.map(function(x){return x[1]}).join(', ')+'</p><p>채우기 전에는 시킬 수 없습니다.</p></div>':'<div class="fm-ok"><b>빠진 칸 없음</b><p>'+(u?'모르는 값 '+u+'개는 (미확정)으로 적습니다.':'모든 칸을 채웠습니다.')+'</p></div>')
+     +'<div class="fm-s'+(m.length?' off':'')+'"><p class="ph">AI에 시킬 말</p><div class="fm-say"><p>쿼터 설정 화면 설계서를 만들어 주세요.</p>'+N.map(function(x){return '<p>'+x[1]+': '+(V[x[0]].trim()?esc(V[x[0]].trim()):'<mark>빈칸</mark>')+'</p>'}).join('')+'<p>정할 것: '+val('what')+'</p><p>누가: '+val('who')+' · 언제까지: '+val('when')+'</p><p>(미확정)은 값을 채우지 말고 그대로 남겨 주세요.</p></div><button type="button" class="m-btn" data-send'+(m.length?' disabled':'')+'>AI에 시키기</button><div class="fm-res"></div></div>'}
+  function start(){V={};N.concat(Q).forEach(function(x){V[x[0]]=x[3]||x[2]});V.goal='';V.who='';form();out()}
+  L.addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;V[k]=e.target.value;btn();out()});
+  L.addEventListener('click',function(e){var b=e.target.closest('[data-ex]');if(!b)return;var k=b.dataset.ex,x=N.concat(Q).filter(function(y){return y[0]===k})[0];V[k]=V[k].trim()?'':(x[3]||x[2]);$(L,'[data-k="'+k+'"]').value=V[k];btn();out()});
+  O.addEventListener('click',function(e){if(e.target.closest('[data-rst]')){start();return}
+    if(!e.target.closest('[data-send]'))return;var u=Q.filter(function(x){return !V[x[0]].trim()});
+    $(O,'.fm-res').innerHTML='<p class="ok">화면 설계서 초안을 받았습니다.</p><p>'+(u.length?'「'+u.map(function(x){return x[1]}).join('」, 「')+'」는 (미확정)으로 남아 미결 모아보기에 올라갑니다.':'(미확정)으로 남은 값이 없습니다.')+'</p><button type="button" class="m-btn ghost" data-rst="1">처음 상태로</button>'});
+  start();
+},
 pass:function(r){
   var S={guide:true,reason:true,name:true},done={},merged=false;
   var T=[['guide','바뀐 기능을 사용 안내에서 찾아 끝까지 따라 함','사용 안내에 「처리 현황」이 있음','사용 안내에 없음'],
@@ -1555,6 +1576,7 @@ var G={
 'ax:0':[['5천 건'],['검토 요청']],
 'ax:1':[['알림 보관과','.hit'],['일괄 삭제 확인 방식','.hit']],
 'ax:2':[['비활성 사유가 적혀 있음'],['사용 안내에서 찾기']],
+'ax:3':[['예시 넣기','[data-ex=goal]'],['AI에 시키기']],
 'qa:flow':[['없음 (선개발)']],
 'qa:run':[['검사 실행']],
 'qa:result':[['개발이 고치기 시작'],['개발이 수정 완료'],['수정 확인에서 실패']],
@@ -1707,6 +1729,10 @@ var B={
  ['비활성 사유를 지우고 「승인」에 마우스를 올림','2번이 실패로 표시됨','「반영」이 열리지 않음',['[data-s=reason]:checked?','[data-do=reason]']],
  ['「기획서 고치기」를 누르고 세 가지를 다시 함','모두 통과로 바뀌고 「반영」이 열림','고친 항목은 처음부터 다시 봄',['[data-fx]?','[data-do=guide]','[data-do=reason]','[data-do=name]']],
  ['「반영」을 누름','반영됨으로 바뀜','하나라도 통과하지 못했으면 눌리지 않음',['[data-fx]?','[data-do=guide]','[data-do=reason]','[data-do=name]','[data-mg]:enabled?']]],
+'ax:3':[
+ ['「화면 목적」을 채움','「빠진 칸」이 없어지고 「AI에 시키기」가 열림','필수 칸이 하나라도 비면 눌리지 않음',['[data-rst]?','[data-f=goal].miss [data-ex]']],
+ ['모르는 「누가」를 비워 둠','지시문에 (미확정)으로 적힘','AI가 담당자를 지어 넣지 않음',['[data-f=who] input:placeholder-shown?','[data-ex=who]']],
+ ['「AI에 시키기」를 누름','화면 설계서 초안을 받음','(미확정)은 미결 모아보기에 올라감',['[data-f=goal].miss [data-ex]?','[data-send]:enabled']]],
 'qa:flow':[
  ['「없음 (선개발)」으로 바꿈','「기획서 작성」 단계가 끼어듦','기획서가 생기기 전에는 동작을 검사하지 않음',['[data-qh="1"]','[data-qh="0"]']],
  ['「검증」에서 종료 기준을 채움','네 가지를 다 채우면 다음 단계가 열림','하나라도 비면 같은 차수를 다시 돌림',['[data-qs="7"]','[data-qg="0"]:not(:checked)?','[data-qg="1"]:not(:checked)?','[data-qg="2"]:not(:checked)?','[data-qg="3"]:not(:checked)?']]],
@@ -1793,7 +1819,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&hold)stop()
 var tick=0;function follow(){if(hold&&!tick)tick=requestAnimationFrame(function(){tick=0;light(true)})}
 document.addEventListener('scroll',function(e){if(e.target!==document)follow()},true);addEventListener('resize',follow);
 /* 조용히 되돌리는 앞 단계 수 */
-var Q={'exem:dash':[1],'exem:mon':[0,1,2],'exem:e2e':[1],'exem:ses':[1,1,1],'exem:agent':[3,3,2],'cmp:overview':[1,1],'cmp:inv':[1,1],'ai-assistant:1':[2,2,1],'inc:app':[3,3,2],'inc:spec':[2,2],'strategy:0':[1,1],'strategy:1':[1],'ax:0':[2,1,1],'ax:2':[0,1,4],'qa:flow':[1],'qa:result':[3,1,1],'qa:sheet':[0,1]};
+var Q={'exem:dash':[1],'exem:mon':[0,1,2],'exem:e2e':[1],'exem:ses':[1,1,1],'exem:agent':[3,3,2],'cmp:overview':[1,1],'cmp:inv':[1,1],'ai-assistant:1':[2,2,1],'inc:app':[3,3,2],'inc:spec':[2,2],'strategy:0':[1,1],'strategy:1':[1],'ax:0':[2,1,1],'ax:2':[0,1,4],'ax:3':[1,1,1],'qa:flow':[1],'qa:result':[3,1,1],'qa:sheet':[0,1]};
 function play(pn,row,tr){var k=pn.dataset.p,n=B[k].indexOf(row);coach(pn,{t:row[0],a:row[0],z:row[1]+(row[2]?'. '+row[2]:'')+'.',s:row[3],q:(Q[k]||[])[n]||0,li:tr})}
 window.__bxQ=Q;window.__coach=coach;
 window.__bxRows=B;window.__coStop=stop;
@@ -1900,6 +1926,10 @@ var F={
  ['사용 안내 따라 하기','바뀐 기능이 사용 안내에 있는지 직접 찾아 끝까지 해 봅니다.','.pt:nth-child(1)',['[data-do=guide]']],
  ['실패한 이유 보기','무엇이 빠져서 실패했는지 그 자리에 나오고 바로 고칠 수 있습니다.','.pt:nth-child(2)',0],
  ['통과해야 반영하기','세 가지를 모두 통과하기 전에는 「반영」이 눌리지 않습니다.','.pmerge',2]],
+'ax:3':['기획자','화면 하나의 기획서를 AI에 맡기기 전에 정할 것을 채웁니다.',
+ ['빠진 칸 알려 주기','필수 칸이 비면 어느 칸인지 알려 주고, 채울 때까지 시킬 수 없습니다.','.fm-f[data-f=goal]',0],
+ ['모르는 것은 비워 두기','담당자나 기한을 모르면 비워 둡니다. 지시문에 (미확정)으로 적힙니다.','.fm-q',1],
+ ['그대로 AI에 시키기','채운 칸이 지시문으로 만들어져 따로 쓰지 않아도 됩니다.','.fm-s',2]],
 'qa:flow':['기획자','메뉴 하나를 점검부터 개발 요청, 검증까지 차례로 정비합니다.',
  ['기획서 없는 메뉴도 시작','기획서가 없으면 지금 화면을 옮겨 기획서를 만드는 단계가 생깁니다.','.qa-q',0],
  ['단계마다 할 일 보기','단계를 누르면 누가 하고, 무엇이 나오고, 언제 끝나는지 보입니다.','.qa-card',['[data-qs="1"]']],
@@ -1919,7 +1949,7 @@ var F={
 };
 var L=['A','B','C'];
 /* 누른 뒤 비출 자리. 비어 있으면 달라진 조각을 찾아 비춤 */
-var R={'exem:dash':['.ex-dash','.ex-dash','.ex-shp'],'exem:mon':['','.ex-il','.hxs'],'exem:biz':['.bm-stage','.bm-svg','.bm-toast,.bm-tst,.bm-deny'],'exem:e2e':['.e2-body','.e2-body','.e2-path .e2-c'],'exem:rum':['.rm-det','.rm-rows','.rm-rank'],'exem:ses':['','.rs-out','.rs-out'],'exem:agent':['.ex-ag','','.ex-cf'],'cmp:overview':['.cm-path','.cm-groups',''],'cmp:inv':['.cm-map','.cm-pn','.cm-pn'],'cmp:account':['.cm-lflow','.cm-lflow',''],'ai-assistant:0':['.msgs .msg:last-child','.msgs .msg:last-child','.msgs .msg:last-child'],'ai-assistant:1':['.x-pane','',''],'ai-assistant:2':['.x-st:nth-child(1)','.x-st:nth-child(2)','.x-st:nth-child(3)'],'ai-assistant:3':['','.x-ans','.x-ans'],'inc:app':['.cs-tbl','.x-md','.cs-tbl'],'inc:spec':['.sd-fn.on','.sp-desc','.sp-desc'],'strategy:0':['.x-tblw','.x-tblw',''],'strategy:1':['.x-dmet','.x-dmet',''],'strategy:2':['.x-pc:nth-child(2)','',''],'ax:0':['.pdocs','.prules',''],'ax:1':['.hout','.hr2','.hout'],'ax:2':['.pt:nth-child(1)','.pt:nth-child(2)','.pmerge'],'qa:flow':['.qa-steps','.qa-card','.qa-card'],'qa:run':['.qa-grps','.qa-grps','.qa-card'],'qa:result':['','.qa-ds',''],'qa:sheet':['.qa-pane','.qa-pane','.qa-pane']};
+var R={'ax:3':['.fm-r','.fm-say','.fm-res'],'exem:dash':['.ex-dash','.ex-dash','.ex-shp'],'exem:mon':['','.ex-il','.hxs'],'exem:biz':['.bm-stage','.bm-svg','.bm-toast,.bm-tst,.bm-deny'],'exem:e2e':['.e2-body','.e2-body','.e2-path .e2-c'],'exem:rum':['.rm-det','.rm-rows','.rm-rank'],'exem:ses':['','.rs-out','.rs-out'],'exem:agent':['.ex-ag','','.ex-cf'],'cmp:overview':['.cm-path','.cm-groups',''],'cmp:inv':['.cm-map','.cm-pn','.cm-pn'],'cmp:account':['.cm-lflow','.cm-lflow',''],'ai-assistant:0':['.msgs .msg:last-child','.msgs .msg:last-child','.msgs .msg:last-child'],'ai-assistant:1':['.x-pane','',''],'ai-assistant:2':['.x-st:nth-child(1)','.x-st:nth-child(2)','.x-st:nth-child(3)'],'ai-assistant:3':['','.x-ans','.x-ans'],'inc:app':['.cs-tbl','.x-md','.cs-tbl'],'inc:spec':['.sd-fn.on','.sp-desc','.sp-desc'],'strategy:0':['.x-tblw','.x-tblw',''],'strategy:1':['.x-dmet','.x-dmet',''],'strategy:2':['.x-pc:nth-child(2)','',''],'ax:0':['.pdocs','.prules',''],'ax:1':['.hout','.hr2','.hout'],'ax:2':['.pt:nth-child(1)','.pt:nth-child(2)','.pmerge'],'qa:flow':['.qa-steps','.qa-card','.qa-card'],'qa:run':['.qa-grps','.qa-grps','.qa-card'],'qa:result':['','.qa-ds',''],'qa:sheet':['.qa-pane','.qa-pane','.qa-pane']};
 /* 코치마크 말: 기능마다 [누르기 전, 누른 뒤] */
 var C={
 'exem:dash':[['기간을 「11/14 하루」로 바꿉니다.','위젯 5개가 11월 14일 하루 값으로 바뀌었습니다. 값을 직접 지정한 「전체 알람 수」는 그대로입니다.'],['서버를 db-web-02로 바꿉니다.','서버를 하나만 바꿨는데 위젯 5개가 모두 db-web-02 값으로 바뀌었습니다.'],['「공유」를 누릅니다.','지금 보는 서버와 기간이 링크에 들어 있습니다. 받는 사람은 같은 화면을 봅니다.']],
@@ -1944,6 +1974,7 @@ var C={
 'ax:0':[['조회 건수 상한을 5천 건으로 바꿉니다.','규칙 한 곳만 바꿨는데 이 번호를 쓰는 기획서가 함께 바뀌었습니다.'],['기획서에 적힌 규칙 번호를 누릅니다.','오른쪽에 어떤 규칙인지, 왼쪽에 어느 기획서가 함께 쓰는지 표시됐습니다.'],['「검토 요청」을 누릅니다.','없는 번호를 적은 기획서를 찾아 알려 줍니다.']],
 'ax:1':[['「알림 보관과 알림 내역 조회 기간이 다름」을 누릅니다.','보관 기간은 사람이 정해야 해서 AI는 의견만 붙였습니다.'],['「지난 회의에서 정한 권한을 바꿔야 맞음」을 누릅니다.','확정된 결정을 뒤집어야 해서 사람에게 넘어왔습니다.'],['항목을 열고 안을 하나 고릅니다.','「확정」으로 바뀌고, 고른 내용이 규칙에 더해집니다.']],
 'ax:2':[['사용 안내에서 바뀐 기능을 찾습니다.','찾아서 끝까지 해 봤고, 첫 번째 기준을 통과했습니다.'],['비활성 사유를 지운 기획서로 다시 해 봅니다.','사유가 없어서 실패했습니다. 옆에서 바로 고칠 수 있습니다.'],['세 가지를 모두 통과하고 「반영」을 누릅니다.','반영됐습니다. 하나라도 실패하면 이 버튼은 눌리지 않습니다.']],
+'ax:3':[['비어 있는 「화면 목적」을 채웁니다.','빠진 칸이 없어져 AI에 시킬 수 있게 됐습니다.'],['담당자를 아직 몰라 「누가」를 비웁니다.','지시문에 (미확정)으로 적혀, AI가 이름을 지어 넣지 않습니다.'],['「AI에 시키기」를 누릅니다.','초안이 나왔고, 정하지 않은 값은 미결 목록으로 갑니다.']],
 'qa:flow':[['기획서가 없는 메뉴라고 고릅니다.','「기획서 작성」 단계가 새로 생겼습니다.'],['「수집 · 검사」 단계를 누릅니다.','누가 하고, 무엇이 나오고, 언제 끝나는지 나왔습니다.'],['「검증」에서 기준 네 가지를 채웁니다.','기준을 모두 채워 다음 단계로 갈 수 있습니다.']],
 'qa:run':[['「권한」을 누릅니다.','권한을 보는 검사에 색이 들어왔습니다.'],['「검사 실행」을 누릅니다.','묶음마다 차례로 검사가 돌아갑니다.'],['「API · 데이터」를 누릅니다.','이 검사가 무엇을 보고 무엇을 남기는지 나왔습니다.']],
 'qa:result':[['「개선 제안」에서 공통 정책을 어긴 경우를 고릅니다.','개선 제안이 아니라 결함으로 옮겼습니다.'],['고친 결함을 다시 확인했는데 실패했습니다.','「재발」로 바뀌었습니다. 다시 고칠 때까지 닫히지 않습니다.'],['「결정 필요」에서 추천대로 정합니다.','기준에 먼저 반영하는 단계로 넘어갔습니다.']],
@@ -1976,7 +2007,7 @@ function area(pn,j){var w=win(pn),a=w&&w.querySelector('.fx-area');if(!a)return;
  if(!e){a.style.display='none';return}var W=w.getBoundingClientRect(),r=e.getBoundingClientRect(),sc=e.closest('.app-body'),b=sc?Math.min(r.bottom,sc.getBoundingClientRect().bottom):r.bottom;
  a.style.cssText='display:block;left:'+(r.left-W.left-4)+'px;top:'+(r.top-W.top-4)+'px;width:'+(r.width+8)+'px;height:'+(b-r.top+8)+'px'}
 /* 안내 꼬리표가 가리키는 자리가 어느 기능인지 */
-var O={'cmp:inv':[1],'cmp:account':[0,1],'ai-assistant:0':[1],'ai-assistant:1':[1,1,2],'ai-assistant:2':[0,2],'ai-assistant:3':[1,1,2],'strategy:1':[0,1,0],'ax:2':[1,0],'qa:result':[1,1,1]};
+var O={'cmp:inv':[1],'cmp:account':[0,1],'ai-assistant:0':[1],'ai-assistant:1':[1,1,2],'ai-assistant:2':[0,2],'ai-assistant:3':[1,1,2],'strategy:1':[0,1,0],'ax:2':[1,0],'ax:3':[0,2],'qa:result':[1,1,1]};
 window.__fxOf=function(pn,e,i){var f=F[pn.dataset.p],best=null,bs=1e12,o=O[pn.dataset.p];if(f&&o&&o[i]!=null&&win(pn)&&win(pn).contains(e))return L[o[i]]+' '+f[o[i]+2][0];if(!f||!win(pn)||!win(pn).contains(e))return null;for(var j=0;j<3;j++){var s=spot(pn,f[j+2][2]);if(s&&(s.contains(e)||e.contains(s))){var r=s.getBoundingClientRect(),z=r.width*r.height;if(z<bs){bs=z;best=L[j]+' '+f[j+2][0]}}}return best};
 document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var f=F[pn.dataset.p];if(!f)return;
  var d=mk('section','fx'),h=mk('p','fx-who'),ol=mk('ul','fx-l');d.setAttribute('aria-label','제공한 기능');h.appendChild(mk('b','',f[0]));h.appendChild(mk('span','',f[1]));d.appendChild(h);
@@ -1993,3 +2024,5 @@ document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var f=F[
 function all(){document.querySelectorAll('.frame .panel.has-fx').forEach(function(pn){var on=shown(win(pn));pn.classList.toggle('fx-off',!on);if(on){var r=pn.getBoundingClientRect();if(r.bottom>-200&&r.top<innerHeight+200)pins(pn)}})}
 all();setInterval(all,250);addEventListener('resize',all);var tk=0;document.addEventListener('scroll',function(e){if(e.target!==document&&!tk)tk=requestAnimationFrame(function(){tk=0;all()})},true)
 })();
+
+(function(){document.querySelectorAll('[data-mkgo]').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector('.ft[data-t="'+a.dataset.mkgo+'"]');if(!t)return;e.preventDefault();t.click();t.closest('.frame').scrollIntoView({block:'start'})})})})();

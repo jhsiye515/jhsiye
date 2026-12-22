@@ -3828,3 +3828,52 @@ html body .panel.fx-off .fx-st{display:none}
 .gd-ring{animation-duration:2.6s}
 @media (max-width:760px){html:where(:not(.pcf)) body .fx .fx-who{display:block}html:where(:not(.pcf)) body .fx .fx-st{display:block;margin:10px 0 0}}
 @media (prefers-reduced-motion:reduce){.co-ly,.co-h,.co-b,.co-b.on,.co-cur,.fx-area{transition:none}.co-cur.tap svg,.co-cur.tap::after{animation:none;opacity:0}}
+
+/* 만든 에이전트와 양식 */
+html body section.case .made{margin:34px 0 40px}
+html body section.case .made h4{margin:0 0 18px;font-size:22px;font-weight:750;letter-spacing:-.02em;color:var(--ink)}
+html body section.case .made .mk-l{margin:26px 0 0;padding-bottom:8px;border-bottom:1.5px solid var(--ink);font-size:15px;font-weight:700;color:var(--ink)}
+html body section.case .made ul{list-style:none;margin:0;padding:0}
+html body section.case .made li{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;margin:0;padding:20px 0;border-bottom:1px solid var(--line)}
+html body section.case .made li::before{content:none}
+html body section.case .made .mk-i{display:block;width:230px;height:144px;margin:0;padding:0;border:1px solid #d5dae2;border-radius:6px;overflow:hidden;background:#fff;box-shadow:none}
+html body section.case .made .mk-i img{display:block;width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+html body section.case .made button.mk-i>img{width:170%!important;max-width:none!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:0 0!important;margin:0!important;padding:0!important}
+html body .fm .fm-l,html body .fm .fm-r{border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+html body section.case .made .mk-t{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:12px 16px;box-sizing:border-box}
+html body section.case .made .mk-t p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
+html body section.case .made .mk-t .no{color:#b3372f;margin-bottom:8px}
+html body section.case .made .mk-t .ok{color:#23724a}
+html body section.case .made .mk-t b{display:block;font-size:16px;margin:0 0 6px}
+html body section.case .made h5{margin:0 0 5px;font-size:17.5px;font-weight:700;color:var(--ink)}
+html body section.case .made .mk-b>p{margin:0 0 11px;font-size:15px;line-height:1.6;color:var(--ink)}
+html body section.case .made dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 0;margin:0}
+html body section.case .made dt,html body section.case .made dd{margin:0;padding:0;border:0;font-size:14px;line-height:1.55}
+html body section.case .made dt{color:var(--soft)}
+html body section.case .made dd{color:var(--ink)}
+html body section.case .made a{display:inline-block;margin-top:9px;font-size:14px;font-weight:650;color:color-mix(in srgb,var(--c) 80%,#000);text-decoration:underline;text-underline-offset:3px}
+html body section.case .made .mk-n{margin:14px 0 0;font-size:14px;color:var(--soft)}
+html body section.case .made .mk-n a{margin:0}
+.fm{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px}
+.fm .ph{margin:0 0 10px}
+.fm-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:0 0 12px}
+.fm-f label span{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:#2b3340}
+.fm-f label i{font-style:normal;font-weight:500;color:#6a7280;margin-left:4px}
+.fm-f input{width:100%;box-sizing:border-box;height:38px;border:1px solid #cfd5de;border-radius:6px;padding:0 11px;font:inherit;font-size:14px;color:#1d2430;background:#fff}
+.fm-f input:focus-visible{outline:2px solid var(--c);outline-offset:0}
+.fm-f.miss input{border-color:#c8463c}
+.fm-f button{height:38px;min-width:78px;border:1px solid #cfd5de;border-radius:6px;background:#fff;font:inherit;font-size:13px;color:#2b3340;cursor:pointer}
+.fm-q{margin-top:18px;padding-top:16px;border-top:1px solid #dde2e9}
+.fm-miss,.fm-ok{border:1px solid #c8463c;border-radius:6px;padding:11px 14px;margin-bottom:16px}
+.fm-ok{border-color:#3c8a60}
+.fm-miss b{color:#b3372f}.fm-ok b{color:#23724a}
+html body .fm-miss p,html body .fm-ok p{margin:2px 0 0;font-size:13.5px;line-height:1.5}
+.fm-say{border:1px solid #d5dae2;border-radius:6px;padding:12px 14px;margin-bottom:12px;background:#f7f8fa}
+html body .fm-say p{margin:0 0 5px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.fm-say mark{background:none;color:#b3372f;font-weight:700}
+.fm-s.off .fm-say{color:#7a828f}
+.fm-s .m-btn:disabled{opacity:.45;cursor:not-allowed}
+html body .fm-res p{margin:10px 0 0;font-size:13.5px;line-height:1.5}
+.fm-res .ok{color:#23724a;font-weight:700}
+.fm-res .m-btn{margin-top:10px}
+@media (max-width:760px){.fm{grid-template-columns:minmax(0,1fr)}html body section.case .made li{grid-template-columns:minmax(0,1fr);gap:14px}html body section.case .made .mk-i{width:100%;height:auto;max-height:210px}html body section.case .made button.mk-i{height:200px}}
