@@ -184,11 +184,11 @@ var PF={
  vsphere:{n:'vSphere',p:'vCenter vc-prod-01',region:null,sum:'데이터센터 2 · 클러스터 3 · 자원 250개',
   st:{위험:6,'확인 필요':32,정상:196,'측정 불가':16},
   groups:[['컴퓨트',[['가상 머신',[4,22,146,8]]]],['네트워크',[['분산 포트 그룹',[0,3,29,6]],['분산 스위치',[0,1,2,0]]]],['스토리지',[['데이터스토어',[1,2,7,1]],['데이터스토어 클러스터',[0,1,1,1]]]],['관리',[['ESXi 호스트',[1,2,9,0]],['클러스터',[0,1,2,0]]]]],
-  top:[['esx-prod-04','CPU',91.0],['cl-prod','CPU',61.2],['dsc-prod','사용률',91.0]],note:'리전이 없어 공급자에서 바로 개요로 들어갑니다. 상태는 vCenter 헬스 상태(빨강, 노랑, 초록, 회색)를 옮겼습니다.'},
+  top:[['esx-prod-04','CPU',91.0],['dsc-prod','사용률',91.0],['cl-prod','CPU',61.2]],note:'리전이 없어 공급자에서 바로 개요로 들어갑니다. 상태는 vCenter 헬스 상태(빨강, 노랑, 초록, 회색)를 옮겼습니다.'},
  aws:{n:'AWS',p:'계정 prod-account',region:['ap-northeast-2','us-east-1'],sum:'EC2 64 · EBS 128 · ELB 9',
   st:{위험:3,'확인 필요':11,정상:181,'측정 불가':6},
   groups:[['컴퓨트',[['EC2 인스턴스',[2,6,54,2]]]],['스토리지',[['EBS 볼륨',[1,4,120,3]]]],['네트워크',[['로드밸런서',[0,1,7,1]]]]],
-  top:[['api-prod-02','CPU',88.4],['batch-07','CPU',73.0],['vol-data-01','IOPS',81.5]],note:'계정 다음에 리전을 고르고 개요로 들어갑니다. 개요에는 위험한 자원, 알람, 비용이 함께 보입니다.'},
+  top:[['api-prod-02','CPU',88.4],['vol-data-01','IOPS',81.5],['batch-07','CPU',73.0]],note:'계정 다음에 리전을 고르고 개요로 들어갑니다. 개요에는 위험한 자원, 알람, 비용이 함께 보입니다.'},
  k8s:{n:'Kubernetes',p:'클러스터 k8s-prod',region:null,sum:'노드 12 · 네임스페이스 18 · 파드 342',
   st:{위험:2,'확인 필요':7,정상:330,'측정 불가':3},
   groups:[['노드',[['노드',[1,1,10,0]]]],['워크로드',[['파드',[1,5,318,3]],['Deployment',[0,1,11,0]]]]],
@@ -1567,7 +1567,7 @@ function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
 function clickable(e){if(e.matches('button,a,label,tr,select,input,[role=button],g'))return true;return getComputedStyle(e).cursor==='pointer'}
 function find(pn,step){var t=step[0],sel=step[1],best=null,bl=1e9;
  var list=sel?pn.querySelectorAll(sel):pn.querySelectorAll('button,a,label,tr,[role=button],g,div,span,li,td');
- for(var i=0;i<list.length;i++){var e=list[i];if(e.closest('.rk,.why,.dv,.gd-x'))continue;var tx=e.textContent||'';if(tx.indexOf(t)<0||!vis(e))continue;if(!sel&&!clickable(e))continue;
+ for(var i=0;i<list.length;i++){var e=list[i];if(e.closest('.fx,.fx-ly,.bx,.rk,.why,.dv,.gd-x'))continue;var tx=e.textContent||'';if(tx.indexOf(t)<0||!vis(e))continue;if(!sel&&!clickable(e))continue;
   if(tx.length<bl){bl=tx.length;best=e}}
  if(best&&!sel){var c=best;while(c&&c!==pn&&!c.matches('button,a,label,tr,[role=button],g')&&c.parentElement&&getComputedStyle(c.parentElement).cursor==='pointer')c=c.parentElement;best=c}
  return best}
@@ -1578,7 +1578,7 @@ function place(){if(window.__bxPlay){if(ring)ring.style.display='none';if(tag)ta
  var r=e.getBoundingClientRect(),sx=scrollX,sy=scrollY;var hx=r.width&&r.bottom>0&&r.top<innerHeight?document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),Math.min(innerHeight-1,Math.max(0,r.top+Math.min(r.height/2,12)))):null;if(r.bottom<70||r.top>innerHeight-10||(hx&&!e.contains(hx)&&!hx.contains(e))){ring.style.display='none';tag.style.display='none';return}
  ring.style.display='block';ring.style.left=(r.left+sx-5)+'px';ring.style.top=(r.top+sy-5)+'px';ring.style.width=(r.width+10)+'px';ring.style.height=(r.height+10)+'px';
  var c=getComputedStyle(pn.closest('.view')||pn).getPropertyValue('--c')||'';ring.style.setProperty('--gc',c.trim()||'#2f55a4');tag.style.setProperty('--gc',c.trim()||'#2f55a4');
- tag.style.display='block';tag.textContent=(steps.length>1?(i+1)+'/'+steps.length+' · ':'')+'여기를 눌러 보세요';
+ tag.style.display='block';tag.textContent=(steps.length>1?(i+1)+'/'+steps.length+' · ':'')+(window.__fxOf&&__fxOf(pn,e,i)?__fxOf(pn,e,i)+' · ':'')+'여기를 눌러 보세요';
  var ck=[k,i,r.left|0,(r.top+sy)|0,r.width|0,r.height|0,pn.textContent.length].join();if(ck!==spotK){spotK=ck;spot=pick(pn,e,r,tag.offsetWidth,tag.offsetHeight)}
  tag.style.left=(r.left+sx+spot[0])+'px';tag.style.top=(r.top+sy+spot[1])+'px'}
 var spotK='',spot=[0,0];
@@ -1730,12 +1730,12 @@ function look(w,q){var i=0,l;
  if(q.indexOf('last:')===0){l=[].filter.call(w.querySelectorAll('button'),function(e){return e.textContent.indexOf(q.slice(5))>=0}).reverse()}else if(q.indexOf('text:')===0){l=[].filter.call(w.querySelectorAll('button,a'),function(e){return e.textContent.indexOf(q.slice(5))>=0})}else l=w.querySelectorAll(q);
  for(;i<l.length;i++)if(vis(l[i]))return l[i];return null}
 function box(e){var r=(e.matches('input[type=checkbox]')&&e.closest('label')||e).getBoundingClientRect();
- ring.style.cssText='display:block;left:'+(r.left+scrollX-5)+'px;top:'+(r.top+scrollY-5)+'px;width:'+(r.width+10)+'px;height:'+(r.height+10)+'px'}
-function stop(){run++;window.__bxPlay=0;if(ring)ring.style.display='none';if(cap)cap.hidden=true;document.querySelectorAll('.bx tr.play').forEach(function(t){t.classList.remove('play')})}
+ ring.style.cssText='--gc:'+ring.style.getPropertyValue('--gc')+';display:block;left:'+(r.left+scrollX-5)+'px;top:'+(r.top+scrollY-5)+'px;width:'+(r.width+10)+'px;height:'+(r.height+10)+'px'}
+function stop(){run++;window.__bxPlay=0;if(ring)ring.style.display='none';if(cap)cap.hidden=true;document.querySelectorAll('.bx tr.play,.fx li.play').forEach(function(t){t.classList.remove('play')})}
 async function play(pn,row,tr){stop();var me=run,w=win(pn),fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!ring){ring=document.createElement('div');ring.className='bx-ring';document.body.appendChild(ring);cap=document.createElement('div');cap.className='bx-cap';cap.setAttribute('role','status');document.body.appendChild(cap)}
  window.__bxPlay=1;tr.classList.add('play');ring.style.setProperty('--gc',getComputedStyle(pn).getPropertyValue('--c').trim()||'#2f55a4');
- cap.innerHTML='<p><b></b><span></span></p><button type="button">닫기</button>';cap.querySelector('b').textContent=row[0];cap.hidden=false;
+ cap.innerHTML='<p><b></b><span></span></p><button type="button">닫기</button>';cap.querySelector('b').textContent=row[4]||row[0];cap.hidden=false;
  cap.querySelector('button').onclick=function(){stop();tr.querySelector('button').focus({preventScroll:true});tr.scrollIntoView({block:'center',behavior:fast?'auto':'smooth'})};
  var ok=true;
  for(var i=0;i<row[3].length;i++){var q=row[3][i],opt=/\?$/.test(q);if(opt)q=q.slice(0,-1);var v=q.split('=>'),e=look(w,v[0]);
@@ -1746,8 +1746,10 @@ async function play(pn,row,tr){stop();var me=run,w=win(pn),fast=matchMedia('(pre
   if(v[1]!=null){e.value=v[1];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
   else e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
   ring.style.display='none';await wait(350);if(me!==run)return}
- cap.querySelector('span').textContent=ok?row[1]+(row[2]?'. '+row[2]:''):'지금 화면에는 이 자리가 없습니다. 새로고침하면 처음 상태에서 볼 수 있습니다.';
+ if(row[5]){var ae=look(w,row[5]);if(ae){ae.scrollIntoView({block:'center',behavior:fast?'auto':'smooth'});await wait(fast?40:450);if(me!==run)return;box(ae)}else ok=false}
+ cap.querySelector('span').textContent=ok?(row[4]&&row[0]!==row[4].slice(2)?row[0]+' → ':'')+row[1]+(row[2]?'. '+row[2]:''):'지금 화면에는 이 자리가 없습니다. 새로고침하면 처음 상태에서 볼 수 있습니다.';
  cap.classList.toggle('no',!ok);window.__bxPlay=0;tr.classList.remove('play');tr.classList.toggle('seen',ok);pn.dataset.bxr=ok?'ok':'miss'}
+window.__bxRows=B;window.__bxRun=play;
 function sync(){document.querySelectorAll('.bx').forEach(function(x){var w=win(x.parentNode),on=!!w&&getComputedStyle(w).display!=='none';x.hidden=!on;x.parentNode.classList.toggle('has-bx',on)})}
 document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var rows=B[pn.dataset.p],w=win(pn);if(!rows||!w)return;
  var d=document.createElement('div');d.className='bx';
@@ -1757,4 +1759,156 @@ document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var rows
  w.insertAdjacentElement('afterend',d)});
 sync();addEventListener('resize',sync);addEventListener('hashchange',function(){stop();setTimeout(sync,60)});
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.ft')){stop();setTimeout(sync,60)}else setTimeout(sync,0)});
+})();
+
+/* ===== 제공한 기능: 화면 위에 기능과 편해진 점, 화면 안에 같은 글자 표시 ===== */
+(function(){
+/* 탭: [쓰는 사람, 하려는 일, [기능, 편해진 점, 화면의 자리(CSS), 동작 정리 줄 번호 | 누를 자리 목록 | 없음(자리만 보여 줌)]] */
+var F={
+'exem:dash':['운영자','기간과 서버를 바꿔 가며 장애 전후를 한 화면에서 비교합니다.',
+ ['기간 바꾸기','장애가 난 구간만 골라 봅니다. 기간을 쓰는 위젯이 한꺼번에 바뀌어 위젯마다 고치지 않아도 됩니다.','.ex-brw',0],
+ ['서버 바꿔 보기','서버만 바꾸면 같은 화면에서 다른 서버를 봅니다. 서버마다 대시보드를 새로 만들지 않아도 됩니다.','[data-srv]',1],
+ ['보던 화면 공유','지금 보는 서버와 기간이 링크에 담깁니다. 받는 사람이 조건을 다시 맞추지 않아도 됩니다.','.ex-shw',2]],
+'exem:mon':['운영자','여러 종류의 DB 가운데 문제가 있는 것부터 찾아 원인을 봅니다.',
+ ['급한 알람 바로 열기','가장 급한 알람이 맨 위에 있습니다. 목록을 떠나지 않고 상세를 봅니다.','.ex-alert',0],
+ ['상태로 거르기','위험이나 주의를 누르면 목록에 그 상태의 DB만 남습니다.','.ex-sum',1],
+ ['DB 종류로 거르기','DB 종류가 달라도 한 화면에서 봅니다. 볼 종류만 켜 둘 수 있습니다.','.ex-flt',2]],
+'exem:biz':['운영자','장애가 어느 업무까지 이어지는지 맵 한 장에서 확인합니다.',
+ ['업무 연결 보기','대상을 누르면 상세가 옆에 열립니다. 연결을 끊으면 맵, 목록, 상세에 같은 상태가 표시됩니다.','.bm-stage',0],
+ ['연결선 지표 바꾸기','호출량이나 SQL 수행 수처럼 보고 싶은 값을 골라 선 위에서 바로 읽습니다.','[data-bm=em]',1],
+ ['권한에 맞게 보기','상세 권한이 없는 사람도 맵은 볼 수 있고, 상세 정보만 가려집니다.','.bm-perm',2]],
+'exem:e2e':['운영자','느린 거래 하나를 따라가며 어느 구간에서 늦어졌는지 찾습니다.',
+ ['거래를 한 줄로 보기','사용자 화면부터 웹서버, WAS, DB까지 이어서 봅니다. 구간을 누르면 아래에 그 구간의 값이 나옵니다.','.e2-path',0],
+ ['다른 제품으로 이동','다른 제품이 수집한 구간은 점선으로 보입니다. 누르면 그 제품 화면으로 가는 버튼이 나옵니다.','[data-id=d2]',1],
+ ['접속 환경 바꾸기','브라우저로 들어온 거래와 모바일 앱으로 들어온 거래를 바꿔 봅니다.','.e2-seg',2]],
+'exem:rum':['운영자','느린 애플리케이션을 찾고, 어느 구간이 느린지 확인합니다.',
+ ['느린 순서로 보기','평균 로드 시간이 긴 애플리케이션부터 보입니다. 4초 이상은 강조됩니다.','.rm-rank',0],
+ ['구간별 시간 보기','캐싱부터 렌더링까지 나눠 보여 줘, 시간을 많이 쓴 구간을 바로 찾습니다.','.rm-det',['li.rm-it:nth-child(3) button']],
+ ['그룹으로 거르기','커머스, 내부 업무처럼 묶어 둔 그룹만 골라 순위를 다시 봅니다.','.rm-grp',1]],
+'exem:ses':['운영자','사용자가 겪은 문제를 순서대로 따라가며 재현 조건을 찾습니다.',
+ ['접속 환경 확인','누가 어떤 브라우저와 OS로 들어왔는지 왼쪽에서 먼저 봅니다.','.rs-info',null],
+ ['이벤트 골라 보기','성능, 사용자 행동, 브라우저 오류 가운데 필요한 것만 켜 둡니다.','.rs-cat',1],
+ ['흐름으로 보기','무엇을 하다가 문제가 생겼는지 시간순으로 이어서 봅니다.','.rs-view',0]],
+'exem:agent':['운영자','여러 서버에 설치한 에이전트의 상태를 보고 버전을 올립니다.',
+ ['한 목록에서 보기','DB, APM, 쿠버네티스 에이전트를 한 목록에서 보고, 플랫폼으로 거릅니다.','.ex-bar',2],
+ ['상태가 바뀐 이유 보기','에이전트를 누르면 상태가 언제 왜 바뀌었는지와 로그가 옆에 열립니다.','.ex-ag',0],
+ ['패치 전에 확인','패치에 실패할 수 있는 대상을 실행하기 전에 알려 줍니다.','[data-run="패치"]',1]],
+'cmp:overview':['클라우드 운영자','여러 클라우드를 한곳에서 보고 위험한 자원부터 찾습니다.',
+ ['클라우드 바꿔 보기','AWS, vSphere, 쿠버네티스를 같은 순서로 봅니다. 리전이 없으면 그 단계는 건너뜁니다.','.cm-pfs',0],
+ ['위험한 자원 찾기','상태를 누르면 어느 자원에 위험이 몇 개 있는지 바로 보입니다.','.cm-stats',1],
+ ['사용률 높은 자원 보기','사용률이 위험한 자원이 위에 있어 먼저 볼 대상을 정할 수 있습니다.','.cs-card:has(.cm-top)',null]],
+'cmp:inv':['쿠버네티스 운영자','맡은 업무가 쓰는 자원을 찾고 서로 어떻게 이어지는지 봅니다.',
+ ['업무로 찾기','업무를 고르면 그 업무의 자원만 모입니다. 라벨이 없는 자원은 「미분류」에서 찾습니다.','.cm-lbs',2],
+ ['관계도를 두고 자원 보기','네임스페이스를 눌러도 관계도는 그대로이고, 오른쪽에 연결된 자원만 바뀝니다.','.cm-pn',0],
+ ['클러스터별로 구분','이름이 같은 자원도 어느 클러스터의 것인지 헷갈리지 않습니다.','.cm-cls',1]],
+'cmp:account':['두 제품을 쓰는 사용자','계정을 한 번 연결해 두 제품을 오가며 씁니다.',
+ ['내 계정에 맞는 절차','가진 계정에 따라 연결이나 가입 가운데 필요한 단계만 나옵니다.','.cm-lsel',1],
+ ['본인 확인은 한 번','처음 연결할 때만 본인 확인을 하고, 다음부터는 바로 들어갑니다.','.cm-steps',0],
+ ['계정 정보 맞추기','ID, 비밀번호, 이메일, 이름이 두 제품에서 같게 유지됩니다.','.cm-rules',null]],
+'ai-assistant:0':['운영자','채팅으로 운영 정보를 묻고, 바꾸는 일은 원래 화면에서 직접 합니다.',
+ ['말로 물어보기','메뉴를 찾지 않고 물어보면 조회 결과를 채팅에서 바로 답합니다.','.chips',['text:지난주 CPU']],
+ ['지울 대상 직접 고르기','AI가 지우지 않고 목록을 열어 줍니다. 무엇을 지울지는 사용자가 고릅니다.','.ai-rule .ai-r:nth-of-type(2)',1],
+ ['초안 받기','리포트에 들어갈 값을 AI가 채워 줍니다. 사용자는 확인하고 저장합니다.','.ai-rule .ai-r:nth-of-type(3)',2]],
+'ai-assistant:1':['운영자','대시보드와 리포트를 채팅으로 만들고 확인한 뒤 저장합니다.',
+ ['위젯 추천받기','볼 자원을 고르면 어울리는 위젯과 추천한 이유를 함께 보여 줍니다.','.x-opt',2],
+ ['리포트 값 채워 받기','이름, 기간, 발송 주기를 AI가 채워 줘 받는 사람만 고르면 됩니다.','[data-v=r]',1],
+ ['빠진 값 알려 주기','받는 사람을 고르지 않고 저장하면 무엇이 빠졌는지 알려 줍니다.','[data-x=save]',0]],
+'ai-assistant:2':['운영자','쓰지 않는 VM을 찾아 회수할 대상을 정합니다.',
+ ['새 VM은 빼 주기','만든 지 14일이 안 된 VM은 보류합니다. 막 만든 VM이 회수 대상에 들어가지 않습니다.','.x-st:nth-child(1)',0],
+ ['오래 꺼진 VM 찾기','14일 넘게 꺼진 VM은 다른 지표를 보지 않고 바로 알려 줍니다.','.x-st:nth-child(2)',1],
+ ['확정과 의심 나누기','CPU가 낮아도 네트워크를 쓰면 「의심」으로 알려 줘 한 번 더 확인하게 합니다.','.x-st:nth-child(3)',2]],
+'ai-assistant:3':['기획자','AI가 답하지 못할 때 이유를 제대로 말하는지 직접 시험합니다.',
+ ['수요부터 확인','설문과 인터뷰에서 고객이 많이 꼽은 기능을 먼저 봅니다.','.x-bars',null],
+ ['되물어 보기','「정보 없음」이라는 답에 세 가지 말로 되물어 답이 어떻게 달라지는지 봅니다.','.q.chips',0],
+ ['막힌 곳 남기기','되물은 말마다 채점이 남아, AI가 어디서 막히는지 알 수 있습니다.','.x-log',2]],
+'inc:app':['장애 담당자','처리 기한을 넘기기 전에 먼저 손대야 할 장애를 찾습니다.',
+ ['급한 장애부터 보기','기한을 넘긴 장애와 곧 넘길 장애를 눌러 바로 거릅니다.','.cs-chips',0],
+ ['등록하며 기한 확인','심각도와 발생 시각을 넣으면 언제까지 처리해야 하는지 미리 보여 줍니다.','[data-x=reg]',1],
+ ['끝난 장애 찾기','처리가 끝난 장애까지 표에서 찾습니다. 첫 화면에는 지금 할 일만 남습니다.','.cs-subtabs',2]],
+'inc:spec':['기획서를 보는 개발자와 디자이너','화면의 버튼 하나가 어떤 기능과 규칙에서 나왔는지 찾습니다.',
+ ['번호로 설명 찾기','화면 위 번호를 누르면 오른쪽에 그 기능의 설명이 표시됩니다.','.sp-frame',0],
+ ['규칙 모아 보기','이 화면이 지키는 규칙만 따로 모아 봅니다.','.sd-tabs',1],
+ ['기능 ID로 찾기','화면 세 장에 쓰인 기능을 ID와 함께 한 목록에서 봅니다.','[data-doc="1"]',2]],
+'strategy:0':['기획팀','고객이 지켜야 하는 의무 가운데 제품에 아직 없는 기능을 찾습니다.',
+ ['고객별로 보기','공공, 금융, 민간을 고르면 그 고객에게 해당하는 의무만 또렷하게 보입니다.','.x-seg3',0],
+ ['없는 기능만 보기','「없음」을 누르면 새로 만들어야 하는 항목만 남습니다.','.seg',1],
+ ['한 줄에서 비교','의무와 그 의무에 답하는 기능을 같은 줄에 놓아, 근거를 따로 찾지 않아도 됩니다.','.x-tblw',null]],
+'strategy:1':['기획팀','제품 방향 다섯 안을 비교해 먼저 할 것과 나중에 할 것을 정합니다.',
+ ['같은 기준으로 비교','방향을 누르면 세 기준의 높고 낮음이 바로 보입니다.','.x-dmet',0],
+ ['미룬 이유 확인','먼저 할 방향뿐 아니라 미룬 방향도 이유와 함께 봅니다.','.x-tblw',1],
+ ['비어 있는 자리 보기','경쟁 제품이 하지 않는 영역과 우리 제품이 갈 방향을 그림에서 봅니다.','.goal',null]],
+'strategy:2':['기획팀','어떤 조건을 채워야 다음 단계로 가는지 미리 정해 둡니다.',
+ ['조건을 채우면 열기','넘어갈 조건을 채우기 전에는 다음 단계가 잠겨 있습니다.','.x-gate',0],
+ ['첫 3개월 할 일 보기','인터뷰, 시안 확인, 파일럿처럼 만들기 전에 확인할 일을 달마다 봅니다.','.x-tl',null],
+ ['멈출 때도 정해 두기','3개월 뒤 검증 결과를 보고 계속할지, 고칠지, 멈출지 정합니다.','.x-tl .end',null]],
+'ax:0':['기획자','공통 정책이 바뀌어도 기획서를 하나씩 고치지 않습니다.',
+ ['규칙 한 번에 바꾸기','공통 정책의 값을 바꾸면 그 규칙을 쓰는 기획서에 함께 반영됩니다.','.prules .seg',0],
+ ['규칙 번호로 찾기','기획서의 번호를 누르면 어떤 규칙인지, 어느 기획서가 함께 쓰는지 표시됩니다.','.pdocs',['[data-rst]?','a.pref']],
+ ['잘못 적은 번호 찾기','검토를 요청하면 없는 번호를 적은 기획서와 줄을 알려 줍니다.','[data-act=check]',1]],
+'ax:1':['기획자','AI가 정리한 항목 가운데 사람이 정해야 할 것만 결정합니다.',
+ ['정할 것만 골라 받기','항목마다 「사람 결정 필요」와 「AI 판단안」이 붙어 있어 볼 것부터 봅니다.','.hitems',0],
+ ['넘어온 이유 보기','네 조건 가운데 무엇에 걸려 사람에게 넘어왔는지 표시됩니다.','.hconds',['[data-i="4"]']],
+ ['그 자리에서 결정','AI의 의견을 보고 안을 고르거나 보류합니다. 고른 안은 규칙에 더해집니다.','.hout',1]],
+'ax:2':['작성자가 아닌 팀원','바뀐 기획서를 읽기만 하지 않고 직접 해 본 뒤 반영합니다.',
+ ['사용 안내 따라 하기','바뀐 기능이 사용 안내에 있는지 직접 찾아 끝까지 해 봅니다.','.pt:nth-child(1)',['[data-do=guide]']],
+ ['실패한 이유 보기','무엇이 빠져서 실패했는지 그 자리에 나오고 바로 고칠 수 있습니다.','.pt:nth-child(2)',0],
+ ['통과해야 반영하기','세 가지를 모두 통과하기 전에는 「반영」이 눌리지 않습니다.','.pmerge',2]],
+'qa:flow':['기획자','메뉴 하나를 점검부터 개발 요청, 검증까지 차례로 정비합니다.',
+ ['기획서 없는 메뉴도 시작','기획서가 없으면 지금 화면을 옮겨 기획서를 만드는 단계가 생깁니다.','.qa-q',0],
+ ['단계마다 할 일 보기','단계를 누르면 누가 하고, 무엇이 나오고, 언제 끝나는지 보입니다.','.qa-card',['[data-qs="1"]']],
+ ['끝내는 기준 확인','검증 단계에서 기준 네 가지를 채워야 다음으로 갈 수 있습니다.','[data-qs="7"]',1]],
+'qa:run':['기획자','한 메뉴의 품질 검사 일곱 가지를 한 번에 돌립니다.',
+ ['점검 범위 고르기','권한, 데이터, 문구처럼 보고 싶은 범위를 누르면 그것을 보는 검사가 표시됩니다.','.qa-areas',0],
+ ['한 번에 실행','버튼 하나로 일곱 검사가 정해진 순서대로 돌아갑니다.','[data-qgo]',1],
+ ['검사마다 하는 일 보기','검사를 누르면 무엇을 보고 무엇을 남기는지 나옵니다.','.qa-card',['text:API · 데이터']]],
+'qa:result':['기획자','검사에서 나온 결과를 종류별로 나눠 맞는 곳으로 보냅니다.',
+ ['종류별로 보기','결함인지, 기획 차이인지, 결정이 필요한지에 따라 누가 처리할지 바로 보입니다.','.qa-kinds',2],
+ ['고친 결함 다시 확인','고친 뒤에도 실패하면 「재발」로 돌아가 놓치지 않습니다.','.qa-ds',0],
+ ['결정한 내용 남기기','팀이 정한 내용은 공통 정책과 기획서에 먼저 반영하고 개발을 요청합니다.','[data-qk="2"]',1]],
+'qa:sheet':['기획자','화면 문구를 모아 놓고 틀린 표현을 찾아 고칩니다.',
+ ['의심되는 문구 찾기','자동 점검에 걸린 줄이 분홍색으로 보이고, 누르면 이유가 나옵니다.','.qa-tw',0],
+ ['고친 문구 다시 점검','고쳐 쓰는 동안 또 틀린 곳이 없는지 바로 확인합니다.','.qa-pane',1],
+ ['애매한 것은 따로 모으기','정책에 없는 표현은 「보류」로 두면 결정표에 모입니다.','[data-qv="보류"]',2]]
+};
+var L=['A','B','C'];
+function win(pn){return pn.querySelector('.pr-win')}
+function shown(e){if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
+function spot(pn,q){var w=win(pn),l=w?w.querySelectorAll(q):[],i;for(i=0;i<l.length;i++)if(shown(l[i]))return l[i];return null}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var PK={};
+/* 글자 표시가 화면 글을 가리지 않는 자리 고르기 */
+function place(w,e,r,W,top,used){var tx=[],tw=document.createTreeWalker(w,NodeFilter.SHOW_TEXT),n,g=document.createRange();
+ while(n=tw.nextNode()){if(!n.nodeValue.trim()||n.parentNode.closest('.fx-ly'))continue;g.selectNodeContents(n);var q=g.getClientRects();for(var i=0;i<q.length;i++)if(q[i].width&&q[i].bottom>r.top-40&&q[i].top<r.bottom+40)tx.push(q[i])}
+ w.querySelectorAll('input,select,.mk').forEach(function(x){if(shown(x))tx.push(x.getBoundingClientRect())});
+ var X=r.left-W.left,Y=r.top-W.top,R=r.width,c=[[X-10,Y-10],[X-20,Y-14],[X-23,Y+3],[X-4,Y-21],[X+12,Y-12],[X+R-10,Y-10],[X+R-12,Y-18],[X+R+3,Y+3],[X+R-24,Y+4],[X+R/2-10,Y-12],[X-10,Y+r.height-10]],best=c[0],bs=1e9;
+ c.forEach(function(p,i){var x=p[0],y=p[1];if(x<2||y<top+2||x+22>W.width)return;var s=i*3;tx.forEach(function(q){var ox=Math.min(x+22,q.right-W.left)-Math.max(x-2,q.left-W.left),oy=Math.min(y+21,q.bottom-W.top-2)-Math.max(y-1,q.top-W.top+2);if(ox>0&&oy>0)s+=ox*oy});
+  used.forEach(function(u){if(Math.abs(u[0]-x)<23&&Math.abs(u[1]-y)<23)s+=900});if(s<bs){bs=s;best=p}});return [Math.max(2,best[0]),Math.max(top+2,best[1])]}
+/* 화면 안의 A, B, C: 다시 그려져도 자리를 따라감 */
+function pins(pn){var w=win(pn),f=F[pn.dataset.p];if(!w||!f||!shown(w))return;var ly=w.querySelector(':scope>.fx-ly');
+ if(!ly){ly=mk('div','fx-ly');ly.setAttribute('aria-hidden','true');for(var i=0;i<3;i++)ly.appendChild(mk('i','fx-pin',L[i]));ly.appendChild(mk('div','fx-area'));w.appendChild(ly)}
+ var W=w.getBoundingClientRect(),bar=w.querySelector('.pr-bar'),top=bar?bar.getBoundingClientRect().bottom-W.top:0,used=[];
+ for(var j=0;j<3;j++){var e=spot(pn,f[j+2][2]),p=ly.children[j];if(!e){p.style.display='none';continue}
+  var sc=e.closest('.app-body'),S=sc?sc.getBoundingClientRect():W,r=e.getBoundingClientRect(),y=r.top-W.top-10,x=r.left-W.left-10;
+  if(r.top<S.top-4||r.top>S.bottom-8){p.style.display='none';continue}
+  var k=[j,x|0,y|0,r.width|0,r.height|0,w.textContent.length].join(),c=PK[pn.dataset.p+j];
+  if(!c||c[0]!==k){c=PK[pn.dataset.p+j]=[k,place(w,e,r,W,top,used)]}x=c[1][0];y=c[1][1];used.push([x,y]);
+  p.style.display='';p.style.left=x+'px';p.style.top=y+'px'}}
+function area(pn,j){var w=win(pn),a=w&&w.querySelector('.fx-area');if(!a)return;var e=j==null?null:spot(pn,F[pn.dataset.p][j+2][2]);
+ if(!e){a.style.display='none';return}var W=w.getBoundingClientRect(),r=e.getBoundingClientRect(),sc=e.closest('.app-body'),b=sc?Math.min(r.bottom,sc.getBoundingClientRect().bottom):r.bottom;
+ a.style.cssText='display:block;left:'+(r.left-W.left-4)+'px;top:'+(r.top-W.top-4)+'px;width:'+(r.width+8)+'px;height:'+(b-r.top+8)+'px'}
+/* 안내 꼬리표가 가리키는 자리가 어느 기능인지 */
+var O={'cmp:inv':[1],'cmp:account':[0,1],'ai-assistant:0':[1],'ai-assistant:1':[1,1,2],'ai-assistant:2':[0,2],'ai-assistant:3':[1,1,2],'strategy:1':[0,1,0],'ax:2':[1,0],'qa:result':[1,1,1]};
+window.__fxOf=function(pn,e,i){var f=F[pn.dataset.p],best=null,bs=1e12,o=O[pn.dataset.p];if(f&&o&&o[i]!=null&&win(pn)&&win(pn).contains(e))return L[o[i]]+' '+f[o[i]+2][0];if(!f||!win(pn)||!win(pn).contains(e))return null;for(var j=0;j<3;j++){var s=spot(pn,f[j+2][2]);if(s&&(s.contains(e)||e.contains(s))){var r=s.getBoundingClientRect(),z=r.width*r.height;if(z<bs){bs=z;best=L[j]+' '+f[j+2][0]}}}return best};
+document.querySelectorAll('.frame .panel[data-p]').forEach(function(pn){var f=F[pn.dataset.p];if(!f)return;
+ var d=mk('section','fx'),h=mk('p','fx-who'),ol=mk('ul','fx-l');d.setAttribute('aria-label','제공한 기능');h.appendChild(mk('b','',f[0]));h.appendChild(mk('span','',f[1]));d.appendChild(h);
+ f.slice(2).forEach(function(x,j){var li=mk('li'),t=mk('p','fx-n'),b=mk('button','fx-go',x[3]===null?'자리 보기':'화면에서 보기');t.appendChild(mk('i','',L[j]));t.appendChild(mk('b','',x[0]));li.appendChild(t);li.appendChild(mk('p','fx-d',x[1]));b.type='button';b.setAttribute('aria-label',x[0]+' '+b.textContent);li.appendChild(b);
+  li.addEventListener('mouseenter',function(){area(pn,j)});li.addEventListener('mouseleave',function(){area(pn,null)});b.addEventListener('focus',function(){area(pn,j)});b.addEventListener('blur',function(){area(pn,null)});
+  b.addEventListener('click',function(ev){ev.stopPropagation();area(pn,null);d.querySelectorAll('li.on').forEach(function(o){o.classList.remove('on')});li.classList.add('on');
+   var rows=window.__bxRows[pn.dataset.p],row=typeof x[3]==='number'?rows[x[3]].slice():[x[0],x[1],'',x[3]||[]];row[4]=L[j]+' '+x[0];row[5]=x[3]===null?x[2]:null;window.__bxRun(pn,row,li)});
+  ol.appendChild(li)});
+ d.appendChild(ol);var rk=pn.querySelector(':scope>.rk'),ru=rk&&rk.querySelector('.rk-a p');
+ if(ru){var rp=mk('p','fx-r');rp.appendChild(mk('b','','이렇게 정했습니다'));rp.appendChild(mk('span','',ru.textContent));d.appendChild(rp)}
+ if(rk){rk.insertAdjacentElement('beforebegin',d);rk.hidden=true}else pn.insertBefore(d,pn.firstChild);pn.classList.add('has-fx');if(parseFloat(getComputedStyle(pn).paddingLeft)<8)pn.classList.add('fx-p');var ph=pn.querySelector(':scope>.p-hd');if(ph&&!ph.textContent.trim())ph.style.display='none'});
+function all(){document.querySelectorAll('.frame .panel.has-fx').forEach(function(pn){var on=shown(win(pn));pn.classList.toggle('fx-off',!on);if(on){var r=pn.getBoundingClientRect();if(r.bottom>-200&&r.top<innerHeight+200)pins(pn)}})}
+all();setInterval(all,250);addEventListener('resize',all)
 })();
