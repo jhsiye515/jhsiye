@@ -1,5 +1,7 @@
 // 바깥 페이지와 주고받는 것: 어느 화면을 열지, 몇 번째 기능을 따라 할지, 지금 높이
 (() => {
+  const c = new URLSearchParams(location.search).get('c');
+  if (/^[0-9a-f]{6}$/.test(c)) { document.documentElement.style.setProperty('--acc', '#' + c); document.documentElement.style.setProperty('--acc-bg', '#' + c + '14'); }
   const all = [...document.querySelectorAll('.frame .panel[data-p]')];
   let now;
   const open = key => {
