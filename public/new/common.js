@@ -4,7 +4,7 @@ const ALL = [...CASES.map(c => ({ ...c, ...LINE[c.id] })), ...MORE];
 const byId = id => ALL.find(c => c.id === id);
 
 /* 캡처. mark는 [왼쪽, 위, 너비, 높이] 퍼센트, tall이면 세로로 긴 캡처 */
-const shot = (img, cap, mark, tall) => `<button type="button" class="shot" data-img="${img}" data-cap="${cap}" aria-label="${cap} 크게 보기"${tall ? ' style="max-width:560px"' : ''}><img src="img/${img}.webp" alt="${cap}">${mark ? `<i style="left:${mark[0]}%;top:${mark[1]}%;width:${mark[2]}%;height:${mark[3]}%"></i>` : ''}</button>`;
+const shot = (img, cap, mark, tall) => `<button type="button" class="shot" data-img="${img}" data-cap="${cap}" aria-label="${cap} 크게 보기"${tall ? ' style="max-width:560px"' : ''}><img src="img/${img}.webp" alt="${cap}"${SIZE[img] ? ` width="${SIZE[img][0]}" height="${SIZE[img][1]}"` : ''}>${mark ? `<i style="left:${mark[0]}%;top:${mark[1]}%;width:${mark[2]}%;height:${mark[3]}%"></i>` : ''}</button>`;
 const visual = d => `<figure>${d.img ? shot(d.img, d.cap, d.m, d.tall) + `<figcaption>${d.cap}</figcaption>` : d.html}</figure>`;
 
 /* 눌러 보는 장면 네 개. 이름과 숫자는 모두 예시 */
@@ -102,6 +102,22 @@ function start({ home, work }) {
   };
   addEventListener('hashchange', go); go(true);
 }
+/* 사례 안쪽: 바로 가기, 범위, 더 정한 것, 직접 써 보기 */
+const D = id => DETAIL[id];
+const jump = c => `<nav class="jump" aria-label="이 사례에서">${[['s-why', '문제와 판단'], ['s-dec', '정한 것'], PLAY[c.id] && ['play', '직접 써 보기'], c.nums || D(c.id).nums ? ['s-res', '결과'] : 0, ['s-more', '더 자세히']].filter(Boolean).map(x => `<button type="button" data-go="${x[0]}">${x[1]}</button>`).join('')}</nav>`;
+const wayLinks = w => `<p class="wl">${w[2].map(id => `<a href="#${id}">${byId(id).name}</a>`).join('')}</p>`;
+const numsOf = c => c.nums || D(c.id).nums || [];
+/* 결정에서 이미 보여 준 캡처는 아래에서 되풀이하지 않는다 */
+const restShots = c => { const used = (c.decs || D(c.id).decs).map(d => d.img); return c.shots.slice(c.decs ? 0 : 1).filter(s => !used.includes(s[0])); };
+const trioOf = c => c.trio ? [...c.trio.slice(0, 2), ...(D(c.id).turn ? [['전환점', ...D(c.id).turn]] : []), ...c.trio.slice(2)] : [['문제', c.q], ['결정', c.d], ['결과', c.r]];
+const scope = c => { const d = D(c.id); return `<div class="scope"><div class="ab"><p><span>전</span>${d.from}</p><p><span>후</span>${d.to}</p></div><dl>${[['기간', d.when], ...d.scope, ['배운 것', d.learn]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`; };
+const made = c => D(c.id).made ? `<div class="made"><h3 class="t2">직접 만든 에이전트와 양식</h3><ul>${D(c.id).made.map(m => `<li><b>${m[0]}</b><p>${m[1]}</p><p class="hu">사람은 ${m[2]}</p></li>`).join('')}</ul></div>` : '';
+const extra = c => { const d = D(c.id); return `${d.extra ? `<div class="xt"><h3 class="t2">더 정한 것</h3>${d.extra.map(e => `<details><summary>${e[0]}</summary><div><p>${e[1]}</p>${e[2] ? shot(e[2], e[0]) : ''}</div></details>`).join('')}</div>` : ''}${d.docs ? `<details class="docs"><summary>기획서와 캡처 ${d.docs.length}장 더 보기</summary><div>${d.docs.map(s => `<figure>${shot(s[0], s[1])}<figcaption>${s[1]}</figcaption></figure>`).join('')}</div></details>` : ''}`; };
+const playHead = (id, n) => { const p = PLAY[id][n]; return `<div class="ph"><div><h3>${p.now}</h3><p>${p.who}${(p.who.charCodeAt(p.who.length - 1) - 44032) % 28 ? '이' : '가'} ${p.goal}</p><button type="button" class="go" data-g="-1">사용법 따라 하기</button></div><ol>${p.does.map((x, i) => `<li><button type="button" data-g="${i}"><b>${x[0]}</b><span>${x[1]}</span></button></li>`).join('')}</ol></div>`; };
+const play = c => PLAY[c.id] ? `<section class="play" id="play" data-id="${c.id}" data-n="0"><div class="w"><h2 class="t2">직접 써 보기</h2>${PLAY[c.id].length > 1 ? `<div class="pt">${PLAY[c.id].map((p, i) => `<button type="button" aria-pressed="${!i}" data-pt="${i}">${p.name}</button>`).join('')}</div>` : ''}<div class="phw">${playHead(c.id, 0)}</div><iframe title="${byId(c.id).name} 프로토타입" src="play/index.html#${PLAY[c.id][0].key}" loading="lazy"></iframe><p class="pn2">실제 화면을 바탕으로 다시 만든 화면입니다. 이름과 숫자는 예시입니다.</p></div></section>` : '';
+const toPlay = msg => { const f = $('#play iframe'); if (f) f.contentWindow.postMessage(msg, '*'); };
+addEventListener('message', e => { const f = $('#play iframe'); if (f && e.source === f.contentWindow && e.data && e.data.play === 'height') f.style.height = Math.min(3000, Math.max(200, +e.data.h || 0)) + 'px'; });
+
 const nextOf = c => ALL[(ALL.indexOf(c) + 1) % ALL.length];
 
 document.addEventListener('click', e => {
@@ -109,6 +125,14 @@ document.addEventListener('click', e => {
   if (step) { const el = step.closest('.scene'); el.dataset.held = 1; $('.app footer', el).setAttribute('aria-live', 'polite'); playScene(el, +step.dataset.i); }
   if (s) { $('img', z).src = `img/${s.dataset.img}.webp`; $('img', z).alt = s.dataset.cap; $('p', z).textContent = s.dataset.cap; z.showModal(); }
   if (e.target === z || e.target.closest('#zoom button')) z.close();
+  const go = e.target.closest('[data-go]'), pt = e.target.closest('[data-pt]'), g = e.target.closest('[data-g]');
+  if (go) document.getElementById(go.dataset.go).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  if (pt) {
+    const p = $('#play'), n = +pt.dataset.pt; p.dataset.n = n;
+    p.querySelectorAll('[data-pt]').forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+    $('.phw', p).innerHTML = playHead(p.dataset.id, n); toPlay({ play: 'open', key: PLAY[p.dataset.id][n].key });
+  }
+  if (g) { const f = $('#play iframe'); f.scrollIntoView({ block: 'center' }); if (f.clientWidth > 620) toPlay({ play: 'guide', i: +g.dataset.g }); }
   const a = e.target.closest('a[href^="#"]');
   if (a && a.hash === location.hash) { e.preventDefault(); dispatchEvent(new Event('hashchange')); }
 });

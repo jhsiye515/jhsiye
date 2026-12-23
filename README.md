@@ -26,9 +26,13 @@ Cloudflare Workers(portfolio) 정적 사이트. 주소: https://portfolio.songji
 | 파일 | 역할 |
 |---|---|
 | `content.js` | 두 버전이 함께 쓰는 글과 캡처 목록. 문구는 여기만 고친다 |
+| `detail.js` | 사례 안쪽 글(기간, 맡은 일, 더 정한 것, 캡처 목록)과 프로토타입 27개의 안내 |
+| `sizes.js` | 캡처 크기. 새 캡처를 넣으면 한 줄 더한다 |
 | `common.css`, `common.js` | 캡처 크게 보기, 주소 이동, 눌러 보는 장면 네 개(`SCENES`), 휴대폰에서 PC 화면 보기 |
 | `a.html`, `a.css`, `a.js` | 가. 전시: 실제 화면을 크게 놓은 흰 화면 |
 | `b.html`, `b.css`, `b.js` | 나. 장면: 단계를 누르면 바뀌는 화면 |
+| `play/` | 직접 써 보는 프로토타입. `app.js`와 `styles.css`는 기존 사이트에서 가져왔고, 새 화면에 맞춘 부분은 `frame.css`, `frame.js`에 있다 |
+| `songjihye_portfolio.pdf` | 36쪽 PDF |
 
 - 장면 속 이름과 숫자는 예시다. 성과 숫자와 캡처만 실제 작업에서 가져왔다.
 - 캡처는 이름을 가린 것만 쓴다.
