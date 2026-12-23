@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>송지혜 포트폴리오</title>
+<meta name="claude:search" content="B2B 서비스 기획자 송지혜의 포트폴리오. 사례마다 원본 데이터, 고른 부분, 완성된 화면을 나란히 놓고 직접 눌러 볼 수 있다. 흰 바탕에 주홍색 표시로 데이터가 화면까지 이어지는 자리를 보여 준다. Service planner portfolio, interactive case studies.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 가기</a>
+<header class="top">
+  <a class="me" href="#home"><b>송지혜</b> 서비스 기획자</a>
+  <nav aria-label="사례">
+    <a href="#dashboard">대시보드와 분석</a>
+    <a href="#assistant">AI 어시스턴트</a>
+    <a href="#incident">인시던트</a>
+    <a href="#ax">기획팀 AX</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <div id="v-home">
+    <section class="wrap hero">
+      <h1>어떤 데이터의 어느 부분을, <br>어떤 화면으로 보여 줄지 정합니다</h1>
+      <p>서버와 DB 모니터링 신제품을 기획부터 출시까지 맡았고, 멀티클라우드 관리 플랫폼(CMP)을 기획하고 있습니다. B2B 서비스 기획 경력은 약 8년입니다.</p>
+    </section>
+    <section class="band" aria-label="대표 사례 네 개">
+      <div class="wrap">
+        <div class="picks" id="picks"></div>
+        <div id="home-stage"></div>
+      </div>
+    </section>
+    <section class="wrap sec" id="s-more">
+      <h2>그 밖의 사례도 같은 순서로 봅니다</h2>
+      <p class="sub">줄을 누르면 정한 규칙과 실제 화면이 열립니다.</p>
+      <div class="idx" id="idx"></div>
+    </section>
+    <section class="wrap sec two">
+      <div>
+        <h2>일하는 방식</h2>
+        <ul class="ways">
+          <li><b>화면보다 세는 기준을 먼저 정합니다.</b> 처리 기한을 언제부터 세는지, 장애 한 건을 어디에 넣는지 정한 뒤 화면을 그립니다.</li>
+          <li><b>의견이 갈리면 모두 그려 비교합니다.</b> 시안 다섯 개를 같은 데이터로 그려 보고 하루 만에 화면 구성을 정했습니다.</li>
+          <li><b>모르는 값은 비워 둡니다.</b> 원문에 없는 내용은 미확정으로 남기고, 사람이 정할 때까지 AI가 채우지 못하게 합니다.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>경력</h2>
+        <dl class="career">
+          <dt>2025.06 – 현재</dt><dd><b>오케스트로</b>CMP 서비스 기획, 기획팀 AI 도구 제작과 배포</dd>
+          <dt>2022.12 – 2025.06</dt><dd><b>엑셈</b>통합 모니터링 신제품 exemONE 기획. 출시 1년 안에 고객사 20곳 이상, GS 인증 1등급</dd>
+          <dt>그 전</dt><dd><b>피플리</b>전시 플랫폼, 오디오 가이드 앱 기획 (B2C)</dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+  <div id="v-case" hidden></div>
+</main>
+<footer class="wrap">송지혜 · 서비스 기획 포트폴리오<span>눌러 보는 화면의 이름과 숫자는 예시입니다. 성과 숫자와 캡처는 실제 작업에서 가져왔습니다.</span></footer>
+<dialog id="zoom" aria-label="크게 보기"><button type="button" id="zoom-x">닫기</button><div class="scroll"><img alt=""></div><p></p></dialog>
+<script src="stages.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
