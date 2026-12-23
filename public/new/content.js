@@ -1,3 +1,4 @@
+// 두 버전(a.html 전시, b.html 장면)이 함께 쓰는 사례 내용
 const CASES = [
   {
     id: 'dashboard', name: '대시보드와 분석', prod: 'exemONE, 서버와 DB 모니터링 신제품',
@@ -73,67 +74,53 @@ const CASES = [
   }
 ];
 
+
+// 사례마다 한 줄 정리: 첫 화면 제목, 연도, 어떤 데이터의 어느 부분을 어떻게 보여 줬는지
+const LINE = {
+  dashboard: { title: '운영자가 직접 꾸리는 대시보드', sub: 'exemONE, 통합 모니터링 신제품', year: '2022 – 2023', hero: 'dash_live', how: ['서버와 DB가 보내는 지표', '운영자가 고른 값과 대상', '위젯으로 골라 배치하는 대시보드'] },
+  assistant: { title: '할 수 있는 일만 답하는 AI', sub: 'CMP AI 어시스턴트', year: '2026', hero: 'ai_preview', how: ['가상 머신의 14일 기록, 조회 기능 72종', '판정에 필요한 값과 답할 수 있는 범위', '근거를 붙인 답과 원래 화면 안내'] },
+  incident: { title: '기한을 넘긴 장애부터 보이는 목록', sub: 'CMP 인시던트', year: '2026', hero: 'inc_after', how: ['장애의 발생, 등록, 처리 시각', '실제 발생 시각과 남은 기한', '급한 순서로 놓은 처리 현황'] },
+  ax: { title: '누가 써도 같은 기획서', sub: '기획팀 AX', year: '2026', hero: 'ax_spec', how: ['기획서와 공통 정책', '비어 있는 칸과 사람이 정할 것', '규칙 번호로 이어진 화면 설계서'] }
+};
+
 const MORE = [
-  ['데이터 모니터링', 'DB, 앱, 쿠버네티스, 인프라의 상태와 알람', '이상이 생긴 대상', '맨 위에 두고, 누르면 옆에서 알람·지표·로그를 엽니다', 'mon_k8s', '쿠버네티스 노드와 파드 상태', { 문제: '데이터마다 화면 구조가 달라 같은 제품 안에서도 읽는 법이 달랐습니다.', '정한 것': '대상 거르기, 알람과 상태, 지표, 원인 추적 순서의 공통 화면 틀을 만들었습니다. 새 데이터는 다른 부분만 정의해 얹습니다.', 결과: '새 데이터 하나를 기획하는 데 1–2주', 기간: '2023.06 – 2025.06, exemONE' }],
-  ['애플리케이션 분석', '거래 하나가 지나간 구간, 브라우저 로드 시간', '느려진 구간', '웹서버부터 DB까지 한 경로로 잇고 구간별 시간을 봅니다', 'rum_timeline', '페이지 로드 타임라인 기획서', { 문제: '앱과 DB를 따로 봐서 거래가 어디서 느려졌는지 알기 어려웠습니다.', '정한 것': '같은 거래 ID로 구간을 잇습니다. 우리 제품이 수집하지 않은 구간은 누르면 그 데이터를 가진 제품 화면으로 이동합니다.', 결과: '서버 지표만 보던 것에서 브라우저 로드 구간까지 확대', 기간: '2023.06 – 2025.06, exemONE' }],
-  ['에이전트 운영', '에이전트 상태와 패치 실행 기록', '실패한 대상과 그 과정', '상태별 목록에서 실패한 대상만 골라 재배포합니다', 'ag_state', '패치 실행 결과 상태 기획서', { 문제: '엔지니어가 서버마다 접속해 명령어로 패치했고, 반영됐는지 화면에서 알 수 없었습니다.', '정한 것': '상태를 정상, 오류, 응답 불가, 중단 네 가지로 나누고, 바뀔 때마다 누가 언제 왜 바꿨는지 남깁니다.', 결과: '파일 고르기부터 결과 확인까지 한 화면에서 처리', 기간: '2024.08 – 2024.09, exemONE' }],
-  ['멀티클라우드', '클라우드별 자원 상태, 쿠버네티스 사용량', '위험한 자원, 업무별 사용액', '공급자, 리전, 개요 순서로 들어와 위험한 것부터 봅니다', 'mc_vs', 'vSphere 개요 화면', { 문제: '클라우드마다 보는 법이 달랐고, 쿠버네티스 비용은 청구서에 VM 한 줄로만 나왔습니다.', '정한 것': '상태를 위험, 확인 필요, 정상, 측정 불가로 통일했습니다. 비용은 파드가 실제로 쓴 양에 단가를 곱해 업무별로 나눕니다.', 결과: '제품 로드맵에 반영', 기간: '2025.10 – 2026.10, CMP' }],
-  ['제품 전략', '법령의 의무 조항, 경쟁 제품 공식 페이지', '지금 기능으로 채우지 못한 의무', '조항과 기능을 한 줄씩 대조한 표로 비교합니다', 'st59', '의무 조항과 기능 대조표', { 문제: '경쟁 제품도 모두 「통합 관리」를 내세워 차이가 보이지 않았습니다.', '정한 것': '방향 다섯 안을 세 기준으로 비교해, 「규정대로 운영했다는 증빙」을 제품 방향으로 제안했습니다.', 결과: '제품 로드맵에 반영', 기간: '2026.10 – 2026.11, CMP' }],
-  ['기획 체계 구축', '기획 과정에서 나오는 문서', '누구나 채워야 하는 칸', '문서 양식 6종과 공통 Figma 컴포넌트로 맞췄습니다', 'dc_system', 'Figma 문서 체계', { 문제: '기획팀이 새로 꾸려지면서 기획서 형식이 기획자마다 달랐습니다.', '정한 것': '기획 과정 네 단계와 양식 6종, 리뷰 절차, UX 라이팅 가이드, Figma 파일과 이름 규칙을 만들었습니다.', 결과: '네 단계 과정과 양식 6종을 처음 도입', 기간: '2024.03 – 2024.04, 엑셈 기획팀' }],
-  ['AI 테스트 자동화', '기획서와 테스트 케이스 4,076개', '기획서와 다르게 동작하는 곳', '결함, 기획 차이, 결정 필요, 개선 제안으로 나눠 보냅니다', 'qa_rep2', '테스트 케이스 결과 보고서', { 문제: '화면 다수가 기획서 없이 개발돼, 무엇이 맞는 동작인지 기준이 없었습니다.', '정한 것': '기획서가 없으면 지금 화면을 설계서로 옮겨 기준부터 만듭니다. 검사 일곱 가지는 AI 에이전트가 나눠 맡습니다.', 결과: '결함과 기획 수정 425건 발견, 케이스 2,157개 실행', 기간: '2026.10 – 2026.11, CMP 4.0' }]
+  { id: 'multicloud', title: '어느 클라우드든 같은 순서로', name: '멀티클라우드', sub: 'CMP 멀티클라우드', year: '2025 – 2026', one: '클라우드마다 다른 화면을 한 순서로',
+    how: ['클라우드별 자원 상태, 쿠버네티스 사용량', '위험한 자원, 업무별 사용액', '공급자, 리전, 개요 순서로 들어오는 화면'],
+    q: '클라우드마다 보는 법이 달랐고, 쿠버네티스 비용은 청구서에 VM 한 줄로만 나왔습니다.', d: '상태를 위험, 확인 필요, 정상, 측정 불가로 통일했습니다. 비용은 파드가 실제로 쓴 양에 단가를 곱해 업무별로 나눕니다.', r: '화면 설계와 과금 정책이 제품 로드맵에 반영됐습니다.',
+    shots: [['mc_vs', 'vSphere 개요 화면. 자원 상태를 네 가지로 셉니다', 1], ['mc_bill', '쿠버네티스 과금. 클러스터별 비용'], ['mc_price', '과금 정책. 클러스터 단가 설정']] },
+  { id: 'monitoring', title: '문제가 있는 대상부터', name: '데이터 모니터링', sub: 'exemONE', year: '2023 – 2025', one: 'DB부터 인프라까지 같은 화면 틀로',
+    how: ['DB, 앱, 쿠버네티스, 인프라의 상태와 알람', '이상이 생긴 대상', '맨 위에 두고, 누르면 옆에서 열리는 상세'],
+    q: '데이터마다 화면 구조가 달라 같은 제품 안에서도 읽는 법이 달랐습니다.', d: '대상 거르기, 알람과 상태, 지표, 원인 추적 순서의 공통 화면 틀을 만들었습니다. 새 데이터는 다른 부분만 정의해 얹습니다.', r: '새 데이터 하나를 기획하는 데 1–2주가 걸립니다.',
+    shots: [['mon_k8s', '쿠버네티스 노드와 파드 상태'], ['mon_dbmap', 'DB 인스턴스 맵 화면 설계']] },
+  { id: 'apm', title: '거래가 느려진 구간 찾기', name: '애플리케이션 분석', sub: 'exemONE', year: '2023 – 2025', one: '거래가 느려진 구간 찾기',
+    how: ['거래 하나가 지나간 구간, 브라우저 로드 시간', '느려진 구간', '웹서버부터 DB까지 한 경로로 이은 화면'],
+    q: '앱과 DB를 따로 봐서 거래가 어디서 느려졌는지 알기 어려웠습니다.', d: '같은 거래 ID로 구간을 잇습니다. 우리 제품이 수집하지 않은 구간은 누르면 그 데이터를 가진 제품 화면으로 이동합니다.', r: '서버 지표만 보던 것에서 브라우저 로드 구간까지 봅니다.',
+    shots: [['rum_timeline', '페이지 로드 타임라인 기획서'], ['mon_wasmap', 'WAS 맵과 목록'], ['rum_session', '사용자 세션 분석 기획서']] },
+  { id: 'agent', title: '명령어로 하던 패치를 화면에서', name: '에이전트 운영', sub: 'exemONE', year: '2024', one: '명령어로 하던 패치를 화면에서',
+    how: ['에이전트 상태와 패치 실행 기록', '실패한 대상과 그 과정', '실패한 대상만 골라 재배포하는 목록'],
+    q: '엔지니어가 서버마다 접속해 명령어로 패치했고, 반영됐는지 화면에서 알 수 없었습니다.', d: '상태를 정상, 오류, 응답 불가, 중단 네 가지로 나누고, 바뀔 때마다 누가 언제 왜 바꿨는지 남깁니다.', r: '파일 고르기부터 결과 확인까지 한 화면에서 끝냅니다.',
+    shots: [['ag_list', '에이전트 목록'], ['ag_hist', '패치 실행 이력'], ['ag_state', '패치 실행 결과 상태 기획서']] },
+  { id: 'docs', title: '기획자가 달라도 같은 양식', name: '기획 체계 구축', sub: 'exemONE 기획팀', year: '2024', one: '기획 과정과 문서 양식 6종',
+    how: ['기획 과정에서 나오는 문서', '누구나 채워야 하는 칸', '문서 양식과 공통 Figma 컴포넌트'],
+    q: '기획팀이 새로 꾸려지면서 기획서 형식이 기획자마다 달랐습니다.', d: '기획 과정 네 단계와 양식 6종, 리뷰 절차, UX 라이팅 가이드, Figma 파일과 이름 규칙을 만들었습니다.', r: '누가 맡아도 같은 순서로 정리하고 같은 양식의 산출물을 남깁니다.',
+    shots: [['dc_system', 'Figma 문서 체계'], ['o09', '산출물 양식 6종']] },
+  { id: 'strategy', title: '고객이 CMP를 사는 이유', name: '제품 전략', sub: 'CMP 제품 방향', year: '2026', one: '고객이 CMP를 사는 이유 찾기',
+    how: ['법령의 의무 조항, 경쟁 제품 공식 페이지', '지금 기능으로 채우지 못한 의무', '조항과 기능을 한 줄씩 대조한 표'],
+    q: '경쟁 제품도 모두 「통합 관리」를 내세워 차이가 보이지 않았습니다.', d: '방향 다섯 안을 세 기준으로 비교해, 「규정대로 운영했다는 증빙」을 제품 방향으로 제안했습니다.', r: '제안이 제품 로드맵에 반영됐습니다.',
+    shots: [['st59', '의무 조항과 기능 대조표']] },
+  { id: 'qa', title: '기획서를 기준으로 화면 검사', name: 'AI 테스트 자동화', sub: 'CMP 4.0', year: '2026', one: '기획서를 기준으로 화면 검사',
+    how: ['기획서와 테스트 케이스 4,076개', '기획서와 다르게 동작하는 곳', '결함, 기획 차이, 결정 필요, 개선 제안 네 갈래'],
+    q: '화면 다수가 기획서 없이 개발돼, 무엇이 맞는 동작인지 기준이 없었습니다.', d: '기획서가 없으면 지금 화면을 설계서로 옮겨 기준부터 만듭니다. 검사 일곱 가지는 AI 에이전트가 나눠 맡습니다.', r: '케이스 2,157개를 실행해 결함과 기획 수정 425건을 찾았습니다.',
+    shots: [['qa_rep2', '테스트 케이스 결과 보고서'], ['qa_steps', '검사 일곱 가지와 맡는 에이전트'], ['qa_flow_p', '직접 설계한 테스트 절차', 1]] }
 ];
 
-const $ = (q, r = document) => r.querySelector(q);
-const shot = (img, cap, m) => `<figure><button type="button" class="shot" data-img="${img}" data-cap="${cap}" aria-label="${cap} 크게 보기"><img src="img/${img}.webp" alt="${cap}" loading="lazy">${m ? `<i style="left:${m[0]}%;top:${m[1]}%;width:${m[2]}%;height:${m[3]}%"></i>` : ''}</button><figcaption>${cap}</figcaption></figure>`;
-const dl = (o, c = '') => `<dl class="${c}">${Object.entries(o).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-
-/* 첫 화면 */
-let picked = 'incident';
-function drawHome() {
-  $('#picks').innerHTML = CASES.map(c => `<button type="button" data-id="${c.id}" aria-pressed="${c.id === picked}"><b>${c.name}</b>${c.one}</button>`).join('');
-  mountStage($('#home-stage'), picked, true);
-}
-$('#picks').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  picked = b.dataset.id; drawHome();
-  $(`#picks [data-id=${picked}]`).focus({ preventScroll: true });
-});
-$('#idx').innerHTML = `<div class="h"><span>사례</span><span>어떤 데이터</span><span>어느 부분</span><span>어떻게 보여 줬나</span></div>` + MORE.map(([n, a, b, c, img, cap, o]) =>
-  `<details><summary><b>${n}</b><span><i>데이터</i>${a}</span><span class="p"><i>고른 부분</i>${b}</span><span><i>화면</i>${c}</span></summary><div class="in">${dl(o)}${shot(img, cap)}</div></details>`).join('');
-
-/* 사례 화면 */
-function drawCase(c) {
-  const i = CASES.indexOf(c), p = CASES[(i + 3) % 4], n = CASES[(i + 1) % 4];
-  $('#v-case').innerHTML = `
-  <section class="wrap chead"><p class="prod">${c.prod}</p><h1>${c.h1}</h1>${dl(c.facts, 'facts')}</section>
-  <section class="band" aria-label="눌러 보는 화면"><div class="wrap pre"><p>직접 눌러 보세요. 주홍색으로 표시한 데이터가 화면의 어디에 나오는지 이어서 볼 수 있습니다.</p><div id="case-stage"></div></div></section>
-  <section class="wrap sec"><div class="trio">${c.trio.map(([k, h, t]) => `<div><span>${k}</span><h3>${h}</h3><p>${t}</p></div>`).join('')}</div></section>
-  <section class="wrap sec"><h2>직접 정한 것</h2>${c.decs.map(d => `<article class="dec"><div><h3>${d.h}</h3><dl><div><dt>문제</dt><dd>${d.q}</dd></div><div><dt>결정</dt><dd class="d">${d.d}</dd></div><div><dt>근거</dt><dd>${d.w}</dd></div></dl></div><div${d.tall ? ' style="max-width:460px"' : ''}>${d.img ? shot(d.img, d.cap, d.m) : `<figure>${d.html}</figure>`}</div></article>`).join('')}</section>
-  <section class="wrap" style="padding-top:20px"><h2>결과</h2><div class="nums">${c.nums.map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div></section>
-  <section class="wrap sec"><div class="rh"><h2>실제 화면과 기획서</h2><div><button type="button" data-go="-1">이전</button><button type="button" data-go="1">다음</button></div></div><div class="rail" tabindex="0" aria-label="화면과 기획서 모음">${c.shots.map(s => shot(...s)).join('')}</div></section>
-  <nav class="wrap next" aria-label="다른 사례"><a href="#${p.id}"><span>이전 사례</span>${p.name}</a><a href="#${n.id}"><span>다음 사례</span>${n.name}</a></nav>`;
-  mountStage($('#case-stage'), c.id);
-}
-
-function route(first) {
-  const c = CASES.find(x => '#' + x.id === location.hash);
-  $('#v-home').hidden = !!c; $('#v-case').hidden = !c;
-  if (c) drawCase(c); else drawHome();
-  document.querySelectorAll('.top nav a').forEach(a => {
-    const on = c && a.hash === '#' + c.id;
-    on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-    if (on) a.parentNode.scrollLeft = a.offsetLeft - a.parentNode.offsetLeft - 40;
-  });
-  if (first !== true) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
-}
-addEventListener('hashchange', route);
-route(true);
-
-/* 크게 보기, 옆으로 넘기기 */
-const zoom = $('#zoom');
-document.addEventListener('click', e => {
-  const s = e.target.closest('.shot'), g = e.target.closest('[data-go]');
-  if (s) { const im = $('img', zoom); im.src = `img/${s.dataset.img}.webp`; im.alt = s.dataset.cap; $('p', zoom).textContent = s.dataset.cap; zoom.showModal(); }
-  if (g) { const r = $('.rail'); r.scrollBy({ left: g.dataset.go * (r.firstElementChild.offsetWidth + 18), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
-  if (e.target === zoom || e.target.id === 'zoom-x') zoom.close();
-});
+const WAYS = [
+  ['화면보다 세는 기준을 먼저 정합니다', '처리 기한을 언제부터 세는지, 장애 한 건을 어디에 넣는지 정한 뒤 화면을 그립니다.'],
+  ['의견이 갈리면 모두 그려 비교합니다', '시안 다섯 개를 같은 데이터로 그려 보고 하루 만에 화면 구성을 정했습니다.'],
+  ['모르는 값은 비워 둡니다', '원문에 없는 내용은 미확정으로 남기고, 사람이 정할 때까지 AI가 채우지 못하게 합니다.']
+];
+const CAREER = [
+  ['2025.06 – 현재', '오케스트로', 'CMP 서비스 기획, 기획팀 AI 도구 제작과 배포'],
+  ['2022.12 – 2025.06', '엑셈', 'exemONE 서비스 기획. 출시 1년 안에 고객사 20곳 이상, GS 인증 1등급'],
+  ['그 전', '피플리', '전시 플랫폼과 오디오 가이드 앱 기획']
+];
