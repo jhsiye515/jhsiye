@@ -996,104 +996,133 @@ function spark(seed,n,amp,base){var p=[],v=base;for(var i=0;i<n;i++){v=Math.max(
 function line(p,col){return '<svg viewBox="0 0 200 60" preserveAspectRatio="none"><polyline fill="none" stroke="'+col+'" stroke-width="1.6" points="'+p.map(function(y,i){return (i*200/(p.length-1)).toFixed(1)+','+(58-y*.55).toFixed(1)}).join(' ')+'"/></svg>'}
 
 /* ---------- 대시보드 ----------
-   어떤 위젯이든 타입, 데이터, 시리즈, 옵션, 기간의 다섯 단계 */
-var AGS=['Avg','Max','Sum','By'],SN={Avg:'평균',Max:'가장 높은 값',Sum:'모두 더한 값',By:'하나씩 따로'},SV={Avg:'<path d="M2 9l5-4 5 3 6-5"/>',Max:'<path d="M2 11l5-4 5 3 6-5"/><path d="M2 2h16" stroke-dasharray="2 2"/>',Sum:'<path d="M10 2v10M5 7h10"/>',By:'<path d="M2 6l5-3 5 2 6-3M2 12l5-3 5 2 6-4"/>'};
-var TY={ts:{n:'시간별 추이',g:'그래프',st:['선','면','막대','쌓은 면','쌓은 막대'],sr:AGS,op:['색 이름표','주의·위험 선']},sc:{n:'점 그래프',g:'그래프',sr:['By'],op:['색 이름표','세로 눈금','점 크게']},dc:{n:'어제와 비교',g:'그래프',st:['선','막대'],sr:['Avg','Max','Sum'],op:['색 이름표']},eq:{n:'막대 눈금',g:'그래프',sr:['By'],op:[]},
- sb:{n:'숫자',g:'그래프',st:['숫자만','칸 안에'],sr:AGS,op:['색 이름표','주의·위험 선','천 단위로 줄여 쓰기']},pie:{n:'원 그래프',g:'그래프',sr:['By'],op:['한 가지 색으로','색 이름표']},pb:{n:'비율 막대',g:'그래프',sr:['By'],op:['색 이름표']},ga:{n:'게이지',g:'그래프',st:['반원형','원형'],sr:AGS,op:['주의·위험 선']},
- tb:{n:'표',g:'목록',sr:['By'],op:['어느 서버인지']},tg:{n:'묶음 표',g:'목록',sr:['By'],op:['어느 서버인지','접었다 펴기']},tl:{n:'순위',g:'목록',sr:['By'],op:['적은 순서로']},
- se:{n:'상태',g:'구성',sr:['By'],op:['색 이름표'],np:1},tp:{n:'연결 그림',g:'구성',sr:[],op:['동그라미 크게','연결선 굵게'],np:1}};
-var IC={ts:'<path d="M3 17l5-6 4 3 7-9"/><path d="M3 20h18"/>',sc:'<circle cx="6" cy="15" r="1.4"/><circle cx="11" cy="9" r="1.4"/><circle cx="16" cy="13" r="1.4"/><circle cx="18" cy="6" r="1.4"/><path d="M3 20h18"/>',dc:'<path d="M3 15l6-5 5 3 7-6"/><path d="M3 19l6-4 5 2 7-4" stroke-dasharray="2 2"/>',eq:'<path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/>',sb:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10v4M12 10h2v4h-2zM17 10v4"/>',pie:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 5"/>',pb:'<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M10 9v6M16 9v6"/>',ga:'<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/>',tb:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 14.5h18M10 5v14"/>',tg:'<path d="M4 6h7M8 12h12M8 18h12M5 8v10h3M5 12h3"/>',tl:'<path d="M4 6h16M4 12h11M4 18h6"/>',se:'<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',tp:'<circle cx="5" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M7 11l9-4M7 13l9 4"/>'};
-function ico(t){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[t]+'</svg>'}
-var METR={'그래프':['CPU 사용률','메모리 사용률','동시 작업 수','초당 처리 건수','디스크 읽기·쓰기'],'목록':['많이 실행된 작업','접속 중인 작업'],'구성':['서버 상태','서비스 연결']};
+   위젯 하나 = 어떤 데이터(d)의 어느 부분(m 값, v·k 대상, p 기간)을 어떤 모양(t, st, sr, op)으로 */
+var AGS=['By','Avg','Max','Sum'],SN={Avg:'평균',Max:'가장 높은 값',Sum:'모두 더한 값',By:'하나씩 따로'};
 /* 볼 수 있는 대상: 이름, 용도, 위치 */
 var TGT={'서버':[['웹 서버 1','운영','서울'],['웹 서버 2','운영','부산'],['시험 서버','시험','서울']],'데이터베이스':[['주문 DB','운영','서울'],['결제 DB','운영','부산'],['시험 DB','시험','서울']],'앱':[['주문 앱','운영','서울'],['결제 앱','운영','부산'],['시험 앱','시험','서울']]};
-var CF={'용도':['운영','시험'],'위치':['서울','부산']};
-var KIND={};Object.keys(TGT).forEach(function(k){KIND[k]=TGT[k].map(function(t){return t[0]})});
+var CF={'용도':['운영','시험'],'위치':['서울','부산']},KIND={};Object.keys(TGT).forEach(function(k){KIND[k]=TGT[k].map(function(t){return t[0]})});
+/* 값마다 [단위, 가장 낮은 값, 가장 높은 값, 눈금 끝] */
+var MT={'CPU 사용률':['%',30,66,100],'메모리 사용률':['%',42,74,100],'디스크 읽기·쓰기':['MB/s',35,150,200],'동시 작업 수':['개',12,52,80],'초당 처리 건수':['건',220,760,1000],'실행 횟수':['회',260,1400,0],'걸린 시간':['초',1,9,0]};
+/* 데이터마다 한 줄 설명, 대상 종류, 볼 값, 쓸 수 있는 모양 */
+var GR=['ts','sc','dc','eq','sb','pie','pb','ga','se'],DS={'서버 상태':{d:'서버마다 시각별로 남는 기록',k:'서버',m:['CPU 사용률','메모리 사용률','디스크 읽기·쓰기'],t:GR},'DB 상태':{d:'데이터베이스마다 시각별로 남는 기록',k:'데이터베이스',m:['CPU 사용률','동시 작업 수'],t:GR},'앱 처리':{d:'앱마다 시각별로 남는 기록',k:'앱',m:['초당 처리 건수','동시 작업 수'],t:GR},'실행된 작업':{d:'서버에서 실행된 작업 목록',k:'서버',m:['실행 횟수','걸린 시간'],t:['tl','tb','tg']},'서비스 연결':{d:'무엇이 무엇과 이어졌는지',k:'연결',m:['연결 상태'],t:['tp']}};
+/* 모양: n 이름, st 세부 모양, sr 여러 대 보는 법, op 더 표시할 것, np 지금 값만 */
+var TY={ts:{n:'시간별 추이',st:['선','면','막대'],sr:AGS,op:['주의·위험 선']},sc:{n:'점 그래프',sr:['By'],op:['점 크게']},dc:{n:'어제와 비교',sr:['Avg','Max','Sum'],op:[]},eq:{n:'막대 눈금',sr:['By'],op:[]},sb:{n:'숫자',sr:AGS,op:['주의·위험 선']},pie:{n:'원 그래프',sr:['By'],op:['한 가지 색으로']},pb:{n:'비율 막대',sr:['By'],op:[]},ga:{n:'게이지',st:['반원형','원형'],sr:AGS,op:['주의·위험 선']},
+ tl:{n:'순위',sr:[],op:['적은 순서로']},tb:{n:'표',sr:[],op:[]},tg:{n:'묶음 표',sr:[],op:[]},se:{n:'상태',sr:['By'],op:[],np:1},tp:{n:'연결 그림',sr:[],op:['연결선 굵게'],np:1}};
+var IC={ts:'<path d="M3 17l5-6 4 3 7-9"/><path d="M3 20h18"/>',sc:'<circle cx="6" cy="15" r="1.4"/><circle cx="11" cy="9" r="1.4"/><circle cx="16" cy="13" r="1.4"/><circle cx="18" cy="6" r="1.4"/><path d="M3 20h18"/>',dc:'<path d="M3 15l6-5 5 3 7-6"/><path d="M3 19l6-4 5 2 7-4" stroke-dasharray="2 2"/>',eq:'<path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/>',sb:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10v4M12 10h2v4h-2zM17 10v4"/>',pie:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 5"/>',pb:'<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M10 9v6M16 9v6"/>',ga:'<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/>',tb:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 14.5h18M10 5v14"/>',tg:'<path d="M4 6h7M8 12h12M8 18h12M5 8v10h3M5 12h3"/>',tl:'<path d="M4 6h16M4 12h11M4 18h6"/>',se:'<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',tp:'<circle cx="5" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M7 11l9-4M7 13l9 4"/>'};
+function ico(t){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[t]+'</svg>'}
+var JOB=['주문 조회','재고 수정','기록 저장'],LINK=[['웹 서버 1','주문 앱','정상'],['웹 서버 2','결제 앱','정상'],['주문 앱','주문 DB','위험'],['결제 앱','결제 DB','정상']];
+var VP=[{n:'서버 상태 한눈에',d:'서버가 바쁜지 볼 때',k:'서버',w:[['서버 상태','CPU 사용률','ts'],['서버 상태','메모리 사용률','ts'],['서버 상태','디스크 읽기·쓰기','eq']]},{n:'DB 상태 한눈에',d:'데이터베이스가 느릴 때',k:'데이터베이스',w:[['DB 상태','CPU 사용률','se'],['DB 상태','동시 작업 수','ts'],['DB 상태','CPU 사용률','ga']]}];
+var DC=['#2b62e3','#0f9a86','#d08a16','#8a5cf0'];
+function mkw(d,m,t,x){var y=TY[t],w={d:d,m:m,t:t,st:(y.st||[''])[0],sr:y.sr[0]||'',op:{},v:'',k:DS[d].k,p:!y.np};for(var q in x)w[q]=x[q];return w}
+function num(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%9973;return h}
 /* 조건을 모두 만족하는 대상 */
 function vlist(k,c){return TGT[k].filter(function(t){return c.every(function(q){return t[q[0]==='용도'?1:2]===q[1]})}).map(function(t){return t[0]})}
-function mkv(k,x){var v={n:k,k:k,c:[],d:'전체',v:'전체',on:true};for(var q in x)v[q]=x[q];return v}
+function mkv(k,x){var v={n:k,k:k,c:[],d:'전체',v:'전체'};for(var q in x)v[q]=x[q];return v}
 function snap(S){return JSON.stringify([S.w,S.vars,S.pr])}
-function psOf(S){var m=S.vars.every(function(v){return v.on&&v.v===v.d})?'기본':'';S.pr.forEach(function(p){if(!m&&S.vars.every(function(v){return v.on&&v.v===(p.v[v.n]||v.d)}))m=p.n});return m}
+function psOf(S){var m=S.vars.every(function(v){return v.v===v.d})?'기본':'';S.pr.forEach(function(p){if(!m&&S.vars.every(function(v){return v.v===(p.v[v.n]||v.d)}))m=p.n});return m}
 function verr(S){var d=S.nv;if(!d||!d.k)return '하나를 골라 주세요.';if(!d.n.trim())return '변수 이름을 적어 주세요.';if(S.vars.some(function(v,i){return i!==d.i&&v.n===d.n.trim()}))return '같은 이름의 변수가 이미 있습니다.';if(!vlist(d.k,d.c).length)return '조건에 모두 맞는 대상이 없습니다. 조건을 바꿔 주세요.';return ''}
 function vopen(S,i){var v=S.vars[i],w={};if(!v)return {i:-1,s:1,n:'',k:'',c:[],d:'전체',w:w};S.w.forEach(function(x,j){if(x.v===v.n)w[j]=1});return {i:i,s:1,n:v.n,k:v.k,c:JSON.parse(JSON.stringify(v.c)),d:v.d,w:w}}
-var VP=[{n:'서버 상태 한눈에',d:'CPU, 메모리, 디스크',k:'서버',w:[['ts','CPU 사용률'],['ts','메모리 사용률'],['eq','디스크 읽기·쓰기']]},{n:'DB 상태 한눈에',d:'DB 상태, 동시 작업 수, CPU',k:'데이터베이스',w:[['se','DB 상태'],['ts','동시 작업 수'],['ga','CPU 사용률']]}];
-var DC=['#3d6df2','#12a594','#e0a12e','#8a5cf0'];
-function mkw(t,m,x){var y=TY[t],w={t:t,m:m||METR[y.g][t==='tp'?1:0],st:(y.st||[''])[0],sr:y.sr.indexOf('Avg')>=0?'Avg':y.sr[0]||'',op:{},v:'서버',k:'서버',p:!y.np};y.op.forEach(function(o){w.op[o]=o==='색 이름표'});for(var q in x)w[q]=x[q];return w}
-function num(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%9973;return h}
-function fresh(S){S.w=[mkw('ts','CPU 사용률'),mkw('tl','많이 실행된 작업'),mkw('ts','동시 작업 수',{v:'',k:'데이터베이스',sr:'By'}),mkw('sb','초당 처리 건수',{v:'',k:'앱',sr:'Sum',p:false})];S.vars=[mkv('서버',{c:[['용도','운영']]})];S.pr=[];S.rng=[0,29];S.at='home';S.wz=null;S.nv=null;S.msg='';S.un=null;S.saved=snap(S)}
+function fresh(S){S.w=[mkw('서버 상태','CPU 사용률','ts',{v:'서버'}),mkw('실행된 작업','실행 횟수','tl',{v:'서버'}),mkw('DB 상태','동시 작업 수','ts'),mkw('앱 처리','초당 처리 건수','sb',{sr:'Sum',p:false})];S.vars=[mkv('서버',{c:[['용도','운영']]})];S.pr=[];S.rng=[0,29];S.at='home';S.wz=null;S.nv=null;S.msg='';S.un=null;S.saved=snap(S)}
 function jo(t,a,b){var c=t.charCodeAt(t.length-1);return (c<44032||c>55203?/[013678]$/.test(t):(c-44032)%28)?a:b}
+/* 예시 기록: 하루 값은 날마다 하나, 하루만 볼 때는 두 시간마다 하나. 11/13–11/15에 웹 서버 2와 주문 DB가 바빴던 상황 */
+function rec(t,m,i,h){var q=num(t+m),x=MT[m],r=.45+(q%40-20)/100+Math.sin(i*.9+q)*.13+Math.cos(i*.41+q)*.1;if((t==='웹 서버 2'&&m==='CPU 사용률'||t==='주문 DB')&&i>11&&i<15)r+=i===13?.62:.36;if(h!=null)r+=Math.sin(h*.8+q)*.12;return Math.round(x[1]+(x[2]-x[1])*Math.max(0,r))}
+function job(t,m,j,a,b){var s=0;for(var i=a;i<=b;i++)s+=rec(t+JOB[j],m,i);return m==='걸린 시간'?Math.round(s/(b-a+1)*10)/10:Math.round(s*(1-j*.27)/7)}
 function Dash(root,S){
   if(!S.w)fresh(S);
-  var ra=S.rng[0],rb=S.rng[1],one=ra===rb,per=ra+'-'+rb;
-  var rlab=one?'11/'+(ra+1)+' 하루':'11/'+(ra+1)+'–11/'+(rb+1);
+  var ra=S.rng[0],rb=S.rng[1];
   function vr(n){return S.vars.filter(function(v){return v.n===n})[0]}
-  function tgts(w){var v=w.v&&vr(w.v);return v?(!v.on?KIND[v.k]:v.v==='전체'?vlist(v.k,v.c):[v.v]):KIND[w.k]}
-  function val(w,t){return 32+num(w.m+t+(w.p?per:'0-29'))%60}
-  function ser(w){var T=tgts(w),V=T.map(function(t){return val(w,t)});if(w.sr==='By')return T.map(function(t,i){return [t,V[i]]});var a=w.sr==='Max'?Math.max.apply(0,V):w.sr==='Sum'?V.reduce(function(x,y){return x+y},0):Math.round(V.reduce(function(x,y){return x+y},0)/V.length);return [[(T.length===1?T[0]:T.length+'개 '+(w.sr==='Avg'?'평균':w.sr==='Max'?'중 가장 높은 값':'합계')),a]]}
-  function leg(w,s){return w.op['색 이름표']?'<p class="dw-lg">'+s.map(function(x,i){return '<span><i style="background:'+DC[i%4]+'"></i>'+x[0]+'</span>'}).join('')+'</p>':''}
-  function lv(v){return v>=85?'위험':v>=70?'주의':'정상'}
-  function lc(v){return v>=85?'#e5534b':v>=70?'#e0a12e':'#3fae73'}
-  function chart(w){var s=ser(w),n=one&&w.p?24:18,H=70,W=220,o='',mk=w.op['주의·위험 선'];
-    function pts(x,i){var b=Math.min(x[1],100),r=[],q=num(x[0]+w.m+(w.p?per:''));for(var j=0;j<n;j++)r.push(Math.max(6,Math.min(97,b+Math.sin(j*1.3+q)*9+Math.cos(j*.7+q)*7)));return r}
-    var P=s.map(pts),yb=[],stk=/^쌓은/.test(w.st),mx=stk&&P.length>1?200:100;for(var j=0;j<n;j++)yb.push(0);
-    function Y(v){return H-2-v*(H-6)/mx}
-    if(w.t==='sc'){P.forEach(function(p,i){p.forEach(function(v,j){o+='<circle cx="'+(6+j*(W-12)/(n-1)).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(w.op['점 크게']?4:2.3)+'" fill="'+DC[i%4]+'" opacity=".75"/>'})})}
-    else if(w.t==='dc'){var a=P[0],b=a.map(function(v,j){return Math.max(6,v-10+Math.sin(j)*8)});[[b,'#a7b1c2'],[a,DC[0]]].forEach(function(q,z){if(w.st==='막대')q[0].forEach(function(v,j){if(j%2)return;o+='<rect x="'+(j*W/n+(z?5:0)).toFixed(1)+'" y="'+Y(v).toFixed(1)+'" width="5" height="'+(H-2-Y(v)).toFixed(1)+'" fill="'+q[1]+'"/>'});else o+=pl(q[0],q[1])})}
-    else P.forEach(function(p,i){var top=p.map(function(v,j){return stk?v+yb[j]:v}),c=DC[i%4];
-      if(/막대$/.test(w.st))top.forEach(function(v,j){var bw=W/n-2,z=stk?0:i*bw/P.length;o+='<rect x="'+(j*W/n+z).toFixed(1)+'" y="'+Y(v).toFixed(1)+'" width="'+(stk?bw:bw/P.length).toFixed(1)+'" height="'+Math.max(0,Y(stk?yb[j]:0)-Y(v)).toFixed(1)+'" fill="'+c+'"/>'});
-      else{if(/면$/.test(w.st))o+='<polygon fill="'+c+'" opacity=".25" points="'+top.map(function(v,j){return X(j)+','+Y(v).toFixed(1)}).concat(yb.slice().reverse().map(function(v,j){return X(n-1-j)+','+Y(stk?v:0).toFixed(1)})).join(' ')+'"/>';o+=pl(top,c)}
-      if(stk)yb=top});
-    function X(j){return (j*W/(n-1)).toFixed(1)}
-    function pl(p,c){return '<polyline fill="none" stroke="'+c+'" stroke-width="1.7" vector-effect="non-scaling-stroke" points="'+p.map(function(v,j){return X(j)+','+Y(v).toFixed(1)}).join(' ')+'"/>'}
-    if(mk)o+='<path d="M0 '+Y(85)+'H'+W+'" stroke="#e5534b" stroke-dasharray="4 3"/><path d="M0 '+Y(70)+'H'+W+'" stroke="#e0a12e" stroke-dasharray="4 3"/>';
-    return '<svg class="dw-c" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+o+'</svg>'+(w.t==='dc'&&w.op['색 이름표']?'<p class="dw-lg"><span><i style="background:'+DC[0]+'"></i>오늘</span><span><i style="background:#a7b1c2"></i>어제</span></p>':leg(w,s))}
-  function gauge(w){var mk=w.op['주의·위험 선'],full=w.st==='원형';return '<div class="dw-gs">'+ser(w).slice(0,3).map(function(x){var v=Math.min(100,w.sr==='Sum'?x[1]/2:x[1]),L=full?100:50,col=mk?lc(v):DC[0];function arc(a,b,r,c,wd){return '<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="'+wd+'" pathLength="100" stroke-dasharray="'+((b-a)*L/100)+' 100" stroke-dashoffset="'+(-a*L/100)+'" transform="rotate('+(full?-90:180)+' 50 50)"/>'}
-      return '<div class="dw-g"><svg viewBox="0 0 100 '+(full?100:56)+'" aria-hidden="true">'+arc(0,100,36,'#e9edf3',11)+arc(0,v,36,col,11)+(mk?arc(0,70,46,'#3fae73',3)+arc(70,85,46,'#e0a12e',3)+arc(85,100,46,'#e5534b',3):'')+'<text x="50" y="'+(full?56:48)+'" text-anchor="middle">'+x[1]+(w.sr==='Sum'?'':'%')+'</text></svg><b>'+x[0]+'</b>'+(mk?'<span style="color:'+lc(v)+'">'+lv(v)+'</span>':'')+'</div>'}).join('')+'</div>'}
-  function body(w){var s=ser(w),T=tgts(w);
-    if(w.t==='ts'||w.t==='sc'||w.t==='dc')return chart(w);if(w.t==='ga')return gauge(w);
-    if(w.t==='eq')return '<div class="dw-eq">'+s.map(function(x){var n=Math.round(x[1]/10),o='';for(var i=9;i>=0;i--)o+='<i'+(i<n?' class="on'+(i>7?' d':i>6?' m':'')+'"':'')+'></i>';return '<div><span>'+o+'</span><b>'+x[0]+'</b></div>'}).join('')+'</div>';
-    if(w.t==='sb')return '<div class="dw-sb'+(w.st==='칸 안에'?' b':'')+'">'+s.map(function(x){var v=x[1]*(w.m==='초당 처리 건수'?10:1),f=w.op['천 단위로 줄여 쓰기']&&v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString();return '<p><strong style="'+(w.op['주의·위험 선']?'color:'+lc(x[1]):'')+'">'+f+'</strong>'+(w.op['색 이름표']?'<span>'+x[0]+'</span>':'')+'</p>'}).join('')+'</div>';
-    if(w.t==='pie'||w.t==='pb'){var tot=s.reduce(function(a,x){return a+x[1]},0),c=w.op['한 가지 색으로']?['#0b7285','#66d9e8','#c5f6fa','#3bc9db']:DC,ac=0;if(w.t==='pb')return '<div class="dw-pb">'+s.map(function(x,i){return '<i style="flex:'+x[1]+';background:'+DC[i%4]+'">'+Math.round(x[1]/tot*100)+'%</i>'}).join('')+'</div>'+leg(w,s);
-      return '<div class="dw-pie"><svg viewBox="0 0 80 80" aria-hidden="true">'+s.map(function(x,i){var z=x[1]/tot*100,r='<circle cx="40" cy="40" r="26" fill="none" stroke="'+c[i%4]+'" stroke-width="18" pathLength="100" stroke-dasharray="'+z+' 100" stroke-dashoffset="'+-ac+'" transform="rotate(-90 40 40)"/>';ac+=z;return r}).join('')+'</svg>'+(w.op['색 이름표']?'<p class="dw-lg">'+s.map(function(x,i){return '<span><i style="background:'+c[i%4]+'"></i>'+x[0]+' '+Math.round(x[1]/tot*100)+'%</span>'}).join('')+'</p>':'')+'</div>'}
-    if(w.t==='se')return '<div class="dw-se">'+s.map(function(x){var l=lv(x[1]);return '<p style="border-color:'+lc(x[1])+'"><b style="color:'+lc(x[1])+'">'+(l==='정상'?'정상':l==='주의'?'주의':'위험')+'</b>'+(w.op['색 이름표']?'<span>'+x[0]+'</span>':'')+'</p>'}).join('')+'</div>';
-    if(w.t==='tp')return '<svg class="dw-tp" viewBox="0 0 220 74" aria-hidden="true"><path d="M44 37L108 18M44 37l64 19M124 18h56M124 56h56" stroke="#a7b1c2" stroke-width="'+(w.op['연결선 굵게']?3:1.4)+'"/>'+[[36,37,'웹'],[116,18,'앱'],[116,56,'앱'],[188,18,'DB'],[188,56,'DB']].map(function(q,i){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(w.op['동그라미 크게']?14:11)+'" fill="#fff" stroke="'+(i===3?'#e5534b':'#3fae73')+'" stroke-width="2"/><text x="'+q[0]+'" y="'+(q[1]+3)+'" text-anchor="middle">'+q[2]+'</text>'}).join('')+'</svg>';
-    var rows=w.m==='접속 중인 작업'?[['주문 앱','기다리는 중'],['야간 작업','실행 중'],['결제 앱','실행 중']]:[['주문 조회',0],['재고 수정',1],['기록 저장',2]],q=num(T.join()+(w.p?per:''));
-    rows=rows.map(function(r,i){return [r[0],typeof r[1]==='string'?r[1]:Math.round((1300-i*430)*(.7+q%60/100)*T.length/2),T[i%T.length]]});if(w.t==='tl'&&w.op['적은 순서로'])rows.reverse();
-    if(w.t==='tl')return '<div class="dw-tl">'+rows.map(function(r,i){var z=typeof r[1]==='number'?Math.round(r[1]/Math.max(rows[0][1]||1,rows[2][1]||1)*100):60-i*15;return '<p><span>'+r[0]+'</span><i><u style="width:'+z+'%"></u></i><b>'+(r[1].toLocaleString?r[1].toLocaleString():r[1])+'</b></p>'}).join('')+'</div>';
-    return '<table class="ex-t"><tr><th>'+(w.m==='접속 중인 작업'?'접속':'작업')+'</th><th>'+(w.m==='접속 중인 작업'?'상태':'실행 횟수')+'</th>'+(w.op['어느 서버인지']?'<th>대상</th>':'')+'</tr>'+rows.map(function(r,i){return '<tr><td>'+(w.t==='tg'?(i?'└ ':'▾ '):'')+r[0]+'</td><td>'+r[1].toLocaleString()+'</td>'+(w.op['어느 서버인지']?'<td>'+r[2]+'</td>':'')+'</tr>'}).join('')+'</table>'}
-  /* 화면은 넷 중 하나만: 대시보드, 위젯 만들기, 변수 만들기, 묶음 고르기. 만드는 화면은 질문을 하나씩 */
-  function btn(at,t,on,x){return '<button '+at+' class="dq-o'+(on?' on':'')+(x||'')+'"'+(on?' aria-pressed="true"':'')+'>'+t+'</button>'}
+  function tgts(w){var v=w.v&&vr(w.v);return v?(v.v==='전체'?vlist(v.k,v.c):[v.v]):KIND[w.k]||[]}
+  function span(w){return TY[w.t].np?[29,29]:w.p?[ra,rb]:[0,29]}
+  function dl(a,b){return a===b?'11/'+(a+1):'11/'+(a+1)+'–11/'+(b+1)}
+  function u(m){return MT[m]?MT[m][0]:''}
+  function f(v){return v>=1000?v.toLocaleString():v}
+  function nm(w){return w.m==='실행 횟수'?'많이 실행된 작업':w.m==='걸린 시간'?'오래 걸린 작업':w.d==='서비스 연결'?'서비스 연결':w.m}
+  /* 그릴 값: [이름, 대표 값, 시각별 값들] */
+  function ser(w){var s=span(w),T=tgts(w),P=T.map(function(t){var o=[],i;if(s[0]===s[1]&&!TY[w.t].np)for(i=0;i<12;i++)o.push(rec(t,w.m,s[0],i));else for(i=s[0];i<=s[1];i++)o.push(rec(t,w.m,i));return o});
+    function avg(a){return Math.round(a.reduce(function(x,y){return x+y},0)/a.length)}
+    if(w.sr==='By')return T.map(function(t,i){return [t,avg(P[i]),P[i]]});
+    var g=P[0].map(function(x,j){var c=P.map(function(p){return p[j]}),z=c.reduce(function(a,b){return a+b},0);return w.sr==='Max'?Math.max.apply(0,c):w.sr==='Sum'?z:Math.round(z/c.length)});
+    return [[T.length===1?T[0]:T.length+'개'+({Avg:' 평균',Max:' 중 가장 높은 값',Sum:' 합계'}[w.sr]),avg(g),g]]}
+  function top(w,s){var e=MT[w.m][3],m=Math.max.apply(0,[].concat.apply([],s.map(function(x){return x[2]})));if(u(w.m)==='%'&&w.sr!=='Sum')return 100;while(e<m)e+=MT[w.m][3];return e}
+  /* 숫자가 어떻게 나왔는지 한 문장 */
+  function calc(w){var T=tgts(w),y=TY[w.t],one=T.length===1,k={'서버':'서버','데이터베이스':'DB','앱':'앱'}[w.k];if(w.t==='tp')return '이어진 두 곳을 선으로 잇고, 위험한 연결은 빨갛게 보여 줍니다.';if(y.np)return k+'마다 지금 값으로 정상, 주의, 위험을 나눕니다.';
+    if(w.d==='실행된 작업')return w.t==='tl'?'같은 작업끼리 '+(w.m==='걸린 시간'?'평균을 내':'더해')+' 순서대로 보여 줍니다.':'서버와 작업마다 한 줄씩 보여 줍니다.';
+    var g=one||w.sr==='By'?'':'시각마다 '+T.length+'개를 '+{Avg:'평균 내고',Max:'견줘 가장 높은 값을 뽑고',Sum:'모두 더하고'}[w.sr]+', ',e=(g||one?'':k+'마다 ');
+    if(w.t==='pie'||w.t==='pb')return e+'고른 기간의 평균을 내고, 전체에서 차지하는 몫으로 보여 줍니다.';
+    return g+e+(w.t==='ts'||w.t==='sc'||w.t==='dc'?'시각 순서로 '+(w.t==='sc'?'점을 찍습니다.':w.st==='막대'?'막대를 세웁니다.':'선을 잇습니다.')+' 아래 숫자는 기간 평균입니다.':'고른 기간의 평균을 냅니다.')}
+  function lv(r){return r>=.85?2:r>=.7?1:0}
+  var LC=['#23845a','#a86500','#c93a30'],LN=['정상','주의','위험'];
+  function leg(w,s,c){return '<p class="wz-lg"><span>기간 평균</span>'+s.map(function(x,i){return '<span><i style="background:'+(c||DC)[i%4]+'"></i>'+x[0]+' <b>'+f(x[1])+u(w.m)+'</b></span>'}).join('')+'</p>'}
+  function chart(w){var s=ser(w),W=300,H=100,mx=top(w,s),n=s[0][2].length,o='',sp=span(w),bar=w.st==='막대',one=sp[0]===sp[1];
+    function X(j){return bar?(j+.5)*W/n:n<2?W/2:j*W/(n-1)}function Y(v){return H-v*H/mx}
+    function pl(p,c,d){return '<polyline fill="none" stroke="'+c+'" stroke-width="2"'+(d?' stroke-dasharray="4 3"':'')+' vector-effect="non-scaling-stroke" points="'+p.map(function(v,j){return X(j).toFixed(1)+','+Y(v).toFixed(1)}).join(' ')+'"/>'}
+    [0,.5,1].forEach(function(r){o+='<path d="M0 '+(H-r*H)+'H'+W+'" stroke="#e4e8ee" vector-effect="non-scaling-stroke"/>'});
+    var L=s;if(w.t==='dc'){var y=s[0][2].map(function(v,j){return Math.round(v*(.86+.08*Math.sin(j*1.1)))});L=[[one?'고른 날':'이번 기간',s[0][1],s[0][2]],[one?'하루 전':'하루씩 앞선 값',Math.round(y.reduce(function(a,b){return a+b},0)/n),y]];o+=pl(y,'#97a3b6',1)+pl(s[0][2],DC[0])}
+    else s.forEach(function(x,i){var c=DC[i%4],p=x[2];
+      if(w.t==='sc')p.forEach(function(v,j){o+='<ellipse cx="'+X(j).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" rx="'+(w.op['점 크게']?3.6:2.2)+'" ry="'+(w.op['점 크게']?4.6:2.8)+'" fill="'+c+'" opacity=".8"/>'});
+      else if(bar){var bw=W/n*.76/s.length;p.forEach(function(v,j){o+='<rect x="'+(j*W/n+W/n*.12+i*bw).toFixed(1)+'" y="'+Y(v).toFixed(1)+'" width="'+(bw*.9).toFixed(1)+'" height="'+(H-Y(v)).toFixed(1)+'" fill="'+c+'"/>'})}
+      else{if(w.st==='면')o+='<polygon fill="'+c+'" opacity=".16" points="0,'+H+' '+p.map(function(v,j){return X(j).toFixed(1)+','+Y(v).toFixed(1)}).join(' ')+' '+W+','+H+'"/>';o+=pl(p,c)}});
+    if(w.op['주의·위험 선'])o+='<path d="M0 '+H*.3+'H'+W+'" stroke="#d08a16" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path d="M0 '+H*.15+'H'+W+'" stroke="#c93a30" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>';
+    var ax=one?['0시','12시','24시']:[dl(sp[0],sp[0]),dl(Math.round((sp[0]+sp[1])/2),Math.round((sp[0]+sp[1])/2)),dl(sp[1],sp[1])];
+    return '<div class="wz-ch"><p class="y"><span>'+f(mx)+u(w.m)+'</span><span>'+f(mx/2)+'</span><span>0</span></p><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+nm(w)+' '+TY[w.t].n+'">'+o+'</svg><p class="x">'+ax.map(function(a){return '<span>'+a+'</span>'}).join('')+'</p></div>'+leg(w,L,w.t==='dc'?[DC[0],'#97a3b6']:0)+(w.op['주의·위험 선']?'<p class="wz-lg"><span style="color:#a86500">주의 '+f(mx*.7)+u(w.m)+' 이상</span><span style="color:#c93a30">위험 '+f(mx*.85)+u(w.m)+' 이상</span></p>':'')}
+  function gauge(w){var s=ser(w),mx=top(w,s),mk=w.op['주의·위험 선'],full=w.st==='원형',L=full?100:50;
+    return '<div class="wz-gs">'+s.map(function(x){var r=Math.min(1,x[1]/mx),c=mk?LC[lv(r)]:DC[0];function arc(a,b,q,col,wd){return '<circle cx="50" cy="50" r="'+q+'" fill="none" stroke="'+col+'" stroke-width="'+wd+'" pathLength="100" stroke-dasharray="'+(b-a)*L+' 100" stroke-dashoffset="'+-a*L+'" transform="rotate('+(full?-90:180)+' 50 50)"/>'}
+      return '<div><svg viewBox="0 0 100 '+(full?100:56)+'" aria-hidden="true">'+arc(0,1,36,'#e4e8ee',11)+arc(0,r,36,c,11)+(mk?arc(0,.7,46,LC[0],3)+arc(.7,.85,46,'#d08a16',3)+arc(.85,1,46,LC[2],3):'')+'<text x="50" y="'+(full?56:49)+'" text-anchor="middle">'+f(x[1])+u(w.m)+'</text></svg><b>'+x[0]+'</b>'+(mk?'<span style="color:'+c+'">'+LN[lv(r)]+'</span>':'')+'</div>'}).join('')+'</div>'}
+  function jobs(w,by){var s=span(w),T=tgts(w),r=[];if(by)T.forEach(function(t){JOB.forEach(function(j,i){r.push([j,t,job(t,w.m,i,s[0],s[1])])})});else JOB.forEach(function(j,i){var z=T.map(function(t){return job(t,w.m,i,s[0],s[1])}),q=z.reduce(function(a,b){return a+b},0);r.push([j,T.length===1?T[0]:T.length+'대',w.m==='걸린 시간'?Math.round(q/T.length*10)/10:q])});return r}
+  function body(w){if(w.t==='ts'||w.t==='sc'||w.t==='dc')return chart(w);if(w.t==='ga')return gauge(w);
+    if(w.t==='tp')return '<svg class="wz-tp" viewBox="0 0 300 120" role="img" aria-label="서비스 연결 그림">'+[[50,32,150,32],[50,88,150,88],[150,32,250,32],[150,88,250,88]].map(function(p,i){return '<path d="M'+p[0]+' '+p[1]+'H'+p[2]+'" stroke="'+(i===2?LC[2]:'#97a3b6')+'" stroke-width="'+(w.op['연결선 굵게']?4:1.8)+'"/>'}).join('')+[[50,32,'웹 서버 1'],[50,88,'웹 서버 2'],[150,32,'주문 앱'],[150,88,'결제 앱'],[250,32,'주문 DB'],[250,88,'결제 DB']].map(function(q,i){return '<rect x="'+(q[0]-32)+'" y="'+(q[1]-14)+'" width="64" height="28" rx="7" fill="#fff" stroke="'+(i===4?LC[2]:'#97a3b6')+'" stroke-width="1.4"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" text-anchor="middle">'+q[2]+'</text>'}).join('')+'</svg>';
+    if(w.t==='tl'){var r=jobs(w).sort(function(a,b){return (b[2]-a[2])*(w.op['적은 순서로']?-1:1)}),m=Math.max.apply(0,r.map(function(x){return x[2]}));return '<ol class="wz-tl">'+r.map(function(x){return '<li><span>'+x[0]+'</span><i><u style="width:'+Math.round(x[2]/m*100)+'%"></u></i><b>'+f(x[2])+u(w.m)+'</b></li>'}).join('')+'</ol>'}
+    if(w.t==='tb'||w.t==='tg'){var q=jobs(w,1),l='';return '<table class="wz-tb"><tr><th>'+(w.t==='tg'?'서버와 작업':'작업')+'</th>'+(w.t==='tb'?'<th>서버</th>':'')+'<th class="n">'+w.m+'</th></tr>'+q.map(function(x){var h=w.t==='tg'&&l!==x[1]?'<tr class="g"><td colspan="2">'+x[1]+'</td></tr>':'';l=x[1];return h+'<tr><td>'+(w.t==='tg'?'　':'')+x[0]+'</td>'+(w.t==='tb'?'<td>'+x[1]+'</td>':'')+'<td class="n">'+f(x[2])+u(w.m)+'</td></tr>'}).join('')+'</table>'}
+    var s=ser(w),mx=top(w,s);
+    if(w.t==='eq')return '<div class="wz-eq">'+s.map(function(x){var n=Math.round(x[1]/mx*10),o='';for(var i=9;i>=0;i--)o+='<i'+(i<n?' style="background:'+['#3f9d72','#d08a16',LC[2]][i>8?2:i>6?1:0]+'"':'')+'></i>';return '<div><span>'+o+'</span><b>'+f(x[1])+u(w.m)+'</b>'+x[0]+'</div>'}).join('')+'</div>';
+    if(w.t==='sb')return '<div class="wz-sb">'+s.map(function(x){return '<p><strong'+(w.op['주의·위험 선']?' style="color:'+LC[lv(x[1]/mx)]+'"':'')+'>'+f(x[1])+'<small>'+u(w.m)+'</small></strong>'+x[0]+'</p>'}).join('')+'</div>';
+    if(w.t==='se')return '<div class="wz-se">'+s.map(function(x){var l=lv(x[1]/mx);return '<p style="border-color:'+LC[l]+'"><b style="color:'+LC[l]+'">'+LN[l]+'</b>'+x[0]+'<small>'+f(x[1])+u(w.m)+'</small></p>'}).join('')+'</div>';
+    var tot=s.reduce(function(a,x){return a+x[1]},0),c=w.op['한 가지 색으로']?['#1d4fc4','#7f9fee','#c5d3f8','#e3eafc']:DC,ac=0,pc=s.map(function(x){return [x[0],Math.round(x[1]/tot*100)]}),lg='<p class="wz-lg">'+pc.map(function(x,i){return '<span><i style="background:'+c[i]+'"></i>'+x[0]+' <b>'+x[1]+'%</b></span>'}).join('')+'</p>';
+    if(w.t==='pb')return '<div class="wz-pb">'+pc.map(function(x,i){return '<i style="flex:'+x[1]+';background:'+c[i]+'">'+x[1]+'%</i>'}).join('')+'</div>'+lg;
+    return '<div class="wz-pie"><svg viewBox="0 0 80 80" aria-hidden="true">'+s.map(function(x,i){var z=x[1]/tot*100,r='<circle cx="40" cy="40" r="26" fill="none" stroke="'+c[i]+'" stroke-width="18" pathLength="100" stroke-dasharray="'+z+' 100" stroke-dashoffset="'+-ac+'" transform="rotate(-90 40 40)"/>';ac+=z;return r}).join('')+'</svg>'+lg+'</div>'}
+  /* 세 마디: 어떤 데이터 / 어느 부분 / 어떤 모양 */
+  function who(w){var T=tgts(w);return w.d==='서비스 연결'?'모든 연결':T.length===1?T[0]:T.length===KIND[w.k].length?'모든 '+w.k:T.join(', ')}
+  function part(w){return who(w)+(w.d==='서비스 연결'?'':' · '+w.m)}
+  function how(w){return TY[w.t].n+(w.sr&&tgts(w).length>1?' · '+SN[w.sr]:'')}
+  function when(w){var s=span(w);return TY[w.t].np?'지금':dl(s[0],s[1])}
+  /* 원본 기록: 고른 칸만 진하게 */
+  function table(w,pick){var D=DS[w.d],T=tgts(w),s=span(w),h,b='',all,use,cap;
+    if(w.d==='서비스 연결'){h='<th>보내는 쪽</th><th>받는 쪽</th><th class="on">연결 상태</th>';b=LINK.map(function(l){return '<tr><td class="on">'+l[0]+'</td><td class="on">'+l[1]+'</td><td class="on v">'+l[2]+'</td></tr>'}).join('');cap='연결 4건을 모두 씁니다.'}
+    else{function th(m){var on=m===w.m;return '<th class="n'+(on?' on':'')+'">'+(pick?'<button data-sm="'+m+'"'+(on?' aria-pressed="true"':'')+'>'+m+'</button>':m)+'</th>'}
+      function row(a,t,g){var on=T.indexOf(t)>=0;return '<tr class="'+(on?'':'off')+'"><td>'+a+'</td><td class="'+(on?'on':'')+'">'+t+'</td>'+D.m.map(function(m){return '<td class="n'+(on&&m===w.m?' on v':'')+'">'+f(g(m))+u(m)+'</td>'}).join('')+'</tr>'}
+      if(w.k==='서버'&&w.d==='실행된 작업'){h='<th>작업</th><th>서버</th>'+D.m.map(th).join('');KIND[w.k].forEach(function(t){JOB.slice(0,2).forEach(function(j,i){b+=row(j,t,function(m){return job(t,m,i,s[0],s[1])})})});cap='작업 9줄 가운데 <b>'+T.length*3+'줄</b>의 「'+w.m+'」 칸만 씁니다.'}
+      else{var one=s[0]===s[1]&&!TY[w.t].np,ts=one?[6,7]:s[0]===s[1]?[29]:[12,13];h='<th>시각</th><th>'+w.k+'</th>'+D.m.map(th).join('');ts.forEach(function(i){KIND[w.k].forEach(function(t){b+=row(one?dl(s[0],s[0])+' '+i*2+'시':dl(i,i),t,function(m){return one?rec(t,m,s[0],i):rec(t,m,i)})})});
+        all=one?12:s[1]-s[0]+1;cap=when(w)+' 기록 '+all*3+'줄 가운데 <b>'+all*T.length+'줄</b>의 「'+w.m+'」 칸만 씁니다.'}}
+    return '<table class="wz-raw"><tr>'+h+'</tr>'+b+'</table><p class="wz-cap">'+cap+(w.d==='서비스 연결'?'':' 표에는 일부만 보입니다.')+'</p>'}
+  function btn(at,t,on,x){return '<button '+at+' class="wz-o'+(on?' on':'')+(x||'')+'"'+(on?' aria-pressed="true"':'')+'>'+t+'</button>'}
   function sel(at,list,cur){return '<select '+at+'>'+list.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'}
-  function who(w){var v=w.v&&vr(w.v);return v?(v.v==='전체'?'변수 「'+v.n+'」':v.v):'모든 '+w.k}
-  function card(w,i){var y=TY[w.t];return '<article class="dx-w" data-w="'+i+'"><header><b>'+w.m+'</b><button data-we="'+i+'" aria-label="'+w.m+' 고치기">고치기</button></header><p class="'+(w.v?'v':'')+'">'+who(w)+(y.np||w.p?'':' · 11월 고정')+'</p>'+body(w)+'</article>'}
-  function line(w){var y=TY[w.t];function g(n,t){return '<button data-st="'+n+'">'+t+'</button>'}
-    return g(2,w.m)+jo(w.m,'을','를')+' '+g(1,y.n)+(/[눈금림]$/.test(y.n)?'으로':'로')+' 봅니다. 대상은 '+g(2,w.v?'변수 「'+w.v+'」':'모든 '+w.k)+(y.sr.length?', 여러 대는 '+g(3,SN[w.sr]):'')+(y.np?'입니다.':', 기간은 '+g(5,w.p?'위에서 고른 기간':'11월 고정')+'입니다.')}
-  function tabs(at,cur,l,off){return '<ol class="dq-s">'+l.map(function(t,i){return '<li><button data-'+at+'="'+(i+1)+'" class="'+(cur===i+1?'on':cur>i+1?'did':'')+'"'+(off&&i?' disabled':'')+(cur===i+1?' aria-current="step"':'')+'><i>'+(i+1)+'</i>'+t+'</button></li>'}).join('')+'</ol>'}
-  function maker(t,left,steps,q,h,note,foot){return '<div class="dq-m"><section class="dq-p"><h5>'+t+'</h5>'+left+'</section><section class="dq-q">'+steps+'<h6>'+q+'</h6><div class="dq-b">'+h+'</div><p class="dq-n" role="status">'+(note||'')+'</p><footer>'+foot+'</footer></section></div>'}
-  function widget(){var d=S.wz,w=d.w,y=TY[w.t],n=d.s,q,h;
-    if(n===1){q='어떤 모양으로 볼까요?';h='<div class="dq-g">'+['그래프','목록','구성'].map(function(g){return btn('data-g="'+g+'"',g,d.g===g)}).join('')+'</div><div class="dq-c">'+Object.keys(TY).filter(function(t){return TY[t].g===d.g}).map(function(t){return btn('data-ct="'+t+'"',ico(t)+'<span>'+TY[t].n+'</span>',t===w.t)}).join('')+'</div>'+(y.st&&y.g===d.g?'<div class="dq-r"><span>'+y.n+' 모양</span>'+y.st.map(function(x){return btn('data-sty="'+x+'"',x,x===w.st)}).join('')+'</div>':'')}
-    if(n===2){q='무엇을 볼까요?';h='<div class="dq-l">'+(y.g==='구성'?[w.m]:METR[y.g]).map(function(m){return btn('data-sm="'+m+'"',m,m===w.m)}).join('')+'</div><p class="dq-k">어디 것을 볼까요?</p><div class="dq-l">'+S.vars.map(function(v){return btn('data-tg="v:'+v.n+'"','변수 「'+v.n+'」<small>위에서 고른 값을 따름</small>',w.v===v.n)}).join('')+Object.keys(KIND).map(function(k){return btn('data-tg="k:'+k+'"','모든 '+k+'<small>항상 그대로</small>',!w.v&&w.k===k)}).join('')+'</div>'}
-    if(n===3){q='여러 대는 어떻게 보여 줄까요?';h=y.sr.length?'<div class="dq-l">'+AGS.filter(function(a){return y.sr.indexOf(a)>=0}).map(function(a){return btn('data-sr="'+a+'"',SN[a]+'<small>'+{Avg:'여러 대를 평균 하나로',Max:'가장 높은 한 대만',Sum:'모두 더해 하나로',By:'대마다 나눠서'}[a]+'</small>',a===w.sr)}).join('')+'</div>'+(y.sr.length===1?'<p class="dq-k2">「'+y.n+'」에서는 이것만 고를 수 있습니다.</p>':''):'<p class="dq-k2">「'+y.n+'」에서는 고를 것이 없습니다.</p>'}
-    if(n===4){q='더 표시할 것이 있나요?';h=y.op.length?'<div class="dq-l">'+y.op.map(function(o){return btn('data-op="'+o+'"',(w.op[o]?'✓ ':'')+o+(o==='주의·위험 선'?'<small>70% 주의, 85% 위험</small>':''),w.op[o])}).join('')+'</div>':'<p class="dq-k2">「'+y.n+'」에서는 고를 것이 없습니다.</p>'}
-    if(n===5){q='언제 것을 볼까요?';h=y.np?'<p class="dq-k2">「'+y.n+'」'+jo(y.n,'은','는')+' 지금 모습만 보여 줍니다.</p>':'<div class="dq-l">'+btn('data-sp="1"','위에서 고른 기간<small>기간을 바꾸면 함께 바뀜</small>',w.p)+btn('data-sp="0"','11월로 고정<small>기간을 바꿔도 그대로</small>',!w.p)+'</div>'}
-    return maker('미리보기','<article class="dx-w big"><header><b>'+w.m+'</b></header>'+body(w)+'</article><p class="dq-t">'+line(w)+'</p>',tabs('st',n,['모양','볼 값','여러 대','표시','기간']),q,h,d.note,
-      '<button class="ex-btn ghost" data-no="1">취소</button>'+(d.i>=0?'<button class="ex-btn ghost" data-del="1">지우기</button>':'')+'<span></span>'+(n<5?'<button class="ex-btn" data-nx="1">다음 질문</button>':'')+'<button class="ex-btn'+(n<5?' ghost':'')+'" data-put="1">'+(d.i<0?'대시보드에 놓기':'고친 대로 놓기')+'</button>')}
-  function variable(){var d=S.nv,k=d.k,n=d.s,ok=k?vlist(k,d.c):[],er=verr(S),q,h,old=d.i>=0?S.vars[d.i].n:'';
-    if(n===1){q='무엇을 바꿔 가며 볼까요?';h='<div class="dq-l">'+Object.keys(TGT).map(function(x){return btn('data-vk="'+x+'"',x+'<small>'+KIND[x].join(', ')+'</small>',x===k)}).join('')+'</div>'}
-    if(n===2){q='어디까지 고를 수 있게 할까요?';h=Object.keys(CF).map(function(f){var c=d.c.filter(function(x){return x[0]===f})[0];return '<div class="dq-r"><span>'+f+'</span>'+btn('data-cf="'+f+':"','상관없음',!c)+CF[f].map(function(v){return btn('data-cf="'+f+':'+v+'"',v,c&&c[1]===v)}).join('')+'</div>'}).join('')+'<p class="dq-k2">둘 다 고르면 두 조건에 모두 맞는 것만 남습니다.</p>'}
-    if(n===3){q='어느 위젯이 함께 바뀔까요?';h='<div class="dq-l">'+S.w.map(function(w,i){var no=w.k!==k;return '<button data-vw="'+i+'" class="dq-o'+(d.w[i]&&!no?' on':'')+'"'+(no?' disabled':'')+'>'+(d.w[i]&&!no?'✓ ':'')+w.m+'<small>'+(no?w.k+' 위젯이라 고를 수 없음':w.v&&w.v!==old?'지금은 변수 「'+w.v+'」':'지금은 '+(w.v?'이 변수':'모든 '+w.k))+'</small></button>'}).join('')+'</div>'}
-    if(n===4){q='이름과 처음 값은 무엇으로 할까요?';h='<div class="dq-r"><span>이름</span><input data-vn="1" maxlength="12" aria-label="변수 이름" value="'+d.n+'"></div><div class="dq-r"><span>처음 값</span>'+['전체'].concat(ok).map(function(x){return btn('data-vd="'+x+'"',x,x===d.d)}).join('')+'</div>'}
-    var left=!k?'<p class="dq-k2">오른쪽에서 고르면 여기에 결과가 보입니다.</p>':'<p class="dq-k">위쪽에서 고를 수 있는 값</p><p class="dq-v">'+(ok.length?'<span>전체</span>':'')+KIND[k].map(function(t){return '<span class="'+(ok.indexOf(t)<0?'x':'')+'">'+t+'</span>'}).join('')+'</p><p class="dq-k">값을 바꾸면</p><ul class="dq-w">'+S.w.map(function(w,i){var on=d.w[i];return '<li class="'+(on?'on':'')+'"><b>'+w.m+'</b><span>'+(on?'함께 바뀜':'그대로')+'</span></li>'}).join('')+'</ul>';
-    return maker('변수 '+(k?'「<em>'+d.n+'</em>」':'미리보기'),left,tabs('vs',n,['종류','범위','위젯','이름'],!k),q,h,n>1&&er?er:'',
-      '<button class="ex-btn ghost" data-no="1">취소</button>'+(d.i>=0?'<button class="ex-btn ghost" data-vdel="1">지우기</button>':'')+'<span></span>'+(n<4?'<button class="ex-btn" data-vx="1"'+(!k||!ok.length?' disabled':'')+'>다음 질문</button>':'')+'<button class="ex-btn'+(n<4?' ghost':'')+'" data-vadd="1"'+(er?' disabled':'')+'>'+(d.i<0?'변수 만들기':'고친 대로 적용')+'</button>')}
-  function packs(){return '<div class="dq-pk">'+VP.map(function(v){return '<article data-vpn="'+v.n+'"><b>'+v.n+'</b><p>'+v.d+'</p><ul>'+v.w.map(function(x){return '<li>'+ico(x[0])+x[1]+'</li>'}).join('')+'</ul><button class="ex-btn">불러오기</button></article>'}).join('')+'</div>'}
+  function row(t,h){return '<div class="wz-r"><span>'+t+'</span><div>'+h+'</div></div>'}
+  function card(w,i){return '<article class="dx-w" data-w="'+i+'"><header><b>'+nm(w)+'</b><button data-we="'+i+'" aria-label="'+nm(w)+' 고치기">고치기</button></header><p>'+w.d+' · '+who(w)+' · '+when(w)+(/^(ga|eq|sb)$/.test(w.t)?' 평균':'')+(TY[w.t].np||w.p?'':' · 기간 고정')+(w.v?'<em>변수 「'+w.v+'」</em>':'')+'</p>'+body(w)+'</article>'}
+  /* 만드는 화면의 틀: 위에 세 마디(또는 네 마디)와 질문, 아래에 데이터에서 결과로 */
+  function maker(at,cur,l,off,q,h,note,foot,live){return '<div class="wz-m"><ol class="wz-s">'+l.map(function(t,i){return '<li><button data-'+at+'="'+(i+1)+'" class="'+(cur===i+1?'on':'')+'"'+(off&&i?' disabled':'')+(cur===i+1?' aria-current="step"':'')+'><small>'+(i+1)+'. '+t[0]+'</small><b>'+(t[1]||'고르기 전')+'</b></button></li>'}).join('')+'</ol><section class="wz-q"><h5>'+q+'</h5>'+h+'<p class="wz-n" role="status">'+(note||'')+'</p></section>'+live+'<footer class="wz-f">'+foot+'</footer></div>'}
+  function widget(){var d=S.wz,w=d.w,y=TY[w.t],n=d.s,q,h,D=DS[w.d];
+    if(n===1){q='어떤 데이터를 볼까요?';h='<div class="wz-c">'+Object.keys(DS).map(function(x){return btn('data-ds="'+x+'"',x+'<small>'+DS[x].d+'</small>',x===w.d)}).join('')+'</div>'}
+    if(n===2){q='그중 어느 부분을 볼까요?';h=w.d==='서비스 연결'?'<p class="wz-h">연결은 전체를 함께 봅니다. 고를 것이 없습니다.</p>':
+      row('볼 값',D.m.map(function(m){return btn('data-sm="'+m+'"',m,m===w.m)}).join(''))+row('대상',S.vars.filter(function(v){return v.k===D.k}).map(function(v){return btn('data-tg="'+v.n+'"','변수 「'+v.n+'」를 따름',w.v===v.n)}).join('').replace(/(.)」를 따름/g,function(a,c){return c+'」'+jo(c,'을','를')+' 따름'})+btn('data-tg=""','항상 모든 '+D.k,!w.v))+
+      (y.np?'':row('기간',btn('data-sp="1"','위에서 고른 기간을 따름',w.p)+btn('data-sp="0"','항상 11월 한 달',!w.p)))}
+    if(n===3){q='어떤 모양으로 보여 줄까요?';h='<div class="wz-t">'+D.t.map(function(t){return btn('data-ct="'+t+'"',ico(t)+TY[t].n,t===w.t)}).join('')+'</div>'+(y.st?row('세부 모양',y.st.map(function(x){return btn('data-sty="'+x+'"',x,x===w.st)}).join('')):'')+(y.sr.length>1?row('여러 대는',y.sr.map(function(a){return btn('data-sr="'+a+'"',SN[a],a===w.sr)}).join('')):'')+(y.op.length?row('더 표시할 것',y.op.map(function(o){return btn('data-op="'+o+'"',(w.op[o]?'✓ ':'')+o,w.op[o])}).join('')):'')}
+    return maker('st',n,[['어떤 데이터',w.d],['어느 부분',part(w)],['어떤 모양',how(w)]],0,q,h,d.note,'<button class="ex-btn ghost" data-no="1">취소</button>'+(d.i>=0?'<button class="ex-btn ghost" data-del="1">지우기</button>':'')+'<span></span>'+(n<3?'<button class="ex-btn" data-nx="1">다음</button>':'')+'<button class="ex-btn'+(n<3?' ghost':'')+'" data-put="1">'+(d.i<0?'대시보드에 놓기':'고친 대로 놓기')+'</button>',
+      '<div class="wz-l"><section><h6>원본 데이터 <span>'+w.d+'</span></h6>'+table(w,1)+'</section><i class="wz-a" aria-hidden="true"></i><section class="r"><h6>대시보드에 보이는 모습</h6><article class="dx-w"><header><b>'+nm(w)+'</b></header><p>'+w.d+' · '+who(w)+' · '+when(w)+'</p>'+body(w)+'</article><p class="wz-cap">'+calc(w)+'</p></section></div>')}
+  function variable(){var d=S.nv,k=d.k,n=d.s,ok=k?vlist(k,d.c):[],er=verr(S),q,h,old=d.i>=0?S.vars[d.i].n:'',cn=Object.keys(d.w).length;
+    if(n===1){q='무엇을 바꿔 가며 볼까요?';h='<div class="wz-c">'+Object.keys(TGT).map(function(x){return btn('data-vk="'+x+'"',x+'<small>'+KIND[x].join(', ')+'</small>',x===k)}).join('')+'</div>'}
+    if(n===2){q='어디까지 고를 수 있게 할까요?';h=Object.keys(CF).map(function(x){var c=d.c.filter(function(z){return z[0]===x})[0];return row(x,btn('data-cf="'+x+':"','상관없음',!c)+CF[x].map(function(v){return btn('data-cf="'+x+':'+v+'"',v,c&&c[1]===v)}).join(''))}).join('')}
+    if(n===3){q='어느 위젯이 함께 바뀔까요?';h='<div class="wz-c">'+S.w.map(function(w,i){var no=w.k!==k,on=d.w[i]&&!no;return '<button data-vw="'+i+'" class="wz-o'+(on?' on':'')+'"'+(no?' disabled':'')+'>'+(on?'✓ ':'')+nm(w)+'<small>'+(no?w.d+' 데이터라 고를 수 없음':w.v&&w.v!==old?'지금은 변수 「'+w.v+'」를 따름':on?'값을 따라 바뀜':'지금은 항상 모든 '+w.k)+'</small></button>'}).join('')+'</div>'}
+    if(n===4){q='이름과 처음 값은 무엇으로 할까요?';h=row('이름','<input data-vn="1" maxlength="12" aria-label="변수 이름" value="'+d.n+'">')+row('처음 값',['전체'].concat(ok).map(function(x){return btn('data-vd="'+x+'"',x,x===d.d)}).join(''))}
+    var c=d.c.map(function(x){return x[1]}).join(', '),live=!k?'':'<div class="wz-l"><section><h6>고를 수 있는 '+k+'</h6><table class="wz-raw"><tr><th>이름</th><th>용도</th><th>위치</th></tr>'+TGT[k].map(function(t){var on=ok.indexOf(t[0])>=0;return '<tr class="'+(on?'':'off')+'"><td class="'+(on?'on v':'')+'">'+t[0]+'</td><td>'+t[1]+'</td><td>'+t[2]+'</td></tr>'}).join('')+'</table><p class="wz-cap">3개 가운데 <b>'+ok.length+'개</b>만 고를 수 있습니다.</p></section><i class="wz-a" aria-hidden="true"></i><section class="r"><h6>값을 바꾸면</h6><ul class="wz-w">'+S.w.map(function(w,i){var on=d.w[i];return '<li class="'+(on?'on':'')+'"><b>'+nm(w)+'</b><span>'+(on?'함께 바뀜':'그대로')+'</span></li>'}).join('')+'</ul></section></div>';
+    return maker('vs',n,[['무엇을',k],['어디까지',k?(c||'모든 '+k):''],['어느 위젯',k?(cn?cn+'개':'없음'):''],['이름',d.n]],!k,q,h,n>1&&er?er:'','<button class="ex-btn ghost" data-no="1">취소</button>'+(d.i>=0?'<button class="ex-btn ghost" data-vdel="1">지우기</button>':'')+'<span></span>'+(n<4?'<button class="ex-btn" data-vx="1"'+(!k||!ok.length?' disabled':'')+'>다음</button>':'')+'<button class="ex-btn'+(n<4?' ghost':'')+'" data-vadd="1"'+(er?' disabled':'')+'>'+(d.i<0?'변수 만들기':'고친 대로 적용')+'</button>',live)}
+  function packs(){return '<div class="wz-pk">'+VP.map(function(v){return '<article data-vpn="'+v.n+'"><b>'+v.n+'</b><p>'+v.d+'</p><table><tr><th>어떤 데이터</th><th>어느 부분</th><th>어떤 모양</th></tr>'+v.w.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+ico(x[2])+TY[x[2]].n+'</td></tr>'}).join('')+'</table><button class="ex-btn">불러오기</button></article>'}).join('')+'</div>'}
   var T={home:'운영 대시보드',widget:S.wz&&S.wz.i>=0?'위젯 고치기':'위젯 만들기',variable:S.nv&&S.nv.i>=0?'변수 고치기':'변수 만들기',pack:'위젯 묶음 고르기'}[S.at],home=S.at==='home',ps=psOf(S);
   var head='<div class="dx-h"><h4>'+T+'</h4>'+(home?(S.saved!==snap(S)?'<button class="dx-lk" data-dx="reset">처음 상태로</button>':'')+'<button class="ex-btn" data-nw="1">위젯 만들기</button><button class="ex-btn ghost" data-nv="1">변수 만들기</button><button class="ex-btn ghost" data-pk="1">묶음 불러오기</button>':S.at==='pack'?'<button class="ex-btn ghost" data-savevp="1">지금 화면을 묶음으로 저장</button><button class="ex-btn ghost" data-no="1">닫기</button>':'')+'</div>';
   if(!home)return shell('dash','대시보드 / <b>운영 대시보드</b>','<div class="dx">'+head+(S.at==='widget'?widget():S.at==='variable'?variable():packs())+'</div>');
   var bar='<div class="dx-f">'+S.vars.map(function(v,i){return '<div class="dx-v"><label>'+v.n+sel('data-var="'+v.n+'"',['전체'].concat(vlist(v.k,v.c)),v.v)+'</label><button class="dx-lk" data-ve="'+i+'" aria-label="변수 '+v.n+' 고치기">고치기</button></div>'}).join('')+
     (S.pr.length?'<label>자주 보는 값'+sel('data-ps="1"',(ps?[]:['고르기']).concat(['기본'],S.pr.map(function(p){return p.n})),ps||'고르기')+'</label>':'')+(ps?'':'<button class="dx-lk" data-psv="1">이 값 저장</button>')+
     '<span class="dx-d" role="group" aria-label="기간">'+[['all','한 달',0,29],['week','11/10 – 11/16',9,15],['day','11/14 하루',13,13]].map(function(q){return '<button data-q="'+q[0]+'" class="'+(ra===q[2]&&rb===q[3]?'on':'')+'">'+q[1]+'</button>'}).join('')+'</span></div>';
-  return shell('dash','대시보드 / <b>운영 대시보드</b>','<div class="dx">'+head+bar+'<p class="dx-m'+(S.msg?' on':'')+'" role="status">'+(S.msg||'위쪽 값을 바꾸면 그 값에 연결한 위젯만 바뀝니다.')+'</p><div class="dx-c">'+(S.w.map(card).join('')||'<p class="dq-k2">「위젯 만들기」를 눌러 첫 위젯을 놓아 보세요.</p>')+'</div></div>')}
+  return shell('dash','대시보드 / <b>운영 대시보드</b>','<div class="dx">'+head+bar+'<p class="dx-m'+(S.msg?' on':'')+'" role="status">'+(S.msg||'위쪽 값을 바꾸면 그 값에 연결한 위젯만 바뀝니다.')+'</p><div class="dx-c">'+(S.w.map(card).join('')||'<p class="wz-h">「위젯 만들기」를 눌러 첫 위젯을 놓아 보세요.</p>')+'</div></div>')}
 function bindDash(root,S,re){
   function all(q,f){root.querySelectorAll(q).forEach(function(e){f(e,e.dataset)})}
   function on(q,f){var b=root.querySelector(q);if(b)b.onclick=f}
@@ -1107,18 +1136,20 @@ function bindDash(root,S,re){
   on('[data-dx]',function(){fresh(S);re()});
   /* 위젯 */
   var z=S.wz,w=z&&z.w;
-  on('[data-nw]',function(){var q=S.vars.filter(function(v){return v.k==='서버'})[0];S.wz={i:-1,s:1,g:'그래프',w:mkw('ts',null,{v:q?q.n:''})};S.at='widget';re()});
-  function edit(i){S.wz={i:i,s:1,g:TY[S.w[i].t].g,w:cp(S.w[i])};S.at='widget';re()}
+  function vfor(k){var q=S.vars.filter(function(v){return v.k===k})[0];return q?q.n:''}
+  on('[data-nw]',function(){S.wz={i:-1,s:1,w:mkw('서버 상태','CPU 사용률','ts',{v:vfor('서버')})};S.at='widget';re()});
+  function edit(i){S.wz={i:i,s:1,w:cp(S.w[i])};S.at='widget';re()}
   click('.dx-c [data-w]',function(d){edit(+d.w)});click('[data-we]',function(d){edit(+d.we)});
   function set(f){return function(d){z.note='';f(d);re()}}
   click('[data-st]',set(function(d){z.s=+d.st}));
   on('[data-nx]',function(){z.s++;z.note='';re()});
-  click('[data-g]',set(function(d){z.g=d.g}));
-  click('[data-ct]',set(function(d){var o=TY[w.t],t=d.ct,y=TY[t],sr=w.sr,op=w.op;if(t===w.t)return;if(o.g!==y.g)w.m=METR[y.g][t==='tp'?1:0];var lost=o.op.filter(function(x){return op[x]&&y.op.indexOf(x)<0});w.t=t;w.st=(y.st||[''])[0];if(y.np&&t==='tp')w.m=METR['구성'][1];else if(t==='se')w.m=METR['구성'][0];if(y.sr.indexOf(sr)<0)w.sr=y.sr[0]||'';w.op={};y.op.forEach(function(x){w.op[x]=op[x]!=null?op[x]:x==='색 이름표'});
-    var c=[];if(sr!==w.sr&&w.sr)c.push('여러 대는 「'+SN[w.sr]+'」로 맞췄습니다.');if(lost.length)c.push('이 모양에 없는 「'+lost.join('」, 「')+'」'+jo(lost[lost.length-1],'은','는')+' 뺐습니다.');z.note=c.join(' ')}));
-  click('[data-sty]',set(function(d){w.st=d.sty}));click('[data-sm]',set(function(d){w.m=d.sm}));click('[data-sr]',set(function(d){w.sr=d.sr}));
-  click('[data-op]',set(function(d){w.op[d.op]=!w.op[d.op]}));click('[data-sp]',set(function(d){w.p=d.sp==='1'}));
-  click('[data-tg]',set(function(d){var x=d.tg.slice(2);if(d.tg[0]==='v'){w.v=x;w.k=S.vars.filter(function(v){return v.n===x})[0].k}else{w.v='';w.k=x}}));
+  /* 데이터를 바꾸면 그 데이터에 있는 값, 대상, 모양으로 맞춤 */
+  click('[data-ds]',set(function(d){var D=DS[d.ds];if(d.ds===w.d)return;z.w=w=mkw(d.ds,D.m.indexOf(w.m)>=0?w.m:D.m[0],D.t.indexOf(w.t)>=0?w.t:D.t[0],{v:vfor(D.k)})}));
+  click('[data-sm]',set(function(d){w.m=d.sm}));click('[data-tg]',set(function(d){w.v=d.tg}));click('[data-sp]',set(function(d){w.p=d.sp==='1'}));
+  click('[data-ct]',set(function(d){var y=TY[d.ct],sr=w.sr,lost=Object.keys(w.op).filter(function(x){return w.op[x]&&y.op.indexOf(x)<0}),c=[];if(d.ct===w.t)return;
+    if(TY[w.t].np&&!y.np)w.p=true;w.t=d.ct;w.st=(y.st||[''])[0];if(y.sr.indexOf(sr)<0)w.sr=y.sr[0]||'';lost.forEach(function(x){delete w.op[x]});
+    if(sr&&w.sr&&sr!==w.sr)c.push('이 모양에서는 여러 대를 「'+SN[w.sr]+'」'+jo(SN[w.sr],'으로','로')+' 보여 줍니다.');if(lost.length)c.push('이 모양에 없는 「'+lost[0]+'」'+jo(lost[0],'은','는')+' 뺐습니다.');z.note=c.join(' ')}));
+  click('[data-sty]',set(function(d){w.st=d.sty}));click('[data-sr]',set(function(d){w.sr=d.sr}));click('[data-op]',set(function(d){w.op[d.op]=!w.op[d.op]}));
   on('[data-put]',function(){var i=z.i;if(i<0){S.w.unshift(w);i=0}else S.w[i]=w;home('「'+w.m+'」 위젯을 '+(z.i<0?'맨 앞에 놓았습니다.':'고쳤습니다.'));show(function(x,j){return j===i})});
   on('[data-del]',function(){S.un=[z.i,S.w.splice(z.i,1)[0]];home('「'+S.un[1].m+'」 위젯을 지웠습니다. <button data-undo="1">되돌리기</button>');re()});
   on('[data-undo]',function(){if(!S.un)return;var i=S.un[0];S.w.splice(i,0,S.un[1]);S.un=null;S.msg='지운 위젯을 되돌렸습니다.';show(function(x,j){return j===i})});
@@ -1136,7 +1167,7 @@ function bindDash(root,S,re){
   click('[data-cf]',function(x){var q=x.cf.split(':');d.c=d.c.filter(function(c){return c[0]!==q[0]});if(q[1])d.c.push(q);if(d.d!=='전체'&&vlist(d.k,d.c).indexOf(d.d)<0)d.d='전체';re()});
   click('[data-vw]',function(x){if(d.w[x.vw])delete d.w[x.vw];else d.w[x.vw]=1;re()});
   click('[data-vd]',function(x){d.d=x.vd;re()});
-  all('[data-vn]',function(b){b.oninput=function(){d.n=b.value.replace(/["'<>&]/g,'');if(d.n!==b.value)b.value=d.n;var er=verr(S),e=root.querySelector('.dq-p h5 em');if(e)e.textContent=d.n;root.querySelector('.dq-n').textContent=er;root.querySelector('[data-vadd]').disabled=!!er}});
+  all('[data-vn]',function(b){b.oninput=function(){d.n=b.value.replace(/["'<>&]/g,'');if(d.n!==b.value)b.value=d.n;var er=verr(S),e=root.querySelector('.wz-s li:last-child b');if(e)e.textContent=d.n||'고르기 전';root.querySelector('.wz-n').textContent=er;root.querySelector('[data-vadd]').disabled=!!er}});
   on('[data-vdel]',function(){var o=S.vars.splice(d.i,1)[0],n=0;S.w.forEach(function(w){if(w.v===o.n){w.v='';n++}});home('변수 「'+o.n+'」'+jo(o.n,'을','를')+' 지웠습니다.'+(n?' 연결했던 위젯 '+n+'개는 모든 '+o.k+jo(o.k,'을','를')+' 보여 줍니다.':''));re()});
   on('[data-vadd]',function(){if(verr(S))return;var nw=d.i<0,o=nw?mkv(d.k):S.vars[d.i],old=o.n,n=0;o.n=d.n.trim();o.k=d.k;o.c=d.c;if(nw||o.v===o.d||(o.v!=='전체'&&vlist(o.k,o.c).indexOf(o.v)<0))o.v=d.d;o.d=d.d;if(nw)S.vars.push(o);
     if(old!==o.n)S.pr.forEach(function(p){if(old in p.v){p.v[o.n]=p.v[old];delete p.v[old]}});
@@ -1145,9 +1176,9 @@ function bindDash(root,S,re){
   /* 묶음 */
   on('[data-pk]',function(){S.at='pack';re()});
   all('[data-vpn]',function(e){e.querySelector('button').onclick=function(){var v=VP.filter(function(x){return x.n===e.dataset.vpn})[0],vn=v.k,mv=false;if(v.k){var h=S.vars.filter(function(x){return x.k===v.k})[0];if(h)vn=h.n;else{S.vars.push(mkv(v.k));mv=true}}
-    v.w.slice().reverse().forEach(function(x){S.w.unshift(x.length>2?JSON.parse(x[2]):mkw(x[0],x[1],{v:vn,k:v.k,sr:TY[x[0]].sr.indexOf('By')>=0?'By':TY[x[0]].sr[0]}))});v.w.forEach(function(x){if(x.length>2){var q=JSON.parse(x[2]);if(q.v&&!S.vars.some(function(z){return z.n===q.v}))S.vars.push(mkv(q.k,{n:q.v}))}});
+    v.w.slice().reverse().forEach(function(x){S.w.unshift(x[3]?JSON.parse(x[3]):mkw(x[0],x[1],x[2],{v:vn}))});v.w.forEach(function(x){if(x[3]){var q=JSON.parse(x[3]);if(q.v&&!S.vars.some(function(z){return z.n===q.v}))S.vars.push(mkv(q.k,{n:q.v}))}});
     var n=v.w.length;home('위젯 '+n+'개'+(mv?'와 변수 「'+v.k+'」':'')+'를 한 번에 놓았습니다.');show(function(x,i){return i<n})}});
-  on('[data-savevp]',function(){var n=VP.filter(function(v){return v.mine}).length+1;VP.unshift({n:'내 묶음 '+n,mine:1,d:'지금 화면의 위젯 '+S.w.length+'개',k:'',w:S.w.map(function(w){return [w.t,w.m,JSON.stringify(w)]})});re()});
+  on('[data-savevp]',function(){var n=VP.filter(function(v){return v.mine}).length+1;VP.unshift({n:'내 묶음 '+n,mine:1,d:'지금 화면의 위젯 '+S.w.length+'개',k:'',w:S.w.map(function(w){return [w.d,w.m,w.t,JSON.stringify(w)]})});re()});
 }
 
 /* ---------- 데이터 모니터링 ---------- */
@@ -1720,10 +1751,10 @@ document.addEventListener('click',function(e){
 /* [누르는 것, 바뀌는 것, 막히거나 그대로인 것, 재생할 자리(CSS). 값이 있는 칸은 「자리=>값」] */
 var B={
 'exem:dash':[
- ['위젯 만들기','질문에 하나씩 답하면 미리보기가 바로 바뀌고, 다 되면 대시보드 맨 앞에 놓임','답하지 않은 질문은 기본값으로 둠',['[data-no]?','[data-dx=reset]?','[data-nw]','[data-ct=ga]','[data-nx]','[data-sm="메모리 사용률"]','[data-nx]','[data-sr=By]','[data-put]']],
+ ['위젯 만들기','고른 데이터의 칸이 표에서 진해지고, 옆의 그래프가 바로 바뀜','그 데이터로 그릴 수 없는 모양은 나오지 않음',['[data-no]?','[data-dx=reset]?','[data-nw]','[data-ds="DB 상태"]','[data-nx]','[data-sm="동시 작업 수"]','[data-nx]','[data-ct=ga]','[data-put]']],
  ['변수 만들기','위쪽에 고를 수 있는 값이 생기고, 값을 바꾸면 연결한 위젯만 바뀜','종류가 다른 위젯은 연결할 수 없음',['[data-no]?','[data-dx=reset]?','[data-nv]','[data-vk="데이터베이스"]','[data-vx]','[data-cf="용도:운영"]','[data-vx]','[data-vw="2"]','[data-vadd]','[data-var="데이터베이스"]=>주문 DB']],
  ['묶음 불러오기','위젯 3개와 필요한 변수가 한 번에 놓임','이미 있던 위젯은 그대로',['[data-no]?','[data-dx=reset]?','[data-pk]','[data-vpn="DB 상태 한눈에"] button']],
- ['이미 있는 위젯의 모양 바꾸기','만들 때와 같은 질문이 열림','볼 값과 대상은 그대로이고, 새 모양에 없는 항목만 빠짐',['[data-no]?','[data-dx=reset]?','[data-we="0"]','[data-ct=eq]','[data-put]']],
+ ['이미 있는 위젯의 모양 바꾸기','만들 때와 같은 세 가지가 열림','데이터와 볼 부분은 그대로 두고 모양만 바뀜',['[data-no]?','[data-dx=reset]?','[data-we="0"]','[data-st="3"]','[data-ct=eq]','[data-put]']],
  ['기간을 「11/14 하루」로 바꾸기','기간을 따르는 위젯만 바뀜','11월로 고정한 「초당 처리 건수」는 그대로',['[data-no]?','[data-dx=reset]?','[data-q=day]']]],
 'exem:mon':[
  ['맨 위 알람의 「바로 열기」','목록을 떠나지 않고 그 인스턴스의 상세가 열림','엔진이 달라도 상세의 순서는 같음',['[data-alarm]']],
@@ -1848,7 +1879,7 @@ function light(jump){if(!hold)return;var w=hold.w,ly=w.querySelector(':scope>.co
  var h=ly.firstChild,W=w.getBoundingClientRect(),r=rect(w,hold.l);if(!r)return;var big=(r.r-r.l)*(r.b-r.t)>W.width*W.height*.62;h.classList.toggle('off',big);
  if(jump)h.style.transition='none';h.style.left=r.l-W.left+'px';h.style.top=r.t-W.top+'px';h.style.width=r.r-r.l+'px';h.style.height=r.b-r.t+'px';if(jump){void h.offsetWidth;h.style.transition=''}ly.classList.add('on');
  bubble(big&&hold.at&&hold.at.isConnected&&rect(w,[hold.at])||r,jump)}
-function bubble(r,jump){var b=CO.b,w=b.offsetWidth,h=b.offsetHeight,cx=(r.l+r.r)/2,cy=(r.t+r.b)/2,vw=document.documentElement.clientWidth,top=innerWidth>960?64:58,best=null,bs=1e9,mk=hold.l[0]&&hold.l[0].closest('.dq-m'); /* 만드는 화면에서는 미리보기와 질문을 가리지 않게 창 위쪽에 붙임 */
+function bubble(r,jump){var b=CO.b,w=b.offsetWidth,h=b.offsetHeight,cx=(r.l+r.r)/2,cy=(r.t+r.b)/2,vw=document.documentElement.clientWidth,top=innerWidth>960?64:58,best=null,bs=1e9,mk=hold.l[0]&&hold.l[0].closest('.wz-m'); /* 만드는 화면에서는 미리보기와 질문을 가리지 않게 창 위쪽에 붙임 */
  function cl(v,a,z){return Math.max(a,Math.min(z,v))}
  var c=[['b',cl(cx-w/2,10,vw-w-10),r.b+13],['t',cl(cx-w/2,10,vw-w-10),r.t-h-13],['r',r.r+13,cl(cy-h/2,top,innerHeight-h-12)],['l',r.l-w-13,cl(cy-h/2,top,innerHeight-h-12)],['n',cl(r.r-w-14,10,vw-w-10),cl(Math.min(r.b,innerHeight)-h-14,top,innerHeight-h-12)]];
  c.forEach(function(p,i){var x=p[1],y=p[2],s=i*4;if(x<8||x+w>vw-8||y<top||y+h>innerHeight-8)s+=i===4?0:5000;if(i===4)s+=400;if(s<bs){bs=s;best=p}});
@@ -1952,8 +1983,8 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
 (function(){
 /* 탭: [쓰는 사람, 하려는 일, [기능, 편해진 점, 화면의 자리(CSS), 동작 정리 줄 번호 | 누를 자리 목록 | 없음(자리만 보여 줌)]] */
 var F={
-'exem:dash':['운영자','필요한 대시보드를 질문에 답하며 직접 만듭니다.',
- ['위젯 만들기','그래프나 표를 고르고 질문 다섯 개에 답합니다.','[data-nw]',0],
+'exem:dash':['운영자','어떤 데이터의 어느 부분을 어떤 모양으로 볼지 직접 정합니다.',
+ ['위젯 만들기','데이터, 부분, 모양을 차례로 고릅니다.','[data-nw]',0],
  ['변수 만들기','값 하나로 여러 위젯을 함께 바꾸게 합니다.','[data-nv]',1],
  ['묶음 불러오기','함께 보면 좋은 위젯을 한 번에 놓습니다.','[data-pk]',2]],
 'exem:mon':['운영자','여러 종류의 DB 가운데 문제가 있는 것부터 찾아 원인을 봅니다.',
@@ -2068,7 +2099,7 @@ var F={
 };
 /* 코치마크에 나오는 말: 탭마다 [이 자리에 있는 기능, 넣은 목적]×3 (F의 A, B, C와 같은 순서) */
 var P={
-'exem:dash':[['질문에 답해 그래프나 표를 만듭니다.','어떤 위젯이든 질문을 같게 해서, 한 번 만들어 보면 다른 위젯도 만들 수 있습니다.'],
+'exem:dash':[['데이터에서 볼 부분을 골라 그래프나 표로 만듭니다.','그래프가 어떤 기록에서 나왔는지 만드는 동안 계속 보여 줍니다.'],
  ['여러 위젯이 함께 보는 대상을 만듭니다.','서버마다 화면을 새로 만들지 않고, 값만 바꿔 같은 화면을 다시 씁니다.'],
  ['미리 묶어 둔 위젯을 불러옵니다.','무엇을 봐야 할지 모르는 운영자도 바로 시작할 수 있습니다.']],
 'exem:mon':[['가장 급한 알람 한 건을 맨 위에 두고, 여기서 바로 상세를 엽니다.','DB가 많아도 무엇부터 봐야 하는지 먼저 알려 주려고 했습니다.'],
@@ -2152,8 +2183,8 @@ var P={
 };
 /* 따라 하기: 탭마다 [용어 뜻, 사용법(누르는 차례), 정한 것]×3. 순서는 F의 A, B, C와 같음 */
 var U={
-'exem:dash':[['위젯: 대시보드에 놓는 그래프나 표 한 칸',['「위젯 만들기」를 누르세요.','모양에서 「게이지」를 고르세요.','「다음 질문」을 누르세요.','볼 값에서 「메모리 사용률」을 고르세요.','「다음 질문」을 누르세요.','「하나씩 따로」를 고르세요. 서버마다 게이지가 하나씩 생깁니다.','「대시보드에 놓기」를 누르세요.'],'모양마다 고를 수 있는 것만 보여 주고, 답하지 않은 질문은 기본값으로 둡니다.'],
- ['변수: 여러 위젯이 함께 보는 대상에 붙인 이름',['「변수 만들기」를 누르세요.','「데이터베이스」를 고르세요.','「다음 질문」을 누르세요.','용도에서 「운영」을 고르세요. 시험용 DB가 빠집니다.','「다음 질문」을 누르세요.','함께 바뀔 위젯으로 「동시 작업 수」를 고르세요.','「변수 만들기」를 누르세요.','위쪽 데이터베이스 값을 「주문 DB」로 바꾸세요.'],'연결한 위젯만 바뀌고 나머지는 그대로 둡니다.'],
+'exem:dash':[['위젯: 대시보드에 놓는 그래프나 표 한 칸',['「위젯 만들기」를 누르세요.','데이터에서 「DB 상태」를 고르세요.','「다음」을 누르세요.','볼 값에서 「동시 작업 수」를 고르세요. 왼쪽 표에서 그 칸이 진해집니다.','「다음」을 누르세요.','모양에서 「게이지」를 고르세요.','「대시보드에 놓기」를 누르세요.'],'데이터에 맞는 모양만 고를 수 있게 합니다.'],
+ ['변수: 여러 위젯이 함께 보는 대상에 붙인 이름',['「변수 만들기」를 누르세요.','「데이터베이스」를 고르세요.','「다음」을 누르세요.','용도에서 「운영」을 고르세요. 시험용 DB가 빠집니다.','「다음」을 누르세요.','함께 바뀔 위젯으로 「동시 작업 수」를 고르세요.','「변수 만들기」를 누르세요.','위쪽 데이터베이스 값을 「주문 DB」로 바꾸세요.'],'연결한 위젯만 바뀌고 나머지는 그대로 둡니다.'],
  ['묶음(뷰팩): 목적에 맞게 모아 둔 위젯',['「묶음 불러오기」를 누르세요.','「DB 상태 한눈에」에서 「불러오기」를 누르세요.'],'직접 만든 화면도 묶음으로 저장해 다시 씁니다.']],
 'exem:mon':[['인스턴스: 실행 중인 DB 하나',['맨 위 알람의 「바로 열기」를 누르세요.'],'상세는 DB 종류가 달라도 기본 정보, 알람, 지표, 로그 순서로 나옵니다.'],
  ['',['요약에서 「주의」를 누르세요.'],'목록만 거르고 맵은 전체를 그대로 보여 줍니다.'],
@@ -2236,7 +2267,7 @@ var U={
 };
 /* 처음 보는 사람을 위한 배경: 탭마다 [무슨 화면인지, 예시 상황, 따라 하고 나면 알게 되는 것] */
 var I={
-'exem:dash':['서버와 데이터베이스가 잘 돌아가는지 보는 화면을 직접 만드는 곳입니다.','회사마다 보고 싶은 서버와 값이 다릅니다. 개발을 요청하지 않고 필요한 화면을 직접 만들어 봅니다.','위젯이 늘고 고객사가 달라져도 만드는 방법은 같습니다. 요청마다 화면을 새로 개발하지 않아도 됩니다.'],
+'exem:dash':['서버와 데이터베이스가 잘 돌아가는지 보는 화면을 직접 만드는 곳입니다.','회사마다 보고 싶은 서버와 값이 다릅니다. 개발을 요청하지 않고 필요한 화면을 직접 만들어 봅니다.','어떤 위젯이든 데이터, 부분, 모양을 정하면 됩니다. 요청마다 화면을 새로 개발하지 않아도 됩니다.'],
 'exem:mon':['회사가 쓰는 여러 DB의 상태를 한곳에서 지켜보는 화면입니다.','DB 여러 대 가운데 한 대에서 위험 알람이 울렸습니다. 어느 DB인지, 왜 그런지 찾아봅니다.','급한 알람부터 열고, 상태와 종류로 좁히면 봐야 할 DB만 남습니다.'],
 'exem:biz':['주문, 결제 같은 업무가 어떤 서버와 DB로 이어지는지 그린 지도입니다.','결제 DB를 잠시 끊어야 합니다. 끊으면 어느 업무까지 영향을 받는지 먼저 확인합니다.','어디가 끊겼고 어디까지 이어지는지 지도 한 장에서 알 수 있습니다.'],
 'exem:e2e':['사용자가 누른 요청 하나가 서버와 DB를 거쳐 가는 길을 보여 주는 화면입니다.','고객이 주문 버튼을 눌렀는데 한참 걸렸다고 합니다. 어느 구간에서 늦어졌는지 따라가 봅니다.','길 위의 구간마다 걸린 시간을 비교해 늦어진 곳을 찾을 수 있습니다.'],
@@ -2269,7 +2300,7 @@ var L=['A','B','C','D'];
 var R={'ax:3':['.fm-r','.fm-say','.fm-res'],'exem:dash':['.dx-w.hi','.dx-w.dt-upd','.dx-c'],'exem:mon':['','.ex-il','.hxs'],'exem:biz':['.bm-stage','.bm-svg','.bm-toast,.bm-tst,.bm-deny'],'exem:e2e':['.e2-path .e2-c','.e2-body','.e2-body'],'exem:rum':['.rm-det','.rm-rows','.rm-rank'],'exem:ses':['','.rs-out','.rs-out'],'exem:agent':['.ex-ag','','.ex-cf'],'cmp:overview':['.cm-path','.cm-groups',''],'cmp:inv':['.cm-map','.cm-pn','.cm-pn'],'cmp:account':['.cm-lflow','.cm-lflow',''],'ai-assistant:0':['.msgs .msg:last-child','.msgs .msg:last-child','.msgs .msg:last-child'],'ai-assistant:1':['.x-pane','',''],'ai-assistant:2':['.x-st:nth-child(1)','.x-st:nth-child(2)','.x-st:nth-child(3)'],'ai-assistant:3':['','.x-ans','.x-ans'],'inc:app':['.cs-tbl','.x-md','.cs-tbl'],'inc:spec':['.sd-fn.on','.sp-desc','.sp-desc'],'strategy:0':['.x-tblw','','.x-tblw'],'strategy:1':['.x-dmet','','.x-dmet'],'strategy:2':['.x-pc:nth-child(2)','',''],'ax:0':['.prules','.pdocs',''],'ax:1':['.hout','.hr2','.hout'],'ax:2':['.pt:nth-child(1)','.pt:nth-child(2)','.pmerge'],'qa:flow':['.qa-steps','.qa-card','.qa-card'],'qa:run':['.qa-grps','.qa-grps','.qa-card'],'qa:result':['','.qa-ds',''],'qa:sheet':['.qa-pane','.qa-pane','.qa-pane']};
 /* 코치마크 말: 기능마다 [누르기 전, 누른 뒤] */
 var C={
-'exem:dash':[['질문에 답해 게이지를 만듭니다.','서버마다 메모리를 보여 주는 게이지가 대시보드 맨 앞에 놓였습니다.'],['운영 중인 DB를 바꿔 보는 변수를 만듭니다.','「동시 작업 수」만 주문 DB의 값으로 바뀌었습니다.'],['「DB 상태 한눈에」를 불러옵니다.','위젯 3개와 데이터베이스 변수가 한 번에 놓였습니다.']],
+'exem:dash':[['DB 상태 기록에서 게이지를 만듭니다.','DB마다 동시 작업 수를 보여 주는 게이지가 맨 앞에 놓였습니다.'],['운영 중인 DB를 바꿔 보는 변수를 만듭니다.','「동시 작업 수」만 주문 DB의 값으로 바뀌었습니다.'],['「DB 상태 한눈에」를 불러옵니다.','위젯 3개와 데이터베이스 변수가 한 번에 놓였습니다.']],
 'exem:mon':[['맨 위 알람에서 「바로 열기」를 누릅니다.','목록은 그대로 있고, 오른쪽에 그 DB의 알람과 지표, 로그가 열렸습니다.'],['「주의」를 누릅니다.','목록에 주의 상태인 DB 3개만 남았습니다.'],['목록에서 Oracle을 끕니다.','맵과 목록에서 Oracle만 빠졌습니다.']],
 'exem:biz':[['pay-db를 눌러 연결을 끊습니다.','맵, 목록, 상세에 모두 blocked로 표시됩니다. 어느 화면에서 봐도 같은 상태입니다.'],['연결선 지표를 「SQL 수행 수」로 바꿉니다.','DB로 가는 선에 SQL 수행 수가 나옵니다. SQL이 없는 선은 「해당 없음」입니다.'],['상세 권한을 끄고 대상을 누릅니다.','「권한이 없습니다」만 보이고, 상세 정보는 나오지 않습니다.']],
 'exem:e2e':[['「모바일 앱」을 누릅니다.','맨 앞 구간이 모바일 앱에서 들어온 값으로 바뀌었습니다.'],['WAS 구간 /api/order를 누릅니다.','위쪽 경로는 그대로 두고, 아래에 이 구간에서 걸린 시간이 나왔습니다.'],['점선으로 표시된 pay-db를 누릅니다.','다른 제품이 수집한 구간이라, 그 제품 화면으로 가는 버튼이 나왔습니다.']],
