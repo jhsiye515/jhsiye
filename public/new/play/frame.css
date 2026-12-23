@@ -1,0 +1,11 @@
+/* 새 화면 안에 넣을 때는 제품 화면만 보인다. 설명은 바깥 페이지에 있다 */
+html{background:transparent!important;scroll-behavior:auto!important}
+body{background:transparent!important;margin:0!important;padding:0!important;overflow:hidden}
+@font-face{font-family:Pretendard;src:url(../fonts/PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:swap}
+html body section.case:not(#_):not(#_){--c:var(--acc,#d23c18)!important;--note:var(--acc,#d23c18)!important;--note-bg:var(--acc-bg,#fdefea)!important}
+html body main.one.one,html body main section.case.case,html body main .frame.frame,html body main .panel.panel{display:block;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;max-width:none!important;width:auto!important;min-height:0!important;border-radius:0!important}
+.view[hidden],.panel[hidden]{display:none!important}
+.frame{overflow:visible!important}
+.ftabs,.fx,.rk,.p-hd,.bx,.why,.dv,.dv-tg{display:none!important}
+.pr-win{margin:0!important}
+html body main .panel.panel.panel{padding-bottom:34px!important}
