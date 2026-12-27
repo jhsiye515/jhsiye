@@ -4218,3 +4218,48 @@ html body section.case.case article.kd.kd.kd .kd-v{order:-1!important}
 html body section.case.case article.kd.kd.rev{grid-template-columns:var(--kdc,minmax(0,.9fr) minmax(0,1.1fr))!important}
 @media (max-width:900px){html body section.case.case article.kd.kd.rev{--kdc:minmax(0,1fr)}}
 html.mob body section.case.case article.kd.kd.rev{--kdc:minmax(0,1fr)}
+
+/* ===== [95] 더한 동작: 시간 보내기, 값 바꾸기, 레이아웃, 같은 날 값, 끌어 옮기기 ===== */
+.x-tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:11px 14px;border:1px dashed #b4bfce;border-radius:10px;background:#fff;font-size:13px;color:#4a5466}
+.x-tm b{font-variant-numeric:tabular-nums;color:#1d2533}.x-tm>b{font-size:16px;margin-right:4px}
+.x-tm button{font:inherit;font-weight:600;min-height:32px;padding:0 12px;border:1px solid #c9d1dd;border-radius:7px;background:#fff;color:#1d2533;cursor:pointer}
+.x-tm button:hover{border-color:#2b62e3;color:#1d4fc4}.x-tm p{flex-basis:100%;margin:0;line-height:1.6}
+td.tl .x-bt{position:absolute;left:0;bottom:4px;z-index:3;padding:4px 8px;border-radius:6px;background:#1d2533;color:#fff;font-size:12px;line-height:1.4;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+tr:hover>td.tl .x-bt{opacity:1}
+.mock .x-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.x-facts .x-rg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff;font-size:12.5px;color:#4a5466}
+.x-facts .x-rg b{display:inline;margin:0;font-size:14.5px;font-variant-numeric:tabular-nums}
+.x-rg i{position:relative;flex-basis:100%;font-style:normal;padding-bottom:14px}
+.x-rg input{display:block;width:100%;height:28px;margin:0;accent-color:#2b62e3;cursor:pointer;touch-action:pan-y}
+.x-rg i small{position:absolute;left:clamp(12px,calc(8px + (100% - 16px)*var(--m)/100%),100%);bottom:0;transform:translateX(-50%);font-size:12px;line-height:1;color:#c0391f}
+.x-rg i::after{content:"";position:absolute;left:var(--m);top:4px;height:20px;border-left:1.5px solid #e8482c;pointer-events:none}
+.x-rg i small{left:var(--m)}
+.x-rg button{font:inherit;font-size:13.5px;font-weight:650;min-width:68px;min-height:34px;border:1px solid #c9d1dd;border-radius:7px;background:#fff;color:#4a5466;cursor:pointer}
+.x-rg button[aria-pressed=true]{border-color:#2b62e3;background:#eaf0fe;color:#1d4fc4}
+.x-wy{margin:10px 0 0!important;padding:11px 13px;border-radius:9px;background:#edf0f4;font-size:13.5px;line-height:1.6;color:#1d2533}
+.gp-l{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.gp-l button{font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 13px;border:1px solid #c9d1dd;border-radius:7px;background:#fff;color:#3f4753;cursor:pointer}
+.gp-l button.on{border-color:#2b62e3;background:#eaf0fe;color:#1d4fc4}
+.gp-u{margin:8px 0 10px!important;font-size:13px;color:#4a5466}
+.gp-w{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px;font-size:13px}.gp-w label{display:flex;align-items:center;gap:6px;min-height:28px;cursor:pointer}
+.gpv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;border-radius:10px;background:#e9edf2;min-height:120px;align-content:start}
+.gp-t{min-width:0;padding:10px 12px;border-radius:8px;background:#fff;font-size:12.5px;color:#4a5466}
+.gp-t>b{display:block;font-size:12.5px;font-weight:600;color:#3f4753}.gp-t strong{display:block;margin-top:4px;font-size:20px;color:#1d2533}
+.gp-t svg{display:block;width:100%;height:54px;margin:8px 0 4px}.gp-t svg.g{height:62px}.gp-t svg text{font-size:17px;font-weight:700;fill:#1d2533}
+.gp-t ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.gp-t li{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:6px;font-size:12px}
+.gp-t li i{height:7px;border-radius:4px;background:#e4e8ee}.gp-t li u{display:block;height:7px;border-radius:4px;background:#2b62e3}
+.gp-t.gk-line,.gp-t.gk-rank{grid-column:span 2}.gpv.l2 .gp-t.gk-line{grid-column:1/-1}.gpv.l4 .gp-t strong{font-size:28px;margin-top:12px}
+.pref del{color:#8a93a3;margin-right:2px}
+.wz-ch{position:relative}.dx-c .wz-ch svg{cursor:crosshair;touch-action:pan-y}
+.dx-hl{position:absolute;top:0;height:118px;border-left:1.5px solid #1d2533;opacity:0;pointer-events:none}.dx-hl.on{opacity:1}
+.wz-lg.at>span:first-child{font-weight:700;color:#1d2533}
+.dx-w header .dx-g{display:grid;place-items:center;width:24px;height:28px;margin:-4px -2px -4px -8px;padding:0;cursor:grab;touch-action:none}
+.dx-g svg{width:10px;height:16px;fill:#97a3b6}.dx-g:hover svg{fill:#1d4fc4}
+.dx-w.drag{z-index:9;border-color:#2b62e3;box-shadow:0 10px 24px rgba(20,30,50,.18);transition:none;cursor:grabbing}
+#mp-dash .dx-c{grid-template-columns:minmax(0,1fr)}#mp-dash .dx-g,#mp-dash [data-we],#mp-dash [data-ve],#mp-dash [data-psv]{display:none}#mp-dash .dx-w{cursor:default;padding:14px}
+#mp-dash select{min-height:40px;font-size:15px}#mp-dash .dx-d button{min-height:36px}
+#mp-dash{--ui:#2b62e3}#mp-dash .dx-f{padding-top:0;border-top:0}#mp-dash .dx-d{margin-left:0;width:100%}#mp-dash .dx-d button{flex:1;border:0;border-radius:6px;padding:0 6px;background:none;font:inherit;font-size:13px;color:#4a5466;box-shadow:none}#mp-dash .dx-d button.on{background:#fff;color:#1d2533;font-weight:650}
+#mp-dash select{font-family:inherit;border:1px solid #c9d1dd;border-radius:8px;background:#fff;padding:0 10px;color:#1d2533}
+#mp-inc .mp-sec{margin:16px 0 8px}#mp-inc .mp-note,.mp-s[data-s=det] .mp-note{margin:12px 0 0}.mp-s[data-s=det][data-t] .mp-steps{margin:12px 0}.mp-s[data-s=det][data-t] .mp-kv{margin:16px 0 0}
+.mp-row.new{background:#eef3fe}.mp-dt{margin:0;font-size:15px;font-weight:700}
+@media (max-width:620px){html:where(:not(.pcf)) .panel[data-p="ai-assistant:2"] .seg{display:flex;overflow-x:auto;scrollbar-width:none}html:where(:not(.pcf)) .panel[data-p="ai-assistant:2"] .seg button{flex:none;white-space:nowrap}html:where(:not(.pcf)) .mock .x-facts{grid-template-columns:minmax(0,1fr)}html:where(:not(.pcf)) .gpv{grid-template-columns:repeat(2,minmax(0,1fr))}html:where(:not(.pcf)) .x-tm button{min-height:40px}}
