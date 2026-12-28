@@ -2500,3 +2500,12 @@ all();setInterval(all,250);addEventListener('resize',all);var tk=0;document.addE
 })();
 
 (function(){document.querySelectorAll('[data-mkgo]').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector('.ft[data-t="'+a.dataset.mkgo+'"]');if(!t)return;e.preventDefault();t.click();t.closest('.frame').scrollIntoView({block:'start'})})})})();
+
+/* ===== 프로토타입: 대표 화면 하나만 먼저 보이고 나머지는 펼침 ===== */
+(function(){document.querySelectorAll('.ftabs').forEach(function(t){var f=t.querySelectorAll('.ft'),n=f.length-1;if(n<1)return;
+ var b=document.createElement('button');b.type='button';b.className='ft-more';b.textContent='다른 화면 '+n+'개 더 보기';b.setAttribute('aria-expanded','false');t.classList.add('fold');t.appendChild(b);
+ function open(){t.classList.remove('fold');b.remove()}
+ b.addEventListener('click',function(){open();f[1].focus()});
+ t.addEventListener('click',function(e){var x=e.target.closest('.ft');if(x&&x!==f[0]&&t.classList.contains('fold'))open()},true)});
+ /* 근거 링크가 접힌 자리를 가리키면 먼저 펼침 */
+ document.addEventListener('click',function(e){var a=e.target.closest('.ev a[href^="#"]'),d=a&&document.getElementById(a.getAttribute('href').slice(1)),q=d&&d.closest('details');if(q)q.open=true},true)})();

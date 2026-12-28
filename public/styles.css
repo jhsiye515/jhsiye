@@ -4263,3 +4263,12 @@ tr:hover>td.tl .x-bt{opacity:1}
 #mp-inc .mp-sec{margin:16px 0 8px}#mp-inc .mp-note,.mp-s[data-s=det] .mp-note{margin:12px 0 0}.mp-s[data-s=det][data-t] .mp-steps{margin:12px 0}.mp-s[data-s=det][data-t] .mp-kv{margin:16px 0 0}
 .mp-row.new{background:#eef3fe}.mp-dt{margin:0;font-size:15px;font-weight:700}
 @media (max-width:620px){html:where(:not(.pcf)) .panel[data-p="ai-assistant:2"] .seg{display:flex;overflow-x:auto;scrollbar-width:none}html:where(:not(.pcf)) .panel[data-p="ai-assistant:2"] .seg button{flex:none;white-space:nowrap}html:where(:not(.pcf)) .mock .x-facts{grid-template-columns:minmax(0,1fr)}html:where(:not(.pcf)) .gpv{grid-template-columns:repeat(2,minmax(0,1fr))}html:where(:not(.pcf)) .x-tm button{min-height:40px}}
+
+/* ===== [96] 근거 줄, 접은 프로토타입 탭 ===== */
+html body section.case.case .imp-res .ev{display:block;margin-top:3px;font-size:13px;line-height:1.65;color:#6b7482}
+.ev a,.ev button.zm,.hh-e a{display:inline;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;color:#2450b8;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ev button.zm::before,.ev button.zm::after{content:none!important}
+.hh-e a{font-size:13px}
+.ftabs.fold .ft:not(:first-child){display:none!important}
+html body .ftabs .ft-more{border:0;background:none;padding:8px 12px;font:inherit;font-size:14px!important;font-weight:600;color:#2450b8;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.rpc-g+.rpc-g{margin-left:14px}
