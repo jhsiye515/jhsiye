@@ -629,8 +629,8 @@ ai:function(r){
       $$(r,'.ai-r').forEach(function(x){var on=x.dataset.k.split(' ').indexOf(k)>=0;x.classList.toggle('on',on);if(on)flash(x)})})}
 },
 inc:function(r){
-  var I=[{id:'#12',sev:'Critical',o:120,g:540,lim:120,owner:true,rec:false},{id:'#13',sev:'Major',o:510,g:520,lim:240,owner:false,rec:false},
-    {id:'#14',sev:'Critical',o:610,g:615,lim:120,owner:false,rec:false},{id:'#15',sev:'Minor',o:180,g:200,lim:480,owner:false,rec:true},{id:'#16',sev:'Major',o:300,g:330,lim:240,owner:false,rec:false}];
+  var I=[{id:'#12',sev:'Critical',o:120,g:540,lim:120,owner:true,rec:false},{id:'#13',sev:'Major',o:510,g:520,lim:480,owner:false,rec:false},
+    {id:'#14',sev:'Critical',o:610,g:615,lim:120,owner:false,rec:false},{id:'#15',sev:'Minor',o:180,g:200,lim:1440,owner:false,rec:true},{id:'#16',sev:'Major',o:300,g:330,lim:480,owner:false,rec:false}];
   var B=['책임자 확인 필요','기한 초과','기한 임박','보고서 작성 필요','기한 내 진행 중'];
   var gb=seg(r,'basis',draw),gc=seg(r,'count',draw),rng=$(r,'.now');rng.addEventListener('input',draw);
   function draw(){var basis=gb(),cnt=gc(),now=+rng.value;$(r,'.nowv').textContent=fmt(now);
@@ -769,7 +769,7 @@ document.querySelectorAll('.mock').forEach(function(m){try{init[m.dataset.mock](
 /* 인시던트 재현 프로토타입 · PDF 캡처 기준 */
 (function(){
 var NOW=Date.parse('2026-09-09T15:40:00+09:00'),T0=NOW,H=3600e3,M=60e3;
-var LIM={Critical:2,Major:4,Minor:8};
+var LIM={Critical:2,Major:8,Minor:24};
 function inc(id,t,sev,st,owner,dl,extra,done){return {id:id,t:t,sev:sev,st:st,owner:owner,dl:dl,extra:extra||'',done:done||null,log:[]}}
 // dl: 처리 기한까지 남은 분(음수면 초과) · 캡처의 표시값 그대로
 var DATA=[
@@ -860,16 +860,16 @@ function App(root,opt){
       '<div class="dual">'+occ.map(function(v,i){return '<div><i class="up" style="height:'+v*9+'px"></i><i class="dn" style="height:'+fin[i]*9+'px"></i><span class="ol" style="bottom:'+(open[i]*6)+'px"></span><small>09/0'+(3+i)+'</small></div>'}).join('')+'</div><p class="cs-note">숫자를 눌러 목록으로 넘어가지 않습니다. 통계는 보는 화면, 처리는 목록입니다.</p></div>'}
 
   function nextHint(d){var t={'조치 준비':'다음 할 일: 담당자가 ‘조치 시작’을 누르면 조치 중으로 바뀝니다.','조치 중':'다음 할 일: 복구를 확인하면 ‘처리 완료’. 처리 기한은 이때 멈춥니다.','처리 완료':d.extra==='보고서 작성 필요'?'다음 할 일: 사후 보고서를 써야 완료할 수 있습니다.':'다음 할 일: 책임자가 복구 결과를 보고 ‘완료 확인’을 누릅니다.','완료':''}[d.st];return t?'<p class="x-next">'+t+'</p>':''}
-  var SEVS=['Critical','Major','Minor'],OCC=[['now','지금 (15:40)',0],['m30','30분 전 (15:10)',30],['h3','3시간 전 (12:40)',180],['none','모름 · 비워 둠',0]];
+  var SEVS=['Critical','Major','Minor'],OCC=[['now','지금 (15:40)',0],['m30','30분 전 (15:10)',30],['h3','3시간 전 (12:40)',180]];
   function hm(t){return ts(t).slice(11)}
   function preview(sev,occT){var dlT=occT+LIM[sev]*H,left=(dlT-NOW)/M,b=left<0?['기한 초과','o']:left<=60?['기한 임박','s']:['기한 준수','t'];
-    return '<div class="x-pv"><p class="x-pvh">이렇게 계산됩니다</p><ol><li>시작 시각 <b>'+hm(occT)+'</b><small>'+(S.f.occ==='none'?'발생 시각을 모르면 등록 시각부터 셉니다':'등록 시각이 아니라 실제 발생 시각부터')+'</small></li><li>'+sev+' 기한 <b>'+LIM[sev]+'시간</b><small>심각도마다 정한 처리 기한</small></li><li>처리 기한 <b>'+hm(dlT)+'</b><span class="dl '+b[1]+'">'+dur(left)+(left<0?' 초과':' 남음')+'</span></li></ol><p class="x-pvb">'+(S.modal==='edit'?'저장하면 ‘'+b[0]+'’ 묶음으로 옮겨집니다. 다른 묶음에 같이 남지 않습니다.':'등록하면 ‘'+b[0]+'’ 묶음에 한 번만 들어갑니다.')+'</p></div>'}
+    return '<div class="x-pv"><p class="x-pvh">이렇게 계산됩니다</p><ol><li>시작 시각 <b>'+hm(occT)+'</b><small>'+'등록 시각이 아니라 실제 발생 시각부터'+'</small></li><li>'+sev+' 기한 <b>'+LIM[sev]+'시간</b><small>심각도마다 정한 처리 기한</small></li><li>처리 기한 <b>'+hm(dlT)+'</b><span class="dl '+b[1]+'">'+dur(left)+(left<0?' 초과':' 남음')+'</span></li></ol><p class="x-pvb">'+(S.modal==='edit'?'저장하면 ‘'+b[0]+'’ 묶음으로 옮겨집니다. 다른 묶음에 같이 남지 않습니다.':'등록하면 ‘'+b[0]+'’ 묶음에 한 번만 들어갑니다.')+'</p></div>'}
   function occOf(k){var o=OCC.filter(function(x){return x[0]===k})[0]||OCC[0];return NOW-o[2]*M}
   function modal(){if(!S.modal)return '';var f=S.f,b='';
     if(S.modal==='reg'){f.sev=f.sev||'Critical';f.occ=f.occ||'h3';
       b='<h4>인시던트 등록</h4><label class="x-f"><span>제목<em>*</em></span><input data-f="t" value="'+(f.t||'')+'" placeholder="예) 결제 API 응답 지연 · prd-payment-api"></label>'+
       '<div class="x-f"><span>심각도<em>*</em></span><div class="x-seg">'+SEVS.map(function(v){return '<button data-fs="sev" data-v="'+v+'" class="'+(f.sev===v?'on':'')+'"><i style="background:'+SEVC[v]+'"></i>'+v+' · '+LIM[v]+'시간</button>'}).join('')+'</div></div>'+
-      '<div class="x-f"><span>실제 발생 시각</span><div class="x-seg">'+OCC.map(function(o){return '<button data-fs="occ" data-v="'+o[0]+'" class="'+(f.occ===o[0]?'on':'')+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
+      '<div class="x-f"><span>실제 발생 시각<em>*</em></span><div class="x-seg">'+OCC.map(function(o){return '<button data-fs="occ" data-v="'+o[0]+'" class="'+(f.occ===o[0]?'on':'')+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
       '<label class="x-f"><span>담당자</span><select data-f="ow">'+['송지혜','운영자 A','운영자 B'].map(function(o){return '<option'+(f.ow===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></label>'+
       preview(f.sev,occOf(f.occ))+'<div class="x-ft">'+(f.err?'<span class="x-err">제목을 입력해 주세요.</span>':'')+'<button class="cs-btn" data-x="close">취소</button><button class="cs-pri" data-x="regsave">등록</button></div>'}
     if(S.modal==='edit'){var d=cur();f.sev=f.sev||d.sev;
@@ -897,7 +897,7 @@ function App(root,opt){
       else if(k==='confirm'){d.st='완료';d.extra='';d.log.push({at:NOW,who:'운영자 B',txt:'책임자가 복구 결과를 확인하고 완료했습니다.'})}
       else if(k==='logcancel'){S.logOpen=false}
       else if(k==='logsave'){var t=root.querySelector('.x-logf textarea').value.trim();if(!t){root.querySelector('.x-logf textarea').classList.add('bad');return}d.log.push({at:NOW,who:'송지혜',txt:t});S.logOpen=false}
-      else if(k==='regsave'){if(!(S.f.t||'').trim()){S.f.err=1;render();return}var occT=occOf(S.f.occ),n={id:'INC-'+(1319+DATA.filter(function(x){return x.mine}).length),t:S.f.t.trim(),sev:S.f.sev,st:'조치 준비',owner:S.f.ow||'송지혜',extra:'',done:null,mine:1,occ:occT,deadline:occT+LIM[S.f.sev]*H,reg:NOW};var left=(n.deadline-NOW)/M;n.order=left<0?-1:left<=60?4.5:7.5;n.log=[{at:NOW,who:n.owner,txt:'인시던트를 등록했습니다.'+(S.f.occ==='none'?' 발생 시각을 몰라 등록 시각부터 기한을 셉니다.':'')}];DATA.push(n);S.modal=null;S.sub='now';S.chip=null;S.q='';S.flash=n.id;S.flashGo=1;var bk=left<0?'기한 초과':left<=60?'기한 임박':'기한 준수';S.toast=n.id+'를 등록했습니다. 처리 기한 '+hm(n.deadline)+' · ‘'+bk+'’ 묶음에 들어갔습니다.'}
+      else if(k==='regsave'){if(!(S.f.t||'').trim()){S.f.err=1;render();return}var occT=occOf(S.f.occ),n={id:'INC-'+(1319+DATA.filter(function(x){return x.mine}).length),t:S.f.t.trim(),sev:S.f.sev,st:'조치 준비',owner:S.f.ow||'송지혜',extra:'',done:null,mine:1,occ:occT,deadline:occT+LIM[S.f.sev]*H,reg:NOW};var left=(n.deadline-NOW)/M;n.order=left<0?-1:left<=60?4.5:7.5;n.log=[{at:NOW,who:n.owner,txt:'인시던트를 등록했습니다.'}];DATA.push(n);S.modal=null;S.sub='now';S.chip=null;S.q='';S.flash=n.id;S.flashGo=1;var bk=left<0?'기한 초과':left<=60?'기한 임박':'기한 준수';S.toast=n.id+'를 등록했습니다. 처리 기한 '+hm(n.deadline)+' · ‘'+bk+'’ 묶음에 들어갔습니다.'}
       else if(k==='editsave'){var ns=S.f.sev;if(ns!==d.sev){d.log.push({at:NOW,who:'송지혜',txt:'심각도를 '+d.sev+'에서 '+ns+'(으)로 바꿨습니다. 처리 기한을 실제 발생 시각 기준으로 다시 계산했습니다.'});d.sev=ns;d.deadline=d.occ+LIM[ns]*H}S.modal=null}
       else if(k==='repsave'){if(!(S.f.cause||'').trim()||!(S.f.prev||'').trim()){S.f.err=1;render();return}d.st='완료';d.extra='';d.log.push({at:NOW,who:'운영자 B',txt:'사후 보고서를 확정했습니다. 원인: '+S.f.cause+' · 재발 방지: '+S.f.prev});S.modal=null}
       render()})});
@@ -947,7 +947,7 @@ var SPEC={
 
 function Spec(root){
   var cur='detail',app,sd='over';
-  var RULE={list:['처리 기한은 등록 시각이 아니라 실제 발생 시각부터 셉니다.','한 장애는 기한 초과, 임박, 준수 가운데 한 곳에만 넣어 셉니다.'],detail:['처리 기한은 심각도에 따라 Critical 2시간, Major 4시간, Minor 8시간입니다.','‘처리 완료’를 누르면 처리 기한이 멈춥니다.','완료 확인은 책임자가 합니다.'],stats:['모든 숫자는 고른 기간을 따릅니다.','통계에서는 보기만 하고 처리는 목록에서 합니다.']};
+  var RULE={list:['처리 기한은 등록 시각이 아니라 실제 발생 시각부터 셉니다.','한 장애는 기한 초과, 임박, 준수 가운데 한 곳에만 넣어 셉니다.'],detail:['처리 기한은 심각도에 따라 Critical 2시간, Major 8시간, Minor 24시간입니다.','‘처리 완료’를 누르면 처리 기한이 멈춥니다.','완료 확인은 책임자가 합니다.'],stats:['모든 숫자는 고른 기간을 따릅니다.','통계에서는 보기만 하고 처리는 목록에서 합니다.']};
   function ul(a){return '<ul class="sd-ul">'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
   function doc(k){return '<div class="sd-h"><b>'+(k==='1'?'기능 정의서':'정책 정의서')+'</b><span>화면 3장에 쓰인 것만</span></div><div class="sd-b">'+['list','detail','stats'].map(function(c){return '<h6>'+SPEC[c].name.slice(2)+'</h6>'+ul(k==='1'?SPEC[c].fn.map(function(f){return '<u>'+f[0]+'</u> · '+f[1]}):RULE[c])}).join('')+'</div>'}
   root.innerHTML='<div class="sp-top"><b>인시던트</b><span>화면 설계서 0.13 · 2026-10-27</span><nav>'+['화면 설계','기능 정의서','정책 정의서','이전 버전 대비','기획서 이력'].map(function(t,i){return i>2?'<span class="sp-no" title="이 목업에서는 열리지 않습니다">'+t+'</span>':'<a class="'+(i?'':'on')+'" data-doc="'+i+'">'+t+'</a>'}).join('')+'</nav></div>'+
